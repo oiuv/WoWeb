@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy 魔兽世界社区服。选择巫妖王之怒或熊猫人之谜，创建游戏账号并下载对应客户端。了解 Playerbots 机器人队友系统。">
+  <meta name="theme-color" content="#0b1013">
+  <link rel="canonical" href="https://wow.gameivy.com/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <title>GameIvy 魔兽世界社区服</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <a class="nav-section" href="#realms">游戏版本</a>
+        <a class="nav-section" href="#playerbots">机器人玩法</a>
+        <a href="https://gameivy.com/wow.html">客户端下载</a>
+        <a class="nav-action" href="#registration">账号注册</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <p class="eyebrow"><span></span> 魔兽世界 · PlayerBots</p>
+        <h1 id="hero-title">重回艾泽拉斯</h1>
+        <p class="hero-copy">从诺森德的皑皑冰原，到潘达利亚的云雾青峦。<br class="desktop-break">选择你熟悉的时代，开启新的冒险。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#registration">创建游戏账号</a>
+          <a class="button outline" href="https://gameivy.com/wow.html">下载客户端</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell worlds" id="realms" aria-labelledby="world-title">
+      <div class="section-heading">
+        <h2 id="world-title">选择游戏版本</h2>
+        <p>每个版本使用独立的游戏账号，请使用对应客户端登录。</p>
+      </div>
+      <div class="realm-grid">
+        <article class="realm-card frost">
+          <div class="realm-content">
+            <div class="realm-meta">
+              <p class="realm-version">3.3.5a <span>·</span> 等级上限 80</p>
+              <span class="realm-status" data-realm-status="wotlk" data-status="unknown" lang="en" role="status">Unknown</span>
+            </div>
+            <h3>巫妖王之怒</h3>
+            <p>远征诺森德，与机器人队友组队，向纳克萨玛斯、奥杜尔与冰冠堡垒进发。</p>
+            <a class="realm-action" href="#registration" data-choice="wotlk">选择巫妖王之怒</a>
+          </div>
+        </article>
+        <article class="realm-card jade">
+          <div class="realm-content">
+            <div class="realm-meta">
+              <p class="realm-version">5.4.8 <span>·</span> 等级上限 90</p>
+              <span class="realm-status" data-realm-status="mop" data-status="unknown" lang="en" role="status">Unknown</span>
+            </div>
+            <h3>熊猫人之谜</h3>
+            <p>探索潘达利亚，体验武僧，结伴挑战青龙寺、影踪禅院与评级战场。</p>
+            <a class="realm-action" href="#registration" data-choice="mop">选择熊猫人之谜</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="registration" id="registration" aria-labelledby="register-title">
+      <div class="shell register-grid">
+        <div class="register-intro">
+          <h2 id="register-title">创建游戏账号</h2>
+          <p>选定版本后填写账号信息。创建成功即可用对应客户端登录。</p>
+        </div>
+        <div class="form-card">
+          <noscript><p>请启用 JavaScript 以提交游戏账号注册。</p></noscript>
+          <form id="register-form" action="/api/register" method="post" aria-label="注册游戏账号">
+            <fieldset>
+              <legend>游戏版本</legend>
+              <div class="realm-options">
+                <label>
+                  <input type="radio" name="realm" value="wotlk">
+                  <span><strong>巫妖王之怒</strong><small>3.3.5a</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="realm" value="mop" checked>
+                  <span><strong>熊猫人之谜</strong><small>5.4.8</small></span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="username">游戏账号</label>
+              <input id="username" name="username" required minlength="5" maxlength="12" pattern="[A-Za-z0-9]{5,12}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="5–12 位英文字母或数字">
+            </div>
+            <div class="field">
+              <label for="password">游戏密码</label>
+              <div class="password-wrap">
+                <input id="password" name="password" type="password" required minlength="8" maxlength="16" autocomplete="new-password" placeholder="8–16 位字符，不含空格">
+                <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">显示</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="confirmation">确认密码</label>
+              <input id="confirmation" name="confirmation" type="password" required minlength="8" maxlength="16" autocomplete="new-password" placeholder="再次输入游戏密码">
+            </div>
+            <div class="field">
+              <label for="email">邮箱</label>
+              <input id="email" name="email" type="email" required maxlength="64" autocomplete="email" autocapitalize="off" placeholder="name@example.com">
+            </div>
+            <p class="form-message" id="form-message" aria-live="polite"></p>
+            <button type="submit" class="button primary submit" id="submit" disabled>创建账号</button>
+          </form>
+          <section id="success" tabindex="-1" aria-labelledby="success-title" hidden>
+            <p class="success-mark" aria-hidden="true">✓</p>
+            <h3 id="success-title">账号创建成功</h3>
+            <p>使用以下账号登录对应版本客户端。</p>
+            <dl><dt>游戏版本</dt><dd id="success-realm"></dd><dt>游戏账号</dt><dd id="success-name"></dd></dl>
+            <a class="button primary submit" href="https://gameivy.com/wow.html">去主站下载客户端</a>
+            <button class="text-button" type="button" id="another">注册另一个账号</button>
+          </section>
+        </div>
+        <ol class="steps">
+          <li><span class="step-dot" aria-hidden="true"></span><div><strong>选择版本</strong><p>巫妖王之怒或熊猫人之谜</p></div></li>
+          <li><span class="step-dot" aria-hidden="true"></span><div><strong>创建账号</strong><p>账号会注册到所选游戏服</p></div></li>
+          <li><span class="step-dot" aria-hidden="true"></span><div><strong>进入游戏</strong><p><a href="https://gameivy.com/wow.html">前往主站下载客户端</a></p></div></li>
+          <li>
+            <span class="step-dot" aria-hidden="true"></span>
+            <div>
+              <strong>了解游戏动态</strong>
+              <p>官方 QQ 群（5.4.8） · 群号 415541734</p>
+              <a class="qq-group-qr" href="/assets/qq-group-548.jpg" target="_blank" rel="noopener" aria-label="在新标签页打开官方 QQ 群二维码原图">
+                <img src="/assets/qq-group-548.jpg" alt="使用 QQ 扫码加入官方群聊" width="1156" height="2055" loading="lazy">
+              </a>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="shell bot-features" id="playerbots" aria-labelledby="playerbots-title">
+      <header class="bot-feature-intro">
+        <div>
+          <p class="bot-feature-label">游戏特色</p>
+          <h2 id="playerbots-title">和机器人队友一起<br>探索魔兽世界</h2>
+        </div>
+        <div class="bot-feature-summary">
+          <p><strong>一人成团</strong></p>
+          <p>巫妖王之怒和熊猫人之谜都支持 PlayerBots。一个人上线，也能招募机器人队友练级、下副本。和好友同行时，可以请它们补齐队伍空位。</p>
+        </div>
+      </header>
+      <h3 class="bot-feature-heading">机器人队友能做什么？</h3>
+      <div class="bot-feature-grid">
+        <article class="bot-feature">
+          <h4>按职业招募</h4>
+          <p>按职业添加机器人，或让同账号的小号入队。缺坦克、治疗或输出时，可以按队伍需要补位。</p>
+        </article>
+        <article class="bot-feature">
+          <h4>用聊天指令带队</h4>
+          <p>用 <code>follow</code> 让机器人跟上，用 <code>stay</code> 让它们原地等候。开打后，它们按各自的职责协作。</p>
+        </article>
+        <article class="bot-feature">
+          <h4>一起下本、打战场</h4>
+          <p>随机机器人能通过地下城查找器补位，也能参加战场和竞技场。在有专用策略的副本，它们会应对部分首领机制。</p>
+        </article>
+        <article class="bot-feature">
+          <h4>在野外遇见机器人</h4>
+          <p>随机机器人会做任务、打怪和旅行。遇到合适的机器人，可以邀请它们一起练级。</p>
+        </article>
+      </div>
+      <a class="bot-guide-link" href="#playerbots-guide">查看操作指令</a>
+    </section>
+
+    <section class="shell bot-guide" id="playerbots-guide" aria-labelledby="bot-guide-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="bot-guide-title">机器人队友操作指南</h2>
+          <p>适用于 3.3.5a 巫妖王之怒与 5.4.8 熊猫人之谜。</p>
+        </div>
+        <a class="bot-guide-link" href="#playerbots-advanced">查看进阶指南</a>
+      </div>
+      <div class="bot-guide-grid">
+        <article class="bot-guide-panel">
+          <h3>第一次组队</h3>
+          <ol class="bot-guide-steps">
+            <li>
+              <strong>上线后招募队友</strong>
+              <code class="bot-guide-command">.playerbots bot addclass warrior</code>
+              <p>在游戏聊天框输入，招募一名战士。可把 <code>warrior</code> 换成其它职业的英文名。</p>
+            </li>
+            <li>
+              <strong>也可以带上自己的小号</strong>
+              <code class="bot-guide-command">.playerbots bot add 角色名</code>
+              <p>把「角色名」换成同账号下已创建、当前离线的角色名。</p>
+            </li>
+            <li>
+              <strong>确认入队，出发前发一条指令</strong>
+              <code class="bot-guide-command">/p follow</code>
+              <p>等机器人出现在队伍列表后发送。下五人本前先确认坦克、治疗和输出的分工。</p>
+            </li>
+          </ol>
+          <details class="bot-guide-details">
+            <summary>查看招募职业的英文名</summary>
+            <ul class="bot-guide-classes">
+              <li>战士 <code>warrior</code></li>
+              <li>圣骑士 <code>paladin</code></li>
+              <li>猎人 <code>hunter</code></li>
+              <li>潜行者 <code>rogue</code></li>
+              <li>牧师 <code>priest</code></li>
+              <li>萨满祭司 <code>shaman</code></li>
+              <li>法师 <code>mage</code></li>
+              <li>术士 <code>warlock</code></li>
+              <li>德鲁伊 <code>druid</code></li>
+              <li>死亡骑士 <code>dk</code></li>
+              <li>武僧 <code>monk</code>（仅 5.4.8）</li>
+            </ul>
+          </details>
+          <details class="bot-guide-details">
+            <summary>查看、移除队友或排查指令</summary>
+            <p><code>.playerbots bot list</code> 查看你管理的机器人。用 <code>.playerbots bot remove 角色名</code> 让指定机器人下线。</p>
+            <p>指令没有回应时，先确认机器人已上线、在你的队伍中，并由负责带队的玩家发送。请使用半角空格和英文指令。</p>
+          </details>
+        </article>
+        <article class="bot-guide-panel">
+          <h3>常用操控指令</h3>
+          <p class="bot-guide-intro">用 <code>/p</code> 发到队伍频道。只想指挥一名队友时，用 <code>/w 角色名</code> 密语它，把示例中的「角色名」换成队友名字。</p>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p follow</code></dt><dd>让机器人队友跟随带队角色。</dd></div>
+            <div><dt><code>/p stay</code></dt><dd>让机器人在当前位置停留。继续走时再发 <code>follow</code>。</dd></div>
+            <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
+            <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
+            <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
+            <div><dt><code>/w 角色名 talents</code></dt><dd>查看队友的天赋，进本前用来确认分工。</dd></div>
+            <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
+            <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
+            <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell bot-advanced" id="playerbots-advanced" aria-labelledby="bot-advanced-title">
+      <div class="section-heading">
+        <h2 id="bot-advanced-title">机器人队友进阶指南</h2>
+        <p>以下指令适用于 3.3.5a 与 5.4.8。</p>
+      </div>
+      <div class="bot-guide-panel">
+        <details class="bot-guide-details" open>
+          <summary>只指挥指定队友</summary>
+          <p>密语 <code>/w 角色名</code> 只发给一名队友。队伍或团队聊天可以在指令前加一个筛选词，只让符合条件的机器人执行。筛选按机器人识别的职责、职业或团队小队生效。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/p @heal rebuff</code></dt><dd>只请治疗队友补施可用的增益法术。</dd></div>
+          <div><dt><code>/p @dps attack</code></dt><dd>先选中敌人，再让输出队友攻击这个目标。<code>@tank</code> 筛选坦克。指挥固定的主坦开怪时，直接密语该角色。</dd></div>
+          <div><dt><code>/p @mage follow</code></dt><dd>只让队里的法师跟随。也可以按站位筛选，用 <code>@melee</code> 指挥近战，用 <code>@ranged</code> 指挥远程。</dd></div>
+          <div><dt><code>/raid @group2 stay</code></dt><dd>在团队频道发给团队列表里第 2 小队的机器人，让它们原地停留。需要继续移动时，发 <code>/raid @group2 follow</code>。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>队形与站位距离</summary>
+          <p>可以在进本前给整队换跟随队形，也可以只调整某一名队友。若队友正在原地待命，发 <code>/p follow</code> 恢复整队跟随。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/w 角色名 formation ?</code></dt><dd>查询这名队友的当前队形。</dd></div>
+          <div><dt><code>/p formation queue</code></dt><dd>让跟随中的队友排成一列，适合穿过狭窄道路。</dd></div>
+          <div><dt><code>/p formation near</code></dt><dd>让跟随中的队友靠近带队角色，方便集合。<code>/p formation circle</code> 可换成环形队形。</dd></div>
+          <div><dt><code>/w 角色名 range spell ?</code></dt><dd>查看这名队友的法术距离设置。用 <code>/w 角色名 range spell 25</code> 把 AI 施法距离设置为 25 码，用 <code>/w 角色名 range spell 0</code> 恢复默认值。实际施法仍受技能的射程限制。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>标记目标、坦克开怪与控场</summary>
+          <p>先用游戏里的团队目标图标给敌人上标记。<code>rti</code> 指定机器人参考哪个攻击标记，<code>rti cc</code> 指定控制标记。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/w 坦克名 rti skull</code></dt><dd>让坦克将骷髅标记作为优先目标。用 <code>/w 坦克名 rti ?</code> 查询它的标记设置。</dd></div>
+          <div><dt><code>/w 坦克名 pull rti</code></dt><dd>请坦克去拉它所设的标记目标。坦克须有可用的引怪策略，且目标须在可引怪的范围内。</dd></div>
+          <div><dt><code>/w 法师名 rti cc moon</code></dt><dd>把月亮标记设为这名法师的控场目标。能否施放控制取决于它当前启用的策略、可用技能和目标。</dd></div>
+          <div><dt><code>/p @dps attack</code></dt><dd>等坦克接住怪，选中要集火的敌人，再让输出队友攻击。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>指定治疗优先照看的队友</summary>
+          <p>把指令发给治疗机器人，并使用当前队伍里的实际角色名。设定后，治疗会优先照看名单里需要治疗的队友。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/w 治疗名 focus heal +坦克名</code></dt><dd>把坦克加入重点治疗名单。一次加两人可用 <code>/w 治疗名 focus heal +坦克名,+队友名</code>，逗号两侧不留空格。</dd></div>
+          <div><dt><code>/w 治疗名 focus heal ?</code></dt><dd>查看当前重点治疗名单，确认角色已加进去。</dd></div>
+          <div><dt><code>/w 治疗名 focus heal -坦克名</code></dt><dd>从名单移除该角色。用 <code>/w 治疗名 focus heal clear</code> 清空整份名单。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>查看、调整与恢复策略</summary>
+          <p><code>co</code> 管理战斗策略，<code>nc</code> 管理非战斗策略。先密语一名队友查看配置，调整后再查一次。策略改动可能保存到下次登录。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>分别列出当前启用的战斗与非战斗策略。</dd></div>
+          <div><dt><code>/w 角色名 co +avoid aoe</code></dt><dd>启用躲避可识别的范围伤害策略。用 <code>/w 角色名 co -avoid aoe</code> 关闭。</dd></div>
+          <div><dt><code>/w 角色名 co ~avoid aoe</code></dt><dd>切换这项策略的开关。<code>+</code> 启用，<code>-</code> 关闭，<code>~</code> 取反。一次调整多个策略时，用英文逗号分隔，并保留策略名内部的空格。</dd></div>
+          <div><dt><code>/w 角色名 co !</code><br><code>/w 角色名 nc !</code></dt><dd>分别恢复这一类策略的默认配置。只想撤销刚加的一项时，可直接用 <code>-</code> 关闭该项。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>查看队友的目标、任务与物品</summary>
+          <p>用密语逐个查看，方便辨别回复来自哪名机器人。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>/w 角色名 target</code><br><code>/w 角色名 attackers</code></dt><dd>查看它的当前目标，以及它识别到的攻击者。</dd></div>
+          <div><dt><code>/w 角色名 quests</code><br><code>/w 角色名 spells</code></dt><dd>查看它的任务和法术，便于确认队友的任务进度及可用技能。</dd></div>
+          <div><dt><code>/w 角色名 inv</code><br><code>/w 角色名 help</code></dt><dd>查看它的物品及数量，或查询指令和策略。</dd></div>
+          </dl>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="shell footer-inner">
+      <div><strong>GAMEIVY</strong><p>魔兽世界社区服 · 由 GameIvy 运营</p></div>
+      <nav aria-label="页脚导航"><a href="#playerbots-guide">队友指令</a><a href="https://gameivy.com/">GameIvy 主站</a><a href="https://gameivy.com/wow.html">客户端下载</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

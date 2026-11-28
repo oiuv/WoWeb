@@ -1,0 +1,126 @@
+"use strict";
+
+const form = document.querySelector("#register-form");
+const message = document.querySelector("#form-message");
+const submit = document.querySelector("#submit");
+const success = document.querySelector("#success");
+const password = document.querySelector("#password");
+const confirmation = document.querySelector("#confirmation");
+const toggle = document.querySelector("#toggle-password");
+const realmLabels = { wotlk: "巫妖王之怒 · 3.3.5a", mop: "熊猫人之谜 · 5.4.8" };
+
+submit.disabled = false;
+
+for (const link of document.querySelectorAll("[data-choice]")) {
+  link.addEventListener("click", () => {
+    success.hidden = true;
+    form.hidden = false;
+    form.elements.realm.value = link.dataset.choice;
+    clearError();
+  });
+}
+
+toggle.addEventListener("click", () => {
+  const show = password.type === "password";
+  password.type = show ? "text" : "password";
+  toggle.setAttribute("aria-pressed", String(show));
+  toggle.textContent = show ? "隐藏" : "显示";
+});
+
+function clearError() {
+  message.textContent = "";
+  for (const field of form.querySelectorAll("[aria-invalid]")) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+}
+
+function displayError(text, fieldName) {
+  message.textContent = text;
+  const field = fieldName && form.elements.namedItem(fieldName);
+  if (field instanceof HTMLInputElement) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", "form-message");
+    field.focus();
+  }
+}
+
+form.addEventListener("input", clearError);
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearError();
+  if (password.value !== confirmation.value) {
+    displayError("两次输入的密码不一致。", "confirmation");
+    return;
+  }
+  if (!/^[!-~]{8,16}$/.test(password.value)) {
+    displayError("密码须为 8–16 位英文字母、数字或符号，不能包含空格。", "password");
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "正在创建账号…";
+  const data = Object.fromEntries(new FormData(form));
+  try {
+    const response = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(20000),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      displayError(result.message || "注册暂未完成，请重试。", result.field);
+      return;
+    }
+    document.querySelector("#success-realm").textContent = realmLabels[result.realm];
+    document.querySelector("#success-name").textContent = result.username;
+    form.reset();
+    password.type = "password";
+    toggle.textContent = "显示";
+    toggle.setAttribute("aria-pressed", "false");
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  } catch {
+    displayError("暂时无法确认注册结果，请稍后重试。");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "创建账号";
+  }
+});
+
+document.querySelector("#another").addEventListener("click", () => {
+  success.hidden = true;
+  form.hidden = false;
+  form.querySelector("input[name=realm]:checked").focus();
+});
+
+const realmStatusLabels = new Map([
+  ["online", "Online"],
+  ["offline", "Offline"],
+  ["unknown", "Unknown"],
+]);
+const realmStatusBadges = document.querySelectorAll("[data-realm-status]");
+
+async function refreshRealmStatuses() {
+  let realms;
+  try {
+    const response = await fetch("/api/realms", { signal: AbortSignal.timeout(16000) });
+    if (response.ok) {
+      realms = await response.json();
+    }
+  } catch {
+    // Keep the labels usable when the status API is unreachable.
+  }
+  for (const badge of realmStatusBadges) {
+    const status = realms?.[badge.dataset.realmStatus]?.status;
+    const label = realmStatusLabels.get(status) ?? "Unknown";
+    if (badge.textContent !== label) {
+      badge.textContent = label;
+    }
+    badge.dataset.status = realmStatusLabels.has(status) ? status : "unknown";
+  }
+}
+
+refreshRealmStatuses();
+setInterval(refreshRealmStatuses, 30000);
