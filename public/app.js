@@ -92,14 +92,25 @@ form.addEventListener("submit", async (event) => {
 document.querySelector("#another").addEventListener("click", () => {
   success.hidden = true;
   form.hidden = false;
-  form.querySelector("input[name=realm]:checked").focus();
+  const checked = form.querySelector("input[name=realm]:checked");
+  if (checked instanceof HTMLInputElement) {
+    checked.focus();
+  }
 });
 
 const realmStatusLabels = new Map([
   ["online", "Online"],
   ["offline", "Offline"],
   ["unknown", "Unknown"],
+  ["closed", "暂未开放"],
 ]);
+
+// A realm without a configured database is closed; each one gets its own reason.
+const realmClosedLabels = { wotlk: "停服维护", mop: "暂未开放" };
+
+function closedLabel(name) {
+  return realmClosedLabels[name] ?? "暂未开放";
+}
 const realmStatusBadges = document.querySelectorAll("[data-realm-status]");
 
 async function refreshRealmStatuses() {
@@ -113,12 +124,48 @@ async function refreshRealmStatuses() {
     // Keep the labels usable when the status API is unreachable.
   }
   for (const badge of realmStatusBadges) {
-    const status = realms?.[badge.dataset.realmStatus]?.status;
-    const label = realmStatusLabels.get(status) ?? "Unknown";
+    const info = realms?.[badge.dataset.realmStatus];
+    // A realm without a configured database is closed for registration, so it
+    // gets its own label instead of the generic unknown state.
+    const status = info && info.configured === false ? "closed" : info?.status;
+    const label = status === "closed"
+      ? closedLabel(badge.dataset.realmStatus)
+      : (realmStatusLabels.get(status) ?? "Unknown");
     if (badge.textContent !== label) {
       badge.textContent = label;
     }
     badge.dataset.status = realmStatusLabels.has(status) ? status : "unknown";
+  }
+  syncRealmAvailability(realms);
+}
+
+function syncRealmAvailability(realms) {
+  for (const name of ["wotlk", "mop"]) {
+    const info = realms?.[name];
+    if (!info) {
+      continue;
+    }
+    // A realm without a configured database cannot take registrations, so hide
+    // its call to action and disable its radio instead of failing on submit.
+    const closed = info.configured === false;
+    for (const link of document.querySelectorAll(`[data-choice="${name}"]`)) {
+      link.hidden = closed;
+    }
+    for (const label of document.querySelectorAll(`[data-closed="${name}"]`)) {
+      label.textContent = closedLabel(name);
+      label.hidden = !closed;
+    }
+    const input = form.querySelector(`input[name="realm"][value="${name}"]`);
+    if (!input) {
+      continue;
+    }
+    input.disabled = closed;
+    if (closed && input.checked) {
+      const open = [...form.querySelectorAll('input[name="realm"]')].find((radio) => !radio.disabled);
+      if (open) {
+        open.checked = true;
+      }
+    }
   }
 }
 

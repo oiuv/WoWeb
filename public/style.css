@@ -96,12 +96,15 @@ h2 { font-size: clamp(1.75rem, 3.2vw, 2.7rem); line-height: 1.25; letter-spacing
 .realm-status::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; }
 .realm-status[data-status="online"] { color: #aaedaf; }
 .realm-status[data-status="offline"] { color: #ffb4a9; }
+.realm-status[data-status="closed"] { color: #93a0a5; }
 .realm-version { color: var(--accent); font-size: .88rem; letter-spacing: .08em; font-weight: 700; }
 .realm-version span { padding-inline: .3em; }
 .realm-content h3 { font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: .055em; line-height: 1.2; margin: 9px 0 12px; }
 .realm-content > p:not(.realm-version) { color: #e0e8e2; max-width: 27rem; }
 .realm-action { display: inline-flex; min-height: 40px; align-items: center; color: var(--accent); border-bottom: 1px solid var(--accent); font-size: .92rem; font-weight: 700; margin-top: 10px; }
 .realm-action:hover { color: #fff; }
+.realm-action.is-closed { color: #78858a; border-bottom-color: transparent; cursor: default; }
+.realm-options input:disabled + span { opacity: .45; }
 .registration { border-block: 1px solid #2b3538; background: radial-gradient(ellipse at 22% 20%,#1b2a2f 0%,#10171b 55%); padding-block: 72px; }
 .register-grid { display: grid; grid-template-columns: minmax(215px,1fr) minmax(425px,1.2fr); grid-template-areas: "intro form" "steps form"; grid-template-rows: auto 1fr; column-gap: clamp(30px, 8vw, 128px); align-items: start; }
 .register-intro { grid-area: intro; padding-top: 15px; }
