@@ -232,7 +232,7 @@
             <li>
               <strong>也可以带上自己的小号</strong>
               <code class="bot-guide-command">.playerbots bot add 角色名</code>
-              <p>把「角色名」换成<strong>当前离线</strong>的角色：自己账号下的小号，或与你同一公会的角色都可以。别人的角色（不同账号也不同公会）会被拒绝，提示 <code>Failure: You are not allowed to control bot 角色名</code>。不写名字时默认用你当前选中的目标。</p>
+              <p>把「角色名」换成<strong>当前离线</strong>的角色：自己账号下的小号、与你同一公会的角色，或随机机器人账号中的角色都可以。不同账号、不同公会且不属于随机机器人账号的角色会被拒绝，提示 <code>Failure: You are not allowed to control bot 角色名</code>。不写名字时默认用你当前选中的目标。</p>
             </li>
             <li>
               <strong>确认入队，出发前发一条指令</strong>
@@ -271,7 +271,7 @@
             <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
             <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
-            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
+            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。以下专精与天赋层用法适用于 <strong>5.4.8</strong>：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
             <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
             <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
             <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
@@ -293,7 +293,7 @@
           <div><dt><code>/p @heal rebuff</code></dt><dd>按职责筛选：<code>@tank</code> 坦克、<code>@dps</code> 输出、<code>@heal</code> 治疗。</dd></div>
           <div><dt><code>/p @melee follow</code><br><code>/p @rangeddps attack</code></dt><dd>按站位筛选：<code>@melee</code> 近战、<code>@ranged</code> 远程、<code>@meleedps</code> 近战输出、<code>@rangeddps</code> 远程输出。</dd></div>
           <div><dt><code>/p @mage follow</code><br><code>/p @dk stay</code></dt><dd>按职业筛选：<code>@warrior</code>、<code>@paladin</code>、<code>@hunter</code>、<code>@rogue</code>、<code>@priest</code>、<code>@shaman</code>、<code>@mage</code>、<code>@warlock</code>、<code>@druid</code>、<code>@dk</code>、<code>@monk</code>（<code>@monk</code> 仅 5.4.8）。</dd></div>
-          <div><dt><code>/p @pwar taunt</code></dt><dd>按专精筛选，例如 <code>@hpal</code> 神圣骑士、<code>@ppal</code> 防护骑士、<code>@pwar</code> 防护战士、<code>@cat</code> 野性德、<code>@bear</code> 守护德、<code>@brew</code> 酒仙、<code>@mist</code> 织雾、<code>@ww</code> 踏风。其余专精缩写见 <code>/w 角色名 help</code> 或本站指令表。</dd></div>
+          <div><dt><code>/p @pwar taunt</code></dt><dd>按专精筛选，例如 <code>@hpal</code> 神圣骑士、<code>@ppal</code> 防护骑士、<code>@pwar</code> 防护战士、<code>@cat</code> 野性德、<code>@bear</code> 守护德、<code>@brew</code> 酒仙、<code>@mist</code> 织雾、<code>@ww</code> 踏风。这里列出的是筛选词示例；<code>help</code> 列出聊天动作和策略名称，不提供完整的筛选词说明。</dd></div>
           <div><dt><code>/p @80 follow</code><br><code>/p @80-84 follow</code></dt><dd>按等级筛选：<code>@等级</code> 只发给该等级的队友，<code>@起-止</code> 按等级区间筛选。</dd></div>
           <div><dt><code>/raid @group2 stay</code><br><code>/raid @group1-2 follow</code></dt><dd>按团队小队筛选，可写单个小队、区间（<code>@group1-2</code>）或用逗号列出多个（<code>@group1,3</code>）。</dd></div>
           <div><dt><code>/p @skull attack</code></dt><dd>按团队标记筛选：<code>@skull</code> <code>@cross</code> <code>@moon</code> <code>@square</code> <code>@triangle</code> <code>@diamond</code> <code>@circle</code> <code>@star</code>。名字被标记的机器人，或当前目标被标记的机器人会响应。</dd></div>
@@ -329,11 +329,11 @@
           </dl>
         </details>
         <details class="bot-guide-details">
-          <summary>指定治疗优先照看的队友</summary>
-          <p>把指令发给治疗机器人，并使用当前队伍里的实际角色名。设定后，治疗会优先照看名单里需要治疗的队友。</p>
+          <summary>限定治疗机器人照看的队友</summary>
+          <p>把指令发给治疗机器人，并使用当前队伍里的实际角色名。<strong>5.4.8 的这项设置会把对应的队友治疗目标选择限制在名单内，不只是提高优先级。</strong>只加入坦克可能让其他队友得不到这类治疗；需要恢复全队目标选择时，用 <code>focus heal clear</code> 清空名单。</p>
           <dl class="bot-guide-commands">
-          <div><dt><code>/w 治疗名 focus heal +坦克名</code></dt><dd>把坦克加入重点治疗名单。一次加两人可用 <code>/w 治疗名 focus heal +坦克名,+队友名</code>，逗号两侧不留空格。</dd></div>
-          <div><dt><code>/w 治疗名 focus heal ?</code></dt><dd>查看当前重点治疗名单，确认角色已加进去。</dd></div>
+          <div><dt><code>/w 治疗名 focus heal +坦克名</code></dt><dd>把坦克加入限定治疗名单。一次加两人可用 <code>/w 治疗名 focus heal +坦克名,+队友名</code>，逗号两侧不留空格。</dd></div>
+          <div><dt><code>/w 治疗名 focus heal ?</code></dt><dd>查看当前限定治疗名单，确认角色已加进去。</dd></div>
           <div><dt><code>/w 治疗名 focus heal -坦克名</code></dt><dd>从名单移除该角色。用 <code>/w 治疗名 focus heal clear</code> 清空整份名单。</dd></div>
           </dl>
         </details>
@@ -359,12 +359,12 @@
           <div><dt><code>wait for attack</code></dt><dd>开怪后等待设定秒数再出手，配合 <code>wait for attack time 5</code> 使用。</dd></div>
           <div><dt><code>pull</code> / <code>pull back</code></dt><dd>坦克远程开怪；<code>pull back</code> 拉怪后退回起点。</dd></div>
           <div><dt><code>mark rti</code></dt><dd>自动给未标记的攻击者上标记（优先血量最低的）。</dd></div>
-          <div><dt><code>focus heal targets</code></dt><dd>只重点照看指定名单里的人，配合 <code>focus heal</code> 使用。</dd></div>
+          <div><dt><code>focus heal targets</code></dt><dd>将对应的队友治疗目标选择限制在名单内，配合 <code>focus heal</code> 使用；不是单纯提高优先级。</dd></div>
           </dl>
           <h4>常用非战斗策略（<code>nc +名称</code>）</h4>
           <dl class="bot-guide-commands">
           <div><dt><code>follow</code> / <code>stay</code></dt><dd>跟随、原地待命。</dd></div>
-          <div><dt><code>loot</code> / <code>gather</code></dt><dd>自动拾取、自动采集矿草。</dd></div>
+          <div><dt><code>loot</code> / <code>gather</code></dt><dd>自动拾取、自动采集矿草。5.4.8 中，普通玩家不能修改随机账号机器人的这两项非战斗策略；GM 不受该限制。</dd></div>
           <div><dt><code>food</code> / <code>potions</code></dt><dd>自动吃喝、自动喝药水。</dd></div>
           <div><dt><code>mount</code></dt><dd>跟随时自动上坐骑。</dd></div>
           <div><dt><code>new rpg</code> / <code>travel</code></dt><dd>自主任务与旅行；配合 <code>grind</code> 让机器人自己打怪升级。</dd></div>
@@ -383,7 +383,7 @@
           <div><dt>萨满</dt><dd>图腾策略，例如 <code>co +tremor</code> 加战栗图腾、<code>+stoneskin</code> 石肤图腾。</dd></div>
           <div><dt>术士</dt><dd><code>imp</code> 小鬼、<code>voidwalker</code> 虚空行者、<code>succubus</code> 魅魔、<code>felhunter</code> 地狱猎犬、<code>felguard</code> 地狱卫士；<code>soulstone</code> 灵魂石。</dd></div>
           </dl>
-          <p>副本策略（44 个）会在进入对应副本时<strong>自动挂上</strong>，不需要手动 <code>co +</code>。想看某个机器人当前全部可用策略，直接问它 <code>co ?</code> 或 <code>nc ?</code>。</p>
+          <p>副本策略（44 个）会在进入对应副本时<strong>自动挂上</strong>，不需要手动 <code>co +</code>。用 <code>co ?</code> 或 <code>nc ?</code> 查看当前已启用的策略；用 <code>help</code> 查看它支持的策略名称。列出名称不代表相应技能、装备或施法条件已经满足。</p>
         </details>
         <details class="bot-guide-details">
           <summary>查看队友的目标、任务与物品</summary>
@@ -396,7 +396,7 @@
         </details>
         <details class="bot-guide-details">
           <summary>指令总表（按 5.4.8 源码核对）</summary>
-          <p>下面按源码里实际注册的聊天指令分组整理。在指令前加 <code>/p</code> 发给全队，或 <code>/w 角色名</code> 只发给一名队友；具体参数（秒数、物品链接等）用 <code>/w 角色名 help</code> 查看机器人自己的回复。斜杠并列的是等价写法。</p>
+          <p>下面按源码里实际注册的聊天指令分组整理。在指令前加 <code>/p</code> 发给全队，或 <code>/w 角色名</code> 只发给一名队友；<code>/w 角色名 help</code> 会列出聊天动作和策略名称，但不逐项解释参数。参数应参考各节示例及具体命令的回复。同行列出的命令可能作用不同，只有明确标注的别名才是等价写法。</p>
           <p>三个容易踩的坑：指令名<strong>大小写敏感</strong>（唯一例外是 <code>reset botAI</code> 里的 AI 必须大写）；<code>e</code>、<code>ue</code> 只认物品 ID 或链接，不认物品名；<code>sell</code>、<code>buy</code>、<code>reward</code>、<code>trade</code> 这些全名<strong>无效</strong>，只有 <code>s</code>、<code>b</code>、<code>r</code>、<code>t</code>、<code>nt</code> 生效。</p>
           <h4>跟随、战斗与站位</h4>
           <dl class="bot-guide-commands">
@@ -409,7 +409,7 @@
           <div><dt><code>ready</code></dt><dd>发起就绪检查，确认队友都准备好了。</dd></div>
           <div><dt><code>revive</code> / <code>release</code> / <code>de</code></dt><dd>找灵魂医者复活；释放灵魂；设置死亡后的处理策略。</dd></div>
           <div><dt><code>enter vehicle</code> / <code>leave vehicle</code></dt><dd>让机器人上载具或下载具。</dd></div>
-          <div><dt><code>cast</code> / <code>castnc</code></dt><dd>指定机器人施放某个法术，分别是战斗中与非战斗中使用。</dd></div>
+          <div><dt><code>cast</code> / <code>castnc</code></dt><dd><code>cast</code> 请求施放指定法术，可在战斗内外使用；<code>castnc</code> 额外要求机器人不在战斗中。两者仍受技能、目标、射程、资源和冷却等条件限制。</dd></div>
           <div><dt><code>pull</code> / <code>pull back</code> / <code>pull rti</code></dt><dd>仅坦克：拉你当前选中的目标，或拉团队标记目标。<code>pull back</code> 与 <code>pull</code> 行为完全相同，不是“拉回原位”。</dd></div>
           <div><dt><code>roll</code> / <code>disperse</code></dt><dd>掷一次 0–100 的点数（不是队伍 roll）；设置分散距离，避免队友站位重叠。</dd></div>
           </dl>
@@ -424,13 +424,13 @@
           <div><dt><code>equip upgrade</code> / <code>autogear</code> / <code>autogear bis</code></dt><dd>自动换上更好的装备；自动配装；按毕业装配置。</dd></div>
           <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>日常维护（修装、学技能、整理背包）；移除雕文。</dd></div>
           <div><dt><code>open items</code> / <code>unlock items</code> / <code>unlock traded item</code></dt><dd>打开包裹类物品；解锁物品；解锁刚交易过来的物品。</dd></div>
-          <div><dt><code>talents</code></dt><dd>专精查看与切换：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
+          <div><dt><code>talents</code></dt><dd>以下为 5.4.8 专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
           <div><dt><code>rpg do quest</code></dt><dd>让机器人去执行指定任务（任务链接或任务 ID）。</dd></div>
           </dl>
           <h4>商人、银行与邮件</h4>
           <dl class="bot-guide-commands">
           <div><dt><code>s</code> / <code>b</code> / <code>t</code>·<code>nt</code></dt><dd>把物品卖给商人；从商人购买；与机器人交易。</dd></div>
-          <div><dt><code>repair</code></dt><dd>修理全队装备。</dd></div>
+          <div><dt><code>repair</code></dt><dd>让收到指令的机器人在附近可交互的修理 NPC 处，花费自己的金币修理自身装备。用 <code>/p repair</code> 请求全队机器人分别修理，不会代替玩家角色修装。</dd></div>
           <div><dt><code>bank</code> / <code>gb</code></dt><dd>个人银行：列出、存入、取出；<code>gb</code> 只能把物品存入公会银行，不能取。</dd></div>
           <div><dt><code>mail</code> / <code>sendmail</code></dt><dd><code>mail</code> 查看、取件、删除、读邮件；<code>sendmail</code> 给主人寄物品或金币。</dd></div>
           <div><dt><code>trainer</code></dt><dd>找职业训练师学习可用技能。</dd></div>
@@ -445,10 +445,10 @@
           <div><dt><code>spells</code> / <code>pvp stats</code> / <code>rpg status</code></dt><dd>列出可用法术；战场竞技场统计；机器人当前任务进度。</dd></div>
           <div><dt><code>chat</code></dt><dd>设置机器人回复用的频道：party、guild、raid、whisper。</dd></div>
           <div><dt><code>reset botAI</code> / <code>rtsc</code></dt><dd>重置机器人 AI；开启 RTS 式指挥（给你的角色一个指挥技能）。</dd></div>
-          <div><dt><code>cancel tree form</code> 等</dt><dd>德鲁伊专用：<code>cancel tree form</code>、<code>travel form</code>、<code>bear form</code>、<code>dire bear form</code>、<code>cat form</code>、<code>moonkin form</code>、<code>aquatic form</code>。</dd></div>
+          <div><dt><code>cancel tree form</code> 等</dt><dd>德鲁伊专用：<code>cancel tree form</code>、<code>cancel travel form</code>、<code>cancel bear form</code>、<code>cancel dire bear form</code>、<code>cancel cat form</code>、<code>cancel moonkin form</code>、<code>cancel aquatic form</code>，用于取消对应形态，不能省略 <code>cancel</code>。</dd></div>
           <div><dt><code>destroy</code> / <code>buff</code> / <code>drink</code></dt><dd>销毁指定物品；列出背包里可用的增益消耗品；自动喝饮料。</dd></div>
           </dl>
-          <p>队形、法术距离、<code>rti</code> 标记、重点治疗名单和 <code>co</code>/<code>nc</code> 策略的详细用法见上面各节；任何指令的参数不确定时，直接问机器人：<code>/w 角色名 help</code>。</p>
+          <p>队形、法术距离、<code>rti</code> 标记、限定治疗名单和 <code>co</code>/<code>nc</code> 策略的详细用法见上面各节；需要确认支持的聊天动作和策略名称时，发送 <code>/w 角色名 help</code>；具体参数参考本文示例和命令回复，<code>help</code> 不提供完整参数手册。</p>
         </details>
       </div>
     </section>
