@@ -271,9 +271,11 @@
             <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
             <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
+            <div><dt><code>/w 角色名 quests</code></dt><dd>查看它的任务列表；加 <code>completed</code> 只看可交的，加 <code>incompleted</code> 只看没做完的。</dd></div>
+            <div><dt><code>/w 角色名 accept</code><br><code>/w 角色名 talk</code><br><code>/w 角色名 r</code></dt><dd>接受当前任务；与 NPC 对话交任务；领取任务奖励。</dd></div>
+            <div><dt><code>/w 角色名 share 任务链接</code></dt><dd>把任务链接发给它，让它和你做同一个任务。</dd></div>
             <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。专精与天赋层用法：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
             <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
-            <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的整套装备初始化，品质可选 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>，默认为 <code>epic</code>。仅对机器人账号的队友生效。</dd></div>
             <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
             <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
             <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
@@ -394,6 +396,14 @@
           <div><dt><code>/w 角色名 target</code><br><code>/w 角色名 attackers</code></dt><dd>查看它的当前目标，以及它识别到的攻击者。</dd></div>
           <div><dt><code>/w 角色名 quests</code><br><code>/w 角色名 spells</code></dt><dd>查看它的任务和法术，便于确认队友的任务进度及可用技能。</dd></div>
           <div><dt><code>/w 角色名 inv</code><br><code>/w 角色名 help</code></dt><dd>查看它的物品及数量，或查询指令和策略。</dd></div>
+          </dl>
+        </details>
+        <details class="bot-guide-details">
+          <summary>初始化队友装备</summary>
+          <p>队友装备明显落后时，可以一次性重置它的装备。</p>
+          <dl class="bot-guide-commands">
+          <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的整套装备初始化，品质可选 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>，默认为 <code>epic</code>。仅对机器人账号的队友生效。它会重置装备、天赋和技能，并清空背包和任务进度，对练过的小号慎用。</dd></div>
+          <div><dt><code>/w 角色名 autogear</code></dt><dd>日常补装更安全：只把不如身上的部件换成更好的，不会降级，最高到蓝装。</dd></div>
           </dl>
         </details>
         <details class="bot-guide-details">
