@@ -12,7 +12,7 @@ from threading import Lock
 from time import monotonic
 
 LOG = logging.getLogger(__name__)
-TTL = 30
+TTL = 300
 _CACHE = (0.0, None)
 _LOCK = Lock()
 

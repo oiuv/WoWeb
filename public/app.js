@@ -255,4 +255,4 @@ async function refreshServerStats() {
 }
 
 refreshServerStats();
-setInterval(refreshServerStats, 30000);
+setInterval(refreshServerStats, 300000);
