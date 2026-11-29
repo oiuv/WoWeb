@@ -255,6 +255,13 @@
               <li>死亡骑士 <code>dk</code></li>
               <li>武僧 <code>monk</code></li>
             </ul>
+          <h4 class="bot-guide-subheading">一键召唤的宏</h4>
+          <p>把召唤命令做成游戏内宏，就不用每次手打。宏会把命令当作聊天内容发给服务器，服务器直接执行，不会真的喊出来。</p>
+          <pre class="bot-guide-macro">/run SendChatMessage(".playerbots bot addclass warrior", "SAY")</pre>
+          <p>把 <code>warrior</code> 换成需要的职业，每个职业做一个宏。召唤自己的小号同理，把命令换成 <code>.playerbots bot add 角色名</code>。</p>
+          <pre class="bot-guide-macro">/p rebuff
+/p follow</pre>
+          <p>常用的带队指令也能合进一个宏，出发前点一下即可。若宏没有反应，直接在聊天框手打同样的内容。</p>
           <h4 class="bot-guide-subheading">查看、移除队友或排查指令</h4>
           <p><code>.playerbots bot list</code> 查看你管理的机器人。用 <code>.playerbots bot remove 角色名</code> 让指定机器人下线。</p>
           <p>指令没有回应时，先确认机器人已上线、在你的队伍中，并由负责带队的玩家发送。请使用半角空格和英文指令。</p>
