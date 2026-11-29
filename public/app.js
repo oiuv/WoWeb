@@ -182,10 +182,9 @@ const classNames = {
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
 };
 const races = {
-  1: ["人类", "联盟"], 2: ["兽人", "部落"], 3: ["矮人", "联盟"], 4: ["暗夜精灵", "联盟"],
-  5: ["亡灵", "部落"], 6: ["牛头人", "部落"], 7: ["侏儒", "联盟"], 8: ["巨魔", "部落"],
-  9: ["地精", "部落"], 10: ["血精灵", "部落"], 11: ["德莱尼", "联盟"], 22: ["狼人", "联盟"],
-  24: ["熊猫人", ""], 25: ["熊猫人", "联盟"], 26: ["熊猫人", "部落"],
+  1: "人类", 2: "兽人", 3: "矮人", 4: "暗夜精灵", 5: "亡灵", 6: "牛头人",
+  7: "侏儒", 8: "巨魔", 9: "地精", 10: "血精灵", 11: "德莱尼", 22: "狼人",
+  24: "熊猫人", 25: "熊猫人", 26: "熊猫人",
 };
 
 function buildRankList(rows, firstRank, describe) {
@@ -257,8 +256,7 @@ async function refreshServerStats() {
     statsNote.textContent = `在线角色中有 ${bots} 个小号/机器人；玩家累计创建角色 ${created} 个。`;
   }
   fillRanking(rankingList, data.top_players || [], (row) => {
-    const race = races[row.race_id] || ["", ""];
-    const parts = [`Lv.${row.level}`, race[1], race[0], classNames[row.class_id] ?? ""];
+    const parts = [`Lv.${row.level}`, races[row.race_id] ?? "", classNames[row.class_id] ?? ""];
     if (row.guild) {
       parts.push(`<${row.guild}>`);
     }
