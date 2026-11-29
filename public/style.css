@@ -212,3 +212,21 @@ footer nav { font-size: .9rem; gap: 22px; }
   .bar nav a { font-size: .79rem; }
   .button { padding-inline: 16px; }
 }
+
+/* ---- 服务器数据 ---- */
+.server-stats { margin-top: clamp(28px, 4vw, 46px); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+.stat { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; background: var(--panel-deep); border: 1px solid #2a353b; border-radius: 10px; }
+.stat-value { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1; color: var(--gold); }
+.stat-label { font-size: .82rem; color: var(--muted); letter-spacing: .08em; }
+.stats-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stats-ranking { list-style: none; counter-reset: rank; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.stats-ranking li { counter-increment: rank; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 2px; border-bottom: 1px solid #222d33; font-size: .92rem; }
+.stats-ranking li:last-child { border-bottom: 0; }
+.stats-ranking li::before { content: counter(rank); color: var(--muted); font-size: .78rem; min-width: 1.4em; }
+.stats-ranking strong { color: var(--text); font-weight: 600; }
+.stats-ranking span { color: var(--muted); font-size: .84rem; text-align: right; }
+@media (max-width: 760px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-panels { grid-template-columns: 1fr; }
+}

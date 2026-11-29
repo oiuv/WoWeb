@@ -73,6 +73,41 @@
       </div>
     </section>
 
+    <section class="shell server-stats" id="server-stats" aria-labelledby="stats-title" hidden>
+      <div class="section-heading">
+        <h2 id="stats-title">服务器数据</h2>
+        <p>每 30 秒刷新一次，只统计真实玩家角色，不含机器人。</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-value" data-stat="online_players">-</span>
+          <span class="stat-label">在线玩家</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-stat="player_characters">-</span>
+          <span class="stat-label">玩家角色</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-stat="accounts">-</span>
+          <span class="stat-label">注册账号</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-stat="guilds">-</span>
+          <span class="stat-label">公会</span>
+        </div>
+      </div>
+      <div class="stats-panels">
+        <details class="bot-guide-details">
+          <summary>等级排行前 10</summary>
+          <ol class="stats-ranking" data-ranking></ol>
+        </details>
+        <details class="bot-guide-details">
+          <summary>公会人数前 5</summary>
+          <ol class="stats-ranking" data-guilds></ol>
+        </details>
+      </div>
+    </section>
+
     <section class="registration" id="registration" aria-labelledby="register-title">
       <div class="shell register-grid">
         <div class="register-intro">

@@ -171,3 +171,68 @@ function syncRealmAvailability(realms) {
 
 refreshRealmStatuses();
 setInterval(refreshRealmStatuses, 30000);
+
+const statsSection = document.querySelector("#server-stats");
+const statValues = document.querySelectorAll("[data-stat]");
+const rankingList = document.querySelector("[data-ranking]");
+const guildList = document.querySelector("[data-guilds]");
+const classNames = {
+  1: "战士", 2: "圣骑士", 3: "猎人", 4: "潜行者", 5: "牧师", 6: "死亡骑士",
+  7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
+};
+
+function fillRanking(list, rows, describe) {
+  if (!list) {
+    return;
+  }
+  list.replaceChildren(...rows.map((row) => {
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = row.name;
+    const meta = document.createElement("span");
+    meta.textContent = describe(row);
+    item.append(name, meta);
+    return item;
+  }));
+  // Nothing to show yet (e.g. no player guilds on a fresh realm): hide the panel.
+  const panel = list.closest("details");
+  if (panel) {
+    panel.hidden = rows.length === 0;
+  }
+}
+
+async function refreshServerStats() {
+  let data;
+  try {
+    const response = await fetch("/api/stats", { signal: AbortSignal.timeout(16000) });
+    if (!response.ok) {
+      return;
+    }
+    data = await response.json();
+  } catch {
+    return;
+  }
+  if (!data || typeof data.online_players !== "number") {
+    return;
+  }
+  if (statsSection) {
+    statsSection.hidden = false;
+  }
+  for (const element of statValues) {
+    const value = data[element.dataset.stat];
+    if (typeof value === "number") {
+      element.textContent = value.toLocaleString("zh-CN");
+    }
+  }
+  fillRanking(rankingList, data.top_players || [], (row) => {
+    const parts = [`Lv.${row.level}`, classNames[row.class_id] ?? ""];
+    if (row.guild) {
+      parts.push(`<${row.guild}>`);
+    }
+    return parts.filter(Boolean).join(" · ");
+  });
+  fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
+}
+
+refreshServerStats();
+setInterval(refreshServerStats, 30000);

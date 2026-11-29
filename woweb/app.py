@@ -11,6 +11,7 @@ from time import monotonic
 
 from .accounts import RegistrationError, register, validate
 from .realm_status import realm_statuses
+from .server_stats import server_stats
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 STATIC = {
@@ -110,6 +111,8 @@ def application(environ, start):
         return create_registration(environ, start)
     if path == "/api/realms" and method == "GET":
         return api(start, 200, realm_statuses())
+    if path == "/api/stats" and method == "GET":
+        return api(start, 200, server_stats())
     if path in STATIC and method in ("GET", "HEAD"):
         name, mime = STATIC[path]
         file = PUBLIC / name
