@@ -274,7 +274,7 @@
             <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。以下专精与天赋层用法适用于 <strong>5.4.8</strong>：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
             <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
             <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的整套装备初始化，品质可选 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>，默认为 <code>epic</code>。仅对机器人账号的队友生效。</dd></div>
-            <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级。上限为<strong>蓝装</strong>（<code>AutoGearQualityLimit</code>），也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
+            <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
             <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
             <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
           </dl>
@@ -285,7 +285,7 @@
     <section class="shell bot-advanced" id="playerbots-advanced" aria-labelledby="bot-advanced-title">
       <div class="section-heading">
         <h2 id="bot-advanced-title">机器人队友进阶指南</h2>
-        <p>以下指令以 5.4.8 源码为准；两个版本有差异的地方会单独注明。</p>
+        <p>以下指令适用于 3.3.5a 与 5.4.8，两个版本有差异的地方会单独注明。</p>
       </div>
       <div class="bot-guide-panel">
         <details class="bot-guide-details" open>
@@ -397,8 +397,8 @@
           </dl>
         </details>
         <details class="bot-guide-details">
-          <summary>指令总表（按 5.4.8 源码核对）</summary>
-          <p>下面按源码里实际注册的聊天指令分组整理。在指令前加 <code>/p</code> 发给全队，或 <code>/w 角色名</code> 只发给一名队友；<code>/w 角色名 help</code> 会列出聊天动作和策略名称，但不逐项解释参数。参数应参考各节示例及具体命令的回复。同行列出的命令可能作用不同，只有明确标注的别名才是等价写法。</p>
+          <summary>指令总表</summary>
+          <p>下面把常用指令分组列出。在指令前加 <code>/p</code> 发给全队，或 <code>/w 角色名</code> 只发给一名队友。同行列出的命令可能作用不同，只有明确标注的别名才是等价写法。</p>
           <p>三个容易踩的坑：指令名<strong>大小写敏感</strong>（唯一例外是 <code>reset botAI</code> 里的 AI 必须大写）；<code>e</code>、<code>ue</code> 只认物品 ID 或链接，不认物品名；<code>sell</code>、<code>buy</code>、<code>reward</code>、<code>trade</code> 这些全名<strong>无效</strong>，只有 <code>s</code>、<code>b</code>、<code>r</code>、<code>t</code>、<code>nt</code> 生效。</p>
           <h4>跟随、战斗与站位</h4>
           <dl class="bot-guide-commands">
@@ -423,7 +423,7 @@
           <div><dt><code>ll</code> / <code>add all loot</code></dt><dd>设置拾取策略；开启全部拾取。</dd></div>
           <div><dt><code>c</code> / <code>items</code> / <code>inv</code></dt><dd>查询物品及数量，三者等价。</dd></div>
           <div><dt><code>u</code> / <code>e</code>·<code>equip</code> / <code>ue</code>·<code>unequip</code></dt><dd>使用物品；装备物品；卸下物品。</dd></div>
-          <div><dt><code>equip upgrade</code> / <code>autogear</code> / <code>autogear bis</code></dt><dd>自动换上更好的装备；自动配装；按毕业装配置。</dd></div>
+          <div><dt><code>equip upgrade</code> / <code>autogear</code></dt><dd>把背包里更好的装备换上；自动配装，最高到蓝装。</dd></div>
           <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>日常维护（修装、学技能、整理背包）；移除雕文。</dd></div>
           <div><dt><code>open items</code> / <code>unlock items</code> / <code>unlock traded item</code></dt><dd>打开包裹类物品；解锁物品；解锁刚交易过来的物品。</dd></div>
           <div><dt><code>talents</code></dt><dd>以下为 5.4.8 专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
