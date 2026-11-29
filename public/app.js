@@ -174,6 +174,7 @@ setInterval(refreshRealmStatuses, 30000);
 
 const statsSection = document.querySelector("#server-stats");
 const statValues = document.querySelectorAll("[data-stat]");
+const statsNote = document.querySelector("[data-note]");
 const rankingList = document.querySelector("[data-ranking]");
 const guildList = document.querySelector("[data-guilds]");
 const classNames = {
@@ -243,6 +244,11 @@ async function refreshServerStats() {
     if (typeof value === "number") {
       element.textContent = value.toLocaleString("zh-CN");
     }
+  }
+  if (statsNote && typeof data.online_bots === "number") {
+    const bots = data.online_bots.toLocaleString("zh-CN");
+    const created = (data.player_characters || 0).toLocaleString("zh-CN");
+    statsNote.textContent = `在线角色中有 ${bots} 个小号/机器人；玩家累计创建角色 ${created} 个。`;
   }
   fillRanking(rankingList, data.top_players || [], (row) => {
     const parts = [`Lv.${row.level}`, classNames[row.class_id] ?? ""];

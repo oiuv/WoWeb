@@ -236,3 +236,5 @@ footer nav { font-size: .9rem; gap: 22px; }
   .stats-panels { grid-template-columns: 1fr; }
   .stats-ranking--split { grid-template-columns: 1fr; }
 }
+
+.stats-note { color: var(--muted); font-size: .86rem; margin: -6px 0 18px; }

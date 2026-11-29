@@ -20,7 +20,8 @@ TOTALS_SQL = """
 SELECT
     COUNT(*) AS characters_total,
     SUM(c.online = 1) AS online_total,
-    SUM(c.online = 1 AND a.username NOT LIKE 'RNDBOT%') AS online_players,
+    SUM(c.online = 1 AND a.username NOT LIKE 'RNDBOT%') AS online_player_chars,
+    COUNT(DISTINCT CASE WHEN c.online = 1 AND a.username NOT LIKE 'RNDBOT%' THEN c.account END) AS online_players,
     SUM(a.username NOT LIKE 'RNDBOT%') AS player_characters
 FROM characters.characters c
 JOIN auth.account a ON a.id = c.account
@@ -81,7 +82,7 @@ def collect(options):
     with pymysql.connect(**options) as db:
         with db.cursor() as sql:
             sql.execute(TOTALS_SQL)
-            characters, online_total, online_players, player_characters = sql.fetchone()
+            characters, online_total, online_player_chars, online_players, player_characters = sql.fetchone()
             sql.execute("SELECT COUNT(*) FROM auth.account")
             accounts = sql.fetchone()[0]
             sql.execute("SELECT COUNT(*) FROM characters.guild")
@@ -97,7 +98,11 @@ def collect(options):
         "player_characters": int(player_characters or 0),
         "guilds": int(guilds),
         "online_players": int(online_players or 0),
+        "online_player_chars": int(online_player_chars or 0),
         "online_total": int(online_total or 0),
+        # One logged-in account is one human; every further character of that
+        # account (own alt bots) plus all RNDBOT summons count as bots.
+        "online_bots": int(online_total or 0) - int(online_players or 0),
         "top_players": [
             {"name": name, "level": int(level), "class_id": int(class_id), "guild": guild or ""}
             for name, level, class_id, guild in players
