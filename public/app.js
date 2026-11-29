@@ -257,9 +257,6 @@ async function refreshServerStats() {
   }
   fillRanking(rankingList, data.top_players || [], (row) => {
     const parts = [`Lv.${row.level}`, races[row.race_id] ?? "", classNames[row.class_id] ?? ""];
-    if (row.guild) {
-      parts.push(`<${row.guild}>`);
-    }
     return parts.filter(Boolean).join(" · ");
   });
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
