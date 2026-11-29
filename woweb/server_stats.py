@@ -28,7 +28,7 @@ JOIN auth.account a ON a.id = c.account
 """
 
 TOP_PLAYERS_SQL = """
-SELECT c.name, c.level, c.class, COALESCE(g.name, '')
+SELECT c.name, c.level, c.class, c.race, COALESCE(g.name, '')
 FROM characters.characters c
 JOIN auth.account a ON a.id = c.account
 LEFT JOIN characters.guild_member gm ON gm.guid = c.guid
@@ -104,8 +104,8 @@ def collect(options):
         # account (own alt bots) plus all RNDBOT summons count as bots.
         "online_bots": int(online_total or 0) - int(online_players or 0),
         "top_players": [
-            {"name": name, "level": int(level), "class_id": int(class_id), "guild": guild or ""}
-            for name, level, class_id, guild in players
+            {"name": name, "level": int(level), "class_id": int(class_id), "race_id": int(race_id), "guild": guild or ""}
+            for name, level, class_id, race_id, guild in players
         ],
         "top_guilds": [{"name": name, "members": int(members)} for name, members in guild_rows],
     }
