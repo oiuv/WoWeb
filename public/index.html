@@ -216,7 +216,7 @@
       <div class="section-heading">
         <div>
           <h2 id="bot-guide-title">机器人队友操作指南</h2>
-          <p>适用于 3.3.5a 巫妖王之怒与 5.4.8 熊猫人之谜。</p>
+          <p>适用于 5.4.8 熊猫人之谜。</p>
         </div>
         <a class="bot-guide-link" href="#playerbots-advanced">查看进阶指南</a>
       </div>
@@ -253,7 +253,7 @@
               <li>术士 <code>warlock</code></li>
               <li>德鲁伊 <code>druid</code></li>
               <li>死亡骑士 <code>dk</code></li>
-              <li>武僧 <code>monk</code>（仅 5.4.8）</li>
+              <li>武僧 <code>monk</code></li>
             </ul>
           </details>
           <details class="bot-guide-details" open>
@@ -271,7 +271,7 @@
             <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
             <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
-            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。以下专精与天赋层用法适用于 <strong>5.4.8</strong>：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
+            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。专精与天赋层用法：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
             <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
             <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的整套装备初始化，品质可选 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>，默认为 <code>epic</code>。仅对机器人账号的队友生效。</dd></div>
             <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
@@ -285,7 +285,7 @@
     <section class="shell bot-advanced" id="playerbots-advanced" aria-labelledby="bot-advanced-title">
       <div class="section-heading">
         <h2 id="bot-advanced-title">机器人队友进阶指南</h2>
-        <p>以下指令适用于 3.3.5a 与 5.4.8，两个版本有差异的地方会单独注明。</p>
+        <p>以下指令适用于 5.4.8。</p>
       </div>
       <div class="bot-guide-panel">
         <details class="bot-guide-details" open>
@@ -294,7 +294,7 @@
           <dl class="bot-guide-commands">
           <div><dt><code>/p @heal rebuff</code></dt><dd>按职责筛选：<code>@tank</code> 坦克、<code>@dps</code> 输出、<code>@heal</code> 治疗。</dd></div>
           <div><dt><code>/p @melee follow</code><br><code>/p @rangeddps attack</code></dt><dd>按站位筛选：<code>@melee</code> 近战、<code>@ranged</code> 远程、<code>@meleedps</code> 近战输出、<code>@rangeddps</code> 远程输出。</dd></div>
-          <div><dt><code>/p @mage follow</code><br><code>/p @dk stay</code></dt><dd>按职业筛选：<code>@warrior</code>、<code>@paladin</code>、<code>@hunter</code>、<code>@rogue</code>、<code>@priest</code>、<code>@shaman</code>、<code>@mage</code>、<code>@warlock</code>、<code>@druid</code>、<code>@dk</code>、<code>@monk</code>（<code>@monk</code> 仅 5.4.8）。</dd></div>
+          <div><dt><code>/p @mage follow</code><br><code>/p @dk stay</code></dt><dd>按职业筛选：<code>@warrior</code>、<code>@paladin</code>、<code>@hunter</code>、<code>@rogue</code>、<code>@priest</code>、<code>@shaman</code>、<code>@mage</code>、<code>@warlock</code>、<code>@druid</code>、<code>@dk</code>、<code>@monk</code>。</dd></div>
           <div><dt><code>/p @pwar taunt</code></dt><dd>按专精筛选，例如 <code>@hpal</code> 神圣骑士、<code>@ppal</code> 防护骑士、<code>@pwar</code> 防护战士、<code>@cat</code> 野性德、<code>@bear</code> 守护德、<code>@brew</code> 酒仙、<code>@mist</code> 织雾、<code>@ww</code> 踏风。这里列出的是筛选词示例；<code>help</code> 列出聊天动作和策略名称，不提供完整的筛选词说明。</dd></div>
           <div><dt><code>/p @80 follow</code><br><code>/p @80-84 follow</code></dt><dd>按等级筛选：<code>@等级</code> 只发给该等级的队友，<code>@起-止</code> 按等级区间筛选。</dd></div>
           <div><dt><code>/raid @group2 stay</code><br><code>/raid @group1-2 follow</code></dt><dd>按团队小队筛选，可写单个小队、区间（<code>@group1-2</code>）或用逗号列出多个（<code>@group1,3</code>）。</dd></div>
@@ -332,7 +332,7 @@
         </details>
         <details class="bot-guide-details">
           <summary>限定治疗机器人照看的队友</summary>
-          <p>把指令发给治疗机器人，并使用当前队伍里的实际角色名。<strong>5.4.8 的这项设置会把对应的队友治疗目标选择限制在名单内，不只是提高优先级。</strong>只加入坦克可能让其他队友得不到这类治疗；需要恢复全队目标选择时，用 <code>focus heal clear</code> 清空名单。</p>
+          <p>把指令发给治疗机器人，并使用当前队伍里的实际角色名。<strong>这项设置会把对应的队友治疗目标选择限制在名单内，不只是提高优先级。</strong>只加入坦克可能让其他队友得不到这类治疗；需要恢复全队目标选择时，用 <code>focus heal clear</code> 清空名单。</p>
           <dl class="bot-guide-commands">
           <div><dt><code>/w 治疗名 focus heal +坦克名</code></dt><dd>把坦克加入限定治疗名单。一次加两人可用 <code>/w 治疗名 focus heal +坦克名,+队友名</code>，逗号两侧不留空格。</dd></div>
           <div><dt><code>/w 治疗名 focus heal ?</code></dt><dd>查看当前限定治疗名单，确认角色已加进去。</dd></div>
@@ -366,7 +366,7 @@
           <h4>常用非战斗策略（<code>nc +名称</code>）</h4>
           <dl class="bot-guide-commands">
           <div><dt><code>follow</code> / <code>stay</code></dt><dd>跟随、原地待命。</dd></div>
-          <div><dt><code>loot</code> / <code>gather</code></dt><dd>自动拾取、自动采集矿草。5.4.8 中，普通玩家不能修改随机账号机器人的这两项非战斗策略；GM 不受该限制。</dd></div>
+          <div><dt><code>loot</code> / <code>gather</code></dt><dd>自动拾取、自动采集矿草。普通玩家不能修改随机账号机器人的这两项非战斗策略；GM 不受该限制。</dd></div>
           <div><dt><code>food</code> / <code>potions</code></dt><dd>自动吃喝、自动喝药水。</dd></div>
           <div><dt><code>mount</code></dt><dd>跟随时自动上坐骑。</dd></div>
           <div><dt><code>new rpg</code> / <code>travel</code></dt><dd>自主任务与旅行；配合 <code>grind</code> 让机器人自己打怪升级。</dd></div>
@@ -426,7 +426,7 @@
           <div><dt><code>equip upgrade</code> / <code>autogear</code></dt><dd>把背包里更好的装备换上；自动配装，最高到蓝装。</dd></div>
           <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>日常维护（修装、学技能、整理背包）；移除雕文。</dd></div>
           <div><dt><code>open items</code> / <code>unlock items</code> / <code>unlock traded item</code></dt><dd>打开包裹类物品；解锁物品；解锁刚交易过来的物品。</dd></div>
-          <div><dt><code>talents</code></dt><dd>以下为 5.4.8 专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
+          <div><dt><code>talents</code></dt><dd>专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
           <div><dt><code>rpg do quest</code></dt><dd>让机器人去执行指定任务（任务链接或任务 ID）。</dd></div>
           </dl>
           <h4>商人、银行与邮件</h4>
