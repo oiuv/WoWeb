@@ -197,7 +197,7 @@
             <li>
               <strong>也可以带上自己的小号</strong>
               <code class="bot-guide-command">.playerbots bot add 角色名</code>
-              <p>把「角色名」换成同账号下已创建、当前离线的角色名。</p>
+              <p>把「角色名」换成<strong>当前离线</strong>的角色：自己账号下的小号，或与你同一公会的角色都可以。别人的角色（不同账号也不同公会）会被拒绝，提示 <code>Failure: You are not allowed to control bot 角色名</code>。不写名字时默认用你当前选中的目标。</p>
             </li>
             <li>
               <strong>确认入队，出发前发一条指令</strong>
@@ -311,6 +311,44 @@
           <div><dt><code>/w 角色名 co ~avoid aoe</code></dt><dd>切换这项策略的开关。<code>+</code> 启用，<code>-</code> 关闭，<code>~</code> 取反。一次调整多个策略时用英文逗号分隔，并保留策略名内部的空格；<strong>逗号后面不能有空格</strong>，否则后一项会被静默忽略。不带 <code>+</code>/<code>-</code>/<code>~</code> 直接写策略名不会生效。</dd></div>
           <div><dt><code>/w 角色名 co !</code><br><code>/w 角色名 nc !</code></dt><dd>分别恢复这一类策略的默认配置。只想撤销刚加的一项时，可直接用 <code>-</code> 关闭该项。</dd></div>
           </dl>
+          <h4>常用战斗策略（<code>co +名称</code>）</h4>
+          <dl class="bot-guide-commands">
+          <div><dt><code>tank</code> / <code>dps</code> / <code>heal</code></dt><dd>坦克仇恨、输出循环、治疗。按机器人当前天赋自动挂上，也可以手动切换。</dd></div>
+          <div><dt><code>cc</code></dt><dd>控制技能，配合 <code>rti cc 图标</code> 指定目标；不可控的目标不会被浪费控制。</dd></div>
+          <div><dt><code>aoe</code> / <code>dps aoe</code></dt><dd>群体输出，适合多目标。</dd></div>
+          <div><dt><code>boost</code></dt><dd>开启大招与爆发，配合 <code>-boost</code> 做成宏来控制开爆发的时机。</dd></div>
+          <div><dt><code>threat</code></dt><dd>输出职业主动压仇恨，适合坦克拉不稳或会清仇恨的 BOSS。</dd></div>
+          <div><dt><code>avoid aoe</code></dt><dd>自动躲开可识别的范围伤害，副本里最常用的一项。</dd></div>
+          <div><dt><code>save mana</code> / <code>healer dps</code></dt><dd>低蓝时改用高性价比法术；治疗有余力时补输出。</dd></div>
+          <div><dt><code>tank face</code> / <code>behind</code></dt><dd>让坦克把目标拉背对远程；近战绕到目标背后。</dd></div>
+          <div><dt><code>wait for attack</code></dt><dd>开怪后等待设定秒数再出手，配合 <code>wait for attack time 5</code> 使用。</dd></div>
+          <div><dt><code>pull</code> / <code>pull back</code></dt><dd>坦克远程开怪；<code>pull back</code> 拉怪后退回起点。</dd></div>
+          <div><dt><code>mark rti</code></dt><dd>自动给未标记的攻击者上标记（优先血量最低的）。</dd></div>
+          <div><dt><code>focus heal targets</code></dt><dd>只重点照看指定名单里的人，配合 <code>focus heal</code> 使用。</dd></div>
+          </dl>
+          <h4>常用非战斗策略（<code>nc +名称</code>）</h4>
+          <dl class="bot-guide-commands">
+          <div><dt><code>follow</code> / <code>stay</code></dt><dd>跟随、原地待命。</dd></div>
+          <div><dt><code>loot</code> / <code>gather</code></dt><dd>自动拾取、自动采集矿草。</dd></div>
+          <div><dt><code>food</code> / <code>potions</code></dt><dd>自动吃喝、自动喝药水。</dd></div>
+          <div><dt><code>mount</code></dt><dd>跟随时自动上坐骑。</dd></div>
+          <div><dt><code>new rpg</code> / <code>travel</code></dt><dd>自主任务与旅行；配合 <code>grind</code> 让机器人自己打怪升级。</dd></div>
+          <div><dt><code>quest</code> / <code>accept all quests</code></dt><dd>接任务、自动接受附近所有可接任务。</dd></div>
+          <div><dt><code>pvp</code></dt><dd>开启 PVP 状态。</dd></div>
+          <div><dt><code>lfg</code></dt><dd>随机副本排队。</dd></div>
+          <div><dt><code>say hello</code> / <code>emote</code> / <code>chat</code></dt><dd>社交行为：打招呼、发表情、聊天。</dd></div>
+          <div><dt><code>rtsc</code></dt><dd>RTS 指挥模式（给你一个点地移动的技能）。</dd></div>
+          <div><dt><code>formation</code></dt><dd>队形（具体 9 种的用法见上面队形一节）。</dd></div>
+          </dl>
+          <h4>职业专属策略</h4>
+          <p>这类策略只在对应职业的机器人身上生效，写法一样是 <code>co +名称</code>：</p>
+          <dl class="bot-guide-commands">
+          <div><dt>圣骑士</dt><dd><code>bmight</code> 力量祝福、<code>bkings</code> 王者祝福、<code>rfrost</code> / <code>rfire</code> 抗性光环、<code>baoe</code> / <code>barmor</code> / <code>bcast</code> / <code>bspeed</code> 各类光环。</dd></div>
+          <div><dt>德鲁伊</dt><dd><code>bear</code> 守护形态、<code>cat</code> 野性形态、<code>heal</code> 治疗。</dd></div>
+          <div><dt>萨满</dt><dd>图腾策略，例如 <code>co +tremor</code> 加战栗图腾、<code>+stoneskin</code> 石肤图腾。</dd></div>
+          <div><dt>术士</dt><dd><code>imp</code> 小鬼、<code>voidwalker</code> 虚空行者、<code>succubus</code> 魅魔、<code>felhunter</code> 地狱猎犬、<code>felguard</code> 地狱卫士；<code>soulstone</code> 灵魂石。</dd></div>
+          </dl>
+          <p>副本策略（44 个）会在进入对应副本时<strong>自动挂上</strong>，不需要手动 <code>co +</code>。想看某个机器人当前全部可用策略，直接问它 <code>co ?</code> 或 <code>nc ?</code>。</p>
         </details>
         <details class="bot-guide-details">
           <summary>查看队友的目标、任务与物品</summary>
