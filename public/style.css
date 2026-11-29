@@ -238,3 +238,6 @@ footer nav { font-size: .9rem; gap: 22px; }
 }
 
 .stats-note { color: var(--muted); font-size: .86rem; margin: -6px 0 18px; }
+
+.bot-guide-panel h4.bot-guide-subheading { font-size: 1.02rem; color: var(--text); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bot-guide-panel h4.bot-guide-subheading:first-of-type { margin-top: 14px; }
