@@ -266,19 +266,20 @@
           <h3>常用操控指令</h3>
           <p class="bot-guide-intro">用 <code>/p</code> 发到队伍频道。只想指挥一名队友时，用 <code>/w 角色名</code> 密语它，把示例中的「角色名」换成队友名字。</p>
           <dl class="bot-guide-commands">
-            <div><dt><code>/p follow</code></dt><dd>让机器人队友跟随带队角色。</dd></div>
-            <div><dt><code>/p stay</code></dt><dd>让机器人在当前位置停留。继续走时再发 <code>follow</code>。</dd></div>
+            <div><dt><code>/p follow</code><br><code>/p stay</code></dt><dd>跟随；原地停留，继续走时再发 <code>follow</code>。</dd></div>
             <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
+            <div><dt><code>/p release</code></dt><dd>团灭后让机器人释放灵魂，回到墓地复活。</dd></div>
+            <div><dt><code>/p summon</code></dt><dd>把队友传送到你身边，跑图或副本里掉队时用。</dd></div>
             <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
             <div><dt><code>/w 角色名 quests</code></dt><dd>查看它的任务列表；加 <code>completed</code> 只看可交的，加 <code>incompleted</code> 只看没做完的。</dd></div>
             <div><dt><code>/w 角色名 accept</code><br><code>/w 角色名 talk</code><br><code>/w 角色名 r</code></dt><dd>接受当前任务；与 NPC 对话交任务；领取任务奖励。</dd></div>
             <div><dt><code>/w 角色名 share 任务链接</code></dt><dd>把任务链接发给它，让它和你做同一个任务。</dd></div>
-            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。专精与天赋层用法：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
-            <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
-            <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
+            <div><dt><code>/w 角色名 autogear</code></dt><dd>自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。</dd></div>
+            <div><dt><code>/w 角色名 maintenance</code></dt><dd>让队友自己修装、补消耗品、学技能。</dd></div>
+            <div><dt><code>/w 角色名 reset botAI</code></dt><dd>队友卡住或不听指令时，重置它的 AI。</dd></div>
+            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精；<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换。</dd></div>
             <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
-            <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
           </dl>
         </article>
       </div>
