@@ -34,7 +34,7 @@ LEFT JOIN characters.guild_member gm ON gm.guid = c.guid
 LEFT JOIN characters.guild g ON g.guildid = gm.guildid
 WHERE a.username NOT LIKE 'RNDBOT%'
 ORDER BY c.level DESC, c.totaltime DESC, c.name
-LIMIT 20
+LIMIT 40
 """
 
 TOP_GUILDS_SQL = """

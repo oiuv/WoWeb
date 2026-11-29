@@ -199,17 +199,18 @@ function buildRankList(rows, firstRank, describe) {
   return list;
 }
 
+const STATS_COLUMNS = 4;
+
 function fillRanking(container, rows, describe) {
   if (!container) {
     return;
   }
   container.replaceChildren();
   if (container.classList.contains("stats-ranking--split") && rows.length > 10) {
-    const half = Math.ceil(rows.length / 2);
-    container.append(
-      buildRankList(rows.slice(0, half), 1, describe),
-      buildRankList(rows.slice(half), half + 1, describe),
-    );
+    const perColumn = Math.ceil(rows.length / STATS_COLUMNS);
+    for (let start = 0; start < rows.length; start += perColumn) {
+      container.append(buildRankList(rows.slice(start, start + perColumn), start + 1, describe));
+    }
   } else {
     container.append(buildRankList(rows, 1, describe));
   }
