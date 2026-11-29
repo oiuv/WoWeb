@@ -147,7 +147,7 @@ legend, .field > label { color: #ece9de; font-size: .94rem; font-weight: 700; ma
 #success dd { margin: 0; overflow-wrap: anywhere; }
 .text-button { margin-top: 15px; padding: 6px 0; background: transparent; border: 0; color: var(--gold); font: inherit; cursor: pointer; }
 .bot-guide { padding-block: clamp(40px, 6vw, 76px); }
-.bot-guide-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: 20px; }
+.bot-guide-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: stretch; gap: 20px; }
 .bot-guide-panel { border: 1px solid var(--line); background: var(--panel-deep); padding: clamp(18px, 3vw, 32px); }
 .bot-guide-panel h3 { font-size: 1.35rem; color: var(--gold); margin-bottom: 12px; }
 .bot-guide-panel p, .bot-guide-commands dd, .bot-guide-classes { color: var(--muted); }
