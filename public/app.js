@@ -181,21 +181,40 @@ const classNames = {
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
 };
 
-function fillRanking(list, rows, describe) {
-  if (!list) {
-    return;
-  }
-  list.replaceChildren(...rows.map((row) => {
+function buildRankList(rows, firstRank, describe) {
+  const list = document.createElement("ol");
+  rows.forEach((row, index) => {
     const item = document.createElement("li");
+    const number = document.createElement("span");
+    number.className = "rank-no";
+    number.textContent = String(firstRank + index);
     const name = document.createElement("strong");
     name.textContent = row.name;
     const meta = document.createElement("span");
+    meta.className = "rank-meta";
     meta.textContent = describe(row);
-    item.append(name, meta);
-    return item;
-  }));
+    item.append(number, name, meta);
+    list.append(item);
+  });
+  return list;
+}
+
+function fillRanking(container, rows, describe) {
+  if (!container) {
+    return;
+  }
+  container.replaceChildren();
+  if (container.classList.contains("stats-ranking--split") && rows.length > 10) {
+    const half = Math.ceil(rows.length / 2);
+    container.append(
+      buildRankList(rows.slice(0, half), 1, describe),
+      buildRankList(rows.slice(half), half + 1, describe),
+    );
+  } else {
+    container.append(buildRankList(rows, 1, describe));
+  }
   // Nothing to show yet (e.g. no player guilds on a fresh realm): hide the panel.
-  const panel = list.closest("details");
+  const panel = container.closest("details");
   if (panel) {
     panel.hidden = rows.length === 0;
   }
