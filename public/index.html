@@ -240,7 +240,7 @@
               <p>等机器人出现在队伍列表后发送。下五人本前先确认坦克、治疗和输出的分工。</p>
             </li>
           </ol>
-          <details class="bot-guide-details">
+          <details class="bot-guide-details" open>
             <summary>查看招募职业的英文名</summary>
             <ul class="bot-guide-classes">
               <li>战士 <code>warrior</code></li>
@@ -256,7 +256,7 @@
               <li>武僧 <code>monk</code>（仅 5.4.8）</li>
             </ul>
           </details>
-          <details class="bot-guide-details">
+          <details class="bot-guide-details" open>
             <summary>查看、移除队友或排查指令</summary>
             <p><code>.playerbots bot list</code> 查看你管理的机器人。用 <code>.playerbots bot remove 角色名</code> 让指定机器人下线。</p>
             <p>指令没有回应时，先确认机器人已上线、在你的队伍中，并由负责带队的玩家发送。请使用半角空格和英文指令。</p>
@@ -273,6 +273,8 @@
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
             <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精。以下专精与天赋层用法适用于 <strong>5.4.8</strong>：<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换，<code>talents autopick</code> 补满空的天赋层。</dd></div>
             <div><dt><code>/w 角色名 stats</code></dt><dd>询问这名队友的状态信息。</dd></div>
+            <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的装备整套初始化。品质可写 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>、<code>legendary</code>，也可以写 <code>init=350</code> 这样的装等数字。仅对「机器人账号」的队友生效，<strong>玩家账号的小号会被拒绝</strong>；目标等级段没有对应品质的装备时会自动降级（低等级可能只出绿装）。</dd></div>
+            <div><dt><code>/w 角色名 autogear</code></dt><dd>让队友自动换装：只把不如身上的部件换成更好的，不会降级。上限为<strong>蓝装</strong>（<code>AutoGearQualityLimit</code>），也可写 <code>autogear green</code>、<code>autogear 200</code>、<code>autogear reset</code>（清空重配）。</dd></div>
             <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
             <div><dt><code>/w 角色名 help</code></dt><dd>让机器人列出指令和策略，查找更多用法。</dd></div>
           </dl>
