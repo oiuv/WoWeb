@@ -219,7 +219,7 @@ footer nav { font-size: .9rem; gap: 22px; }
 .stat { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; background: var(--panel-deep); border: 1px solid #2a353b; border-radius: 10px; }
 .stat-value { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1; color: var(--gold); }
 .stat-label { font-size: .82rem; color: var(--muted); letter-spacing: .08em; }
-.stats-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stats-panels { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .stats-ranking { margin: 8px 0 0; }
 .stats-ranking ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .stats-ranking--split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
