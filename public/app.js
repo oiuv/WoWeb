@@ -207,13 +207,24 @@ function buildRankList(rows, firstRank, describe) {
 
 const STATS_COLUMNS = 4;
 
+function rankingColumns(container) {
+  if (container.classList.contains("stats-ranking--duo")) {
+    return 2;
+  }
+  if (container.classList.contains("stats-ranking--split")) {
+    return STATS_COLUMNS;
+  }
+  return 1;
+}
+
 function fillRanking(container, rows, describe) {
   if (!container) {
     return;
   }
   container.replaceChildren();
-  if (container.classList.contains("stats-ranking--split") && rows.length > 10) {
-    const perColumn = Math.ceil(rows.length / STATS_COLUMNS);
+  const columns = rankingColumns(container);
+  if (columns > 1 && rows.length > columns * 2.5) {
+    const perColumn = Math.ceil(rows.length / columns);
     for (let start = 0; start < rows.length; start += perColumn) {
       container.append(buildRankList(rows.slice(start, start + perColumn), start + 1, describe));
     }
