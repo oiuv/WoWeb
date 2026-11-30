@@ -45,7 +45,7 @@ JOIN auth.account a ON a.id = c.account
 WHERE a.username NOT LIKE 'RNDBOT%'
 GROUP BY g.guildid, g.name
 ORDER BY members DESC, g.name
-LIMIT 5
+LIMIT 10
 """
 
 
