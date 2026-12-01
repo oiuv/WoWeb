@@ -191,6 +191,13 @@ const races = {
   24: "熊猫人", 25: "熊猫人", 26: "熊猫人",
 };
 
+// Percentage of the whole list, one decimal (e.g. 23.4). Rows keep their own count.
+function withShare(rows) {
+  const list = rows || [];
+  const total = list.reduce((sum, row) => sum + (row.count || 0), 0) || 1;
+  return list.map((row) => ({ ...row, share: Math.round(((row.count || 0) / total) * 1000) / 10 }));
+}
+
 function buildRankList(rows, firstRank, describe, padTo) {
   const list = document.createElement("ol");
   rows.forEach((row, index) => {
@@ -283,9 +290,9 @@ async function refreshServerStats() {
   });
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
   fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level} · ${races[row.race_id] ?? ""} · ${classNames[row.class_id] ?? ""}`);
-  fillRanking(classList, (data.class_distribution || []).map((row) => ({ name: classNames[row.class_id] ?? `职业${row.class_id}`, count: row.count })), (row) => `${row.count} 人`);
-  fillRanking(raceList, (data.race_distribution || []).map((row) => ({ name: races[row.race_id] ?? `种族${row.race_id}`, count: row.count })), (row) => `${row.count} 人`);
-  fillRanking(levelList, (data.level_buckets || []).map((row) => ({ name: row.label, count: row.count })), (row) => `${row.count} 人`);
+  fillRanking(classList, withShare((data.class_distribution || []).map((row) => ({ name: classNames[row.class_id] ?? `职业${row.class_id}`, count: row.count }))), (row) => `${row.count} 人 · ${row.share}%`);
+  fillRanking(raceList, withShare((data.race_distribution || []).map((row) => ({ name: races[row.race_id] ?? `种族${row.race_id}`, count: row.count }))), (row) => `${row.count} 人 · ${row.share}%`);
+  fillRanking(levelList, withShare((data.level_buckets || []).map((row) => ({ name: row.label, count: row.count }))), (row) => `${row.count} 人 · ${row.share}%`);
 }
 
 refreshServerStats();
