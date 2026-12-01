@@ -226,6 +226,8 @@ footer nav { font-size: .9rem; gap: 22px; }
 .stats-ranking--duo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
 .stats-ranking li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 5px 2px; border-bottom: 1px solid #222d33; font-size: .9rem; }
 .stats-ranking li:last-child { border-bottom: 0; }
+.stats-ranking li.rank-empty { border-bottom: 0; }
+.stats-ranking ol { align-content: start; }
 .rank-no { color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
 .stats-ranking strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-meta { color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }

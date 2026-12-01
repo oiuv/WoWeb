@@ -191,7 +191,7 @@ const races = {
   24: "熊猫人", 25: "熊猫人", 26: "熊猫人",
 };
 
-function buildRankList(rows, firstRank, describe) {
+function buildRankList(rows, firstRank, describe, padTo) {
   const list = document.createElement("ol");
   rows.forEach((row, index) => {
     const item = document.createElement("li");
@@ -206,6 +206,13 @@ function buildRankList(rows, firstRank, describe) {
     item.append(number, name, meta);
     list.append(item);
   });
+  // Pad the shorter column with invisible rows so both columns line up row by row.
+  for (let index = rows.length; index < (padTo || 0); index++) {
+    const filler = document.createElement("li");
+    filler.className = "rank-empty";
+    filler.setAttribute("aria-hidden", "true");
+    list.append(filler);
+  }
   return list;
 }
 
@@ -230,7 +237,7 @@ function fillRanking(container, rows, describe) {
   if (columns > 1 && rows.length > columns * 2.5) {
     const perColumn = Math.ceil(rows.length / columns);
     for (let start = 0; start < rows.length; start += perColumn) {
-      container.append(buildRankList(rows.slice(start, start + perColumn), start + 1, describe));
+      container.append(buildRankList(rows.slice(start, start + perColumn), start + 1, describe, perColumn));
     }
   } else {
     container.append(buildRankList(rows, 1, describe));
