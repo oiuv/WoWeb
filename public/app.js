@@ -180,6 +180,7 @@ const guildList = document.querySelector("[data-guilds]");
 const playtimeList = document.querySelector("[data-playtime]");
 const classList = document.querySelector("[data-classes]");
 const levelList = document.querySelector("[data-levels]");
+const raceList = document.querySelector("[data-races]");
 const classNames = {
   1: "战士", 2: "圣骑士", 3: "猎人", 4: "潜行者", 5: "牧师", 6: "死亡骑士",
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
@@ -276,6 +277,7 @@ async function refreshServerStats() {
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
   fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level} · ${races[row.race_id] ?? ""} · ${classNames[row.class_id] ?? ""}`);
   fillRanking(classList, (data.class_distribution || []).map((row) => ({ name: classNames[row.class_id] ?? `职业${row.class_id}`, count: row.count })), (row) => `${row.count} 人`);
+  fillRanking(raceList, (data.race_distribution || []).map((row) => ({ name: races[row.race_id] ?? `种族${row.race_id}`, count: row.count })), (row) => `${row.count} 人`);
   fillRanking(levelList, (data.level_buckets || []).map((row) => ({ name: row.label, count: row.count })), (row) => `${row.count} 人`);
 }
 

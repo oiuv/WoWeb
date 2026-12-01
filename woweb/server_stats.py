@@ -64,6 +64,16 @@ GROUP BY c.class
 ORDER BY characters DESC
 """
 
+RACE_DISTRIBUTION_SQL = """
+SELECT CASE WHEN c.race IN (24, 25, 26) THEN 24 ELSE c.race END AS race_id,
+       COUNT(*) AS characters
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%'
+GROUP BY race_id
+ORDER BY characters DESC
+"""
+
 LEVEL_BUCKETS_SQL = """
 SELECT CASE
     WHEN c.level >= 90 THEN '90 级（满级）'
@@ -150,6 +160,8 @@ def collect(options):
             playtime_rows = sql.fetchall()
             sql.execute(CLASS_DISTRIBUTION_SQL)
             class_rows = sql.fetchall()
+            sql.execute(RACE_DISTRIBUTION_SQL)
+            race_rows = sql.fetchall()
             sql.execute(LEVEL_BUCKETS_SQL)
             level_rows = sql.fetchall()
             sql.execute(ACTIVE_7D_SQL)
@@ -185,6 +197,10 @@ def collect(options):
         "class_distribution": [
             {"class_id": int(class_id), "count": int(characters)}
             for class_id, characters in class_rows
+        ],
+        "race_distribution": [
+            {"race_id": int(race_id), "count": int(characters)}
+            for race_id, characters in race_rows
         ],
         "level_buckets": [
             {"label": label, "count": counts.get(label, 0)}
