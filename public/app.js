@@ -272,7 +272,7 @@ async function refreshServerStats() {
     return parts.filter(Boolean).join(" · ");
   });
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
-  fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level}`);
+  fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level} · ${races[row.race_id] ?? ""} · ${classNames[row.class_id] ?? ""}`);
 }
 
 refreshServerStats();

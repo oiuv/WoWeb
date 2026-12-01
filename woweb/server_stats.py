@@ -47,7 +47,7 @@ WHERE a.username NOT LIKE 'RNDBOT%' AND c.totaltime > 0
 """
 
 TOP_PLAYTIME_SQL = """
-SELECT c.name, c.level, c.totaltime
+SELECT c.name, c.level, c.race, c.class, c.totaltime
 FROM characters.characters c
 JOIN auth.account a ON a.id = c.account
 WHERE a.username NOT LIKE 'RNDBOT%' AND c.totaltime > 0
@@ -136,8 +136,8 @@ def collect(options):
         "playtime_avg_hours": round(int(playtime_total_seconds or 0) / 3600 / max(int(playtime_characters or 0), 1), 1),
         "playtime_max_hours": round(int(playtime_max_seconds or 0) / 3600, 1),
         "top_playtime": [
-            {"name": name, "level": int(level), "hours": round(int(total) / 3600, 1)}
-            for name, level, total in playtime_rows
+            {"name": name, "level": int(level), "race_id": int(race_id), "class_id": int(class_id), "hours": round(int(total) / 3600, 1)}
+            for name, level, race_id, class_id, total in playtime_rows
         ],
     }
 
