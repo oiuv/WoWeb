@@ -52,7 +52,7 @@ FROM characters.characters c
 JOIN auth.account a ON a.id = c.account
 WHERE a.username NOT LIKE 'RNDBOT%' AND c.totaltime > 0
 ORDER BY c.totaltime DESC
-LIMIT 10
+LIMIT 20
 """
 
 TOP_GUILDS_SQL = """
