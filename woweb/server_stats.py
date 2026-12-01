@@ -67,8 +67,8 @@ ORDER BY characters DESC
 LEVEL_BUCKETS_SQL = """
 SELECT CASE
     WHEN c.level >= 90 THEN '90 级（满级）'
-    WHEN c.level >= 85 THEN '85-89 级'
-    WHEN c.level >= 80 THEN '80-84 级'
+
+    WHEN c.level >= 80 THEN '80-89 级'
     WHEN c.level >= 60 THEN '60-79 级'
     WHEN c.level >= 30 THEN '30-59 级'
     WHEN c.level >= 10 THEN '10-29 级'
@@ -189,7 +189,7 @@ def collect(options):
         "level_buckets": [
             {"label": label, "count": counts.get(label, 0)}
             for label in (
-                "90 级（满级）", "85-89 级", "80-84 级", "60-79 级",
+                "90 级（满级）", "80-89 级", "60-79 级",
                 "30-59 级", "10-29 级", "1-9 级",
             )
         ],
