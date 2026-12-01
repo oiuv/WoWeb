@@ -36,6 +36,25 @@ ORDER BY c.level DESC, c.totaltime DESC, c.name
 LIMIT 40
 """
 
+PLAYTIME_TOTALS_SQL = """
+SELECT
+    COUNT(*) AS characters_played,
+    COALESCE(SUM(c.totaltime), 0) AS total_seconds,
+    COALESCE(MAX(c.totaltime), 0) AS max_seconds
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%' AND c.totaltime > 0
+"""
+
+TOP_PLAYTIME_SQL = """
+SELECT c.name, c.level, c.totaltime
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%' AND c.totaltime > 0
+ORDER BY c.totaltime DESC
+LIMIT 10
+"""
+
 TOP_GUILDS_SQL = """
 SELECT g.name, COUNT(*) AS members
 FROM characters.guild g
@@ -89,6 +108,10 @@ def collect(options):
             players = sql.fetchall()
             sql.execute(TOP_GUILDS_SQL)
             guild_rows = sql.fetchall()
+            sql.execute(PLAYTIME_TOTALS_SQL)
+            playtime_characters, playtime_total_seconds, playtime_max_seconds = sql.fetchone()
+            sql.execute(TOP_PLAYTIME_SQL)
+            playtime_rows = sql.fetchall()
 
     return {
         "accounts": int(accounts),
@@ -106,6 +129,16 @@ def collect(options):
             for name, level, class_id, race_id in players
         ],
         "top_guilds": [{"name": name, "members": int(members)} for name, members in guild_rows],
+        # totaltime is the server's own per-character playtime counter (seconds).
+        # Only existing columns are read; nothing is stored.
+        "playtime_characters": int(playtime_characters or 0),
+        "playtime_total_hours": int(int(playtime_total_seconds or 0) / 3600),
+        "playtime_avg_hours": round(int(playtime_total_seconds or 0) / 3600 / max(int(playtime_characters or 0), 1), 1),
+        "playtime_max_hours": round(int(playtime_max_seconds or 0) / 3600, 1),
+        "top_playtime": [
+            {"name": name, "level": int(level), "hours": round(int(total) / 3600, 1)}
+            for name, level, total in playtime_rows
+        ],
     }
 
 

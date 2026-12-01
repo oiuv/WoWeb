@@ -177,6 +177,7 @@ const statValues = document.querySelectorAll("[data-stat]");
 const statsNote = document.querySelector("[data-note]");
 const rankingList = document.querySelector("[data-ranking]");
 const guildList = document.querySelector("[data-guilds]");
+const playtimeList = document.querySelector("[data-playtime]");
 const classNames = {
   1: "战士", 2: "圣骑士", 3: "猎人", 4: "潜行者", 5: "牧师", 6: "死亡骑士",
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
@@ -271,6 +272,7 @@ async function refreshServerStats() {
     return parts.filter(Boolean).join(" · ");
   });
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
+  fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level}`);
 }
 
 refreshServerStats();
