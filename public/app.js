@@ -178,6 +178,8 @@ const statsNote = document.querySelector("[data-note]");
 const rankingList = document.querySelector("[data-ranking]");
 const guildList = document.querySelector("[data-guilds]");
 const playtimeList = document.querySelector("[data-playtime]");
+const classList = document.querySelector("[data-classes]");
+const levelList = document.querySelector("[data-levels]");
 const classNames = {
   1: "战士", 2: "圣骑士", 3: "猎人", 4: "潜行者", 5: "牧师", 6: "死亡骑士",
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
@@ -265,7 +267,7 @@ async function refreshServerStats() {
   if (statsNote && typeof data.online_bots === "number") {
     const bots = data.online_bots.toLocaleString("zh-CN");
     const created = (data.player_characters || 0).toLocaleString("zh-CN");
-    statsNote.textContent = `在线角色中有 ${bots} 个小号/机器人；玩家累计创建角色 ${created} 个。`;
+    statsNote.textContent = `在线角色中有 ${bots} 个小号/机器人；玩家累计创建角色 ${created} 个。近 7 天活跃玩家 ${Number(data.active_accounts_7d || 0).toLocaleString("zh-CN")} 人，新增账号 ${Number(data.new_accounts_7d || 0).toLocaleString("zh-CN")} 个。`;
   }
   fillRanking(rankingList, data.top_players || [], (row) => {
     const parts = [`Lv.${row.level}`, races[row.race_id] ?? "", classNames[row.class_id] ?? ""];
@@ -273,6 +275,8 @@ async function refreshServerStats() {
   });
   fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
   fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level} · ${races[row.race_id] ?? ""} · ${classNames[row.class_id] ?? ""}`);
+  fillRanking(classList, (data.class_distribution || []).map((row) => ({ name: classNames[row.class_id] ?? `职业${row.class_id}`, count: row.count })), (row) => `${row.count} 人`);
+  fillRanking(levelList, (data.level_buckets || []).map((row) => ({ name: row.label, count: row.count })), (row) => `${row.count} 人`);
 }
 
 refreshServerStats();

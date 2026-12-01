@@ -230,6 +230,8 @@ footer nav { font-size: .9rem; gap: 22px; }
 .stats-ranking strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-meta { color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }
 .stats-ranking--wide-meta .rank-meta { white-space: normal; }
+.stats-ranking--plain li { grid-template-columns: minmax(0, 1fr) auto; }
+.stats-ranking--plain .rank-no { display: none; }
 @media (max-width: 980px) {
   .stats-ranking--split { grid-template-columns: repeat(2, 1fr); }
 }

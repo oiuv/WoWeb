@@ -55,6 +55,42 @@ ORDER BY c.totaltime DESC
 LIMIT 20
 """
 
+CLASS_DISTRIBUTION_SQL = """
+SELECT c.class, COUNT(*) AS characters
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%'
+GROUP BY c.class
+ORDER BY characters DESC
+"""
+
+LEVEL_BUCKETS_SQL = """
+SELECT CASE
+    WHEN c.level >= 90 THEN '90 级（满级）'
+    WHEN c.level >= 85 THEN '85-89 级'
+    WHEN c.level >= 80 THEN '80-84 级'
+    WHEN c.level >= 60 THEN '60-79 级'
+    WHEN c.level >= 30 THEN '30-59 级'
+    WHEN c.level >= 10 THEN '10-29 级'
+    ELSE '1-9 级' END AS bucket,
+    COUNT(*) AS characters
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%'
+GROUP BY bucket
+ORDER BY MIN(c.level) DESC
+"""
+
+ACTIVE_7D_SQL = """
+SELECT COUNT(*) FROM auth.account
+WHERE username NOT LIKE 'RNDBOT%' AND last_login > UNIX_TIMESTAMP() - 7 * 86400
+"""
+
+NEW_ACCOUNTS_7D_SQL = """
+SELECT COUNT(*) FROM auth.account
+WHERE username NOT LIKE 'RNDBOT%' AND joindate > UNIX_TIMESTAMP() - 7 * 86400
+"""
+
 TOP_GUILDS_SQL = """
 SELECT g.name, COUNT(*) AS members
 FROM characters.guild g
@@ -112,7 +148,16 @@ def collect(options):
             playtime_characters, playtime_total_seconds, playtime_max_seconds = sql.fetchone()
             sql.execute(TOP_PLAYTIME_SQL)
             playtime_rows = sql.fetchall()
+            sql.execute(CLASS_DISTRIBUTION_SQL)
+            class_rows = sql.fetchall()
+            sql.execute(LEVEL_BUCKETS_SQL)
+            level_rows = sql.fetchall()
+            sql.execute(ACTIVE_7D_SQL)
+            active_7d = sql.fetchone()[0]
+            sql.execute(NEW_ACCOUNTS_7D_SQL)
+            new_accounts_7d = sql.fetchone()[0]
 
+    counts = {label: int(characters) for label, characters in level_rows}
     return {
         "accounts": int(accounts),
         "characters": int(characters),
@@ -135,6 +180,19 @@ def collect(options):
         "playtime_total_hours": int(int(playtime_total_seconds or 0) / 3600),
         "playtime_avg_hours": round(int(playtime_total_seconds or 0) / 3600 / max(int(playtime_characters or 0), 1), 1),
         "playtime_max_hours": round(int(playtime_max_seconds or 0) / 3600, 1),
+        "active_accounts_7d": int(active_7d or 0),
+        "new_accounts_7d": int(new_accounts_7d or 0),
+        "class_distribution": [
+            {"class_id": int(class_id), "count": int(characters)}
+            for class_id, characters in class_rows
+        ],
+        "level_buckets": [
+            {"label": label, "count": counts.get(label, 0)}
+            for label in (
+                "90 级（满级）", "85-89 级", "80-84 级", "60-79 级",
+                "30-59 级", "10-29 级", "1-9 级",
+            )
+        ],
         "top_playtime": [
             {"name": name, "level": int(level), "race_id": int(race_id), "class_id": int(class_id), "hours": round(int(total) / 3600, 1)}
             for name, level, race_id, class_id, total in playtime_rows
