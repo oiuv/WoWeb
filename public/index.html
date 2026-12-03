@@ -304,6 +304,12 @@
             <div><dt><code>/w 角色名 maintenance</code></dt><dd>升级后让队友修装并做日常维护：补背包、食物、药水、材料、天赋、宠物、技能、坐骑、雕文等，本服这些开关全部开启。它<strong>不会</strong>凭空生成装备，换装请用上面两条。</dd></div>
             <div><dt><code>/w 角色名 stats</code><br><code>/p repair</code></dt><dd>先查这名队友的金币、背包占用和修理费用。需要修理时，带队走到修理商旁，让各机器人用自己的金币修装。</dd></div>
           </dl>
+          <h4 class="bot-guide-subheading">清背包与交易</h4>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p s gray</code><br><code>/w 角色名 s 物品链接</code></dt><dd>背包满了，把队友带到能买卖物品的 NPC 身边，在队伍里发第一条。每个机器人会卖掉自己背包里可出售的灰色杂物，货款归它自己。要卖指定物品，密语第二条，用 Shift 点击插入链接。该机器人背包里同种物品的所有可售堆叠都会卖掉。</dd></div>
+            <div><dt><code>/w 角色名 t</code></dt><dd>走到机器人队友身边，右键它的头像选“交易”，或密语这条指令让它向你发起交易。要给它物品或金币，打开窗口后把物品拖到你这边的交易栏，或填入金额，再点“交易”。</dd></div>
+            <div><dt><code>/w 角色名 t 物品ID</code><br><code>/w 角色名 t 1g</code></dt><dd>要从机器人手里拿东西，等交易窗口打开，再填它报出的背包物品 ID，也可以发物品链接。第二条让它在交易栏放入 1 金。核对双方的物品和金额后点“交易”。自己的小号会确认，随机机器人会检查出价，可能要求补钱或拒绝纯金币交易。</dd></div>
+          </dl>
           <h4 class="bot-guide-subheading">团灭与掉队恢复</h4>
           <dl class="bot-guide-commands">
             <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>先用 <code>/p release</code> 让阵亡队友释放灵魂，再用 <code>/p revive</code> 让幽灵去找灵魂医者。队友会以 50% 生命值复活，没有复活虚弱。复活后发 <code>/p follow</code> 集合。</dd></div>
@@ -470,7 +476,9 @@
           </dl>
           <h4>商人、银行与邮件</h4>
           <dl class="bot-guide-commands">
-          <div><dt><code>s</code> / <code>b</code> / <code>t</code>·<code>nt</code></dt><dd>把物品卖给商人；从商人购买；与机器人交易。</dd></div>
+          <div><dt><code>s gray</code> / <code>s *</code><br><code>s 物品链接</code> / <code>s vendor</code></dt><dd>机器人要站在商人旁。前两条都只卖灰色杂物。用链接会卖掉背包里该物品的所有可售堆叠。<code>s vendor</code> 范围更广，连机器人判定适合上拍卖行的物品也会卖给 NPC。</dd></div>
+          <div><dt><code>b</code></dt><dd>让机器人从附近的商人购买物品。</dd></div>
+          <div><dt><code>t</code> / <code>nt</code></dt><dd>两个写法相同。先开交易窗口，再密语 <code>t 物品ID</code> 或 <code>t 1g</code> 让机器人放入物品或金币。由玩家核对后点击“交易”。</dd></div>
           <div><dt><code>repair</code></dt><dd>让收到指令的机器人在附近可交互的修理 NPC 处，花费自己的金币修理自身装备。用 <code>/p repair</code> 请求全队机器人分别修理，不会代替玩家角色修装。</dd></div>
           <div><dt><code>bank</code> / <code>gb</code></dt><dd>个人银行：列出、存入、取出；<code>gb</code> 只能把物品存入公会银行，不能取。</dd></div>
           <div><dt><code>mail</code> / <code>sendmail</code></dt><dd><code>mail</code> 查看、取件、删除、读邮件；<code>sendmail</code> 给主人寄物品或金币。</dd></div>
