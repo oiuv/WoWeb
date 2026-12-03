@@ -223,7 +223,7 @@
         </article>
         <article class="bot-feature">
           <h4>在野外遇见机器人</h4>
-          <p>随机机器人会做任务、打怪和旅行。遇到合适的机器人，可以邀请它们一起练级。</p>
+          <p>本服目前关闭了随机机器人自动上线，所以野外不会有常驻的随机机器人。能组的是自己账号的小号、同公会的离线角色，或手动添加的机器人。</p>
         </article>
       </div>
     </section>
@@ -281,7 +281,7 @@
           <h4 class="bot-guide-subheading">赶路与开怪</h4>
           <dl class="bot-guide-commands">
             <div><dt><code>/p follow</code><br><code>/p stay</code></dt><dd>赶路时让队友跟随，需要等候时让它们原地停留。要继续走，再发 <code>/p follow</code>。</dd></div>
-            <div><dt><code>/p summon</code></dt><dd>队友掉队时，召唤到自己身边。机器人需先离开载具，战斗或死亡时能否召唤取决于服务器设置。</dd></div>
+            <div><dt><code>/p summon</code></dt><dd>队友掉队时，把它召唤到身边。骑在载具上的队友要先下车；本服允许你在战斗中召唤、你阵亡时召唤、队友阵亡时召唤。队友已死而你没在战斗、也还活着时，召唤会顺便把它复活；否则会提示先释放灵魂。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>进本或复活后，让队友补上可用的增益法术。</dd></div>
             <div><dt><code>/w 坦克名 pull</code><br><code>/p attack</code></dt><dd>选中敌人，密语能引怪的坦克先开怪。等坦克接住，再对全队发第二条集火你选中的敌人。</dd></div>
             <div><dt><code>/p flee</code></dt><dd>需要撤退时，让队友停止主动进攻并跟你撤走。</dd></div>
@@ -300,13 +300,13 @@
           <h4 class="bot-guide-subheading">拾取与装备</h4>
           <dl class="bot-guide-commands">
             <div><dt><code>/p add all loot</code></dt><dd>战斗结束后，让队友拾取附近符合各自拾取规则的战利品。</dd></div>
-            <div><dt><code>/w 角色名 equip upgrade</code><br><code>/w 角色名 autogear</code></dt><dd>打到新装备，用第一条从背包里挑升级件换上。小号装备跟不上时，用第二条补基础装备，本服最高到蓝装。</dd></div>
-            <div><dt><code>/w 角色名 maintenance</code></dt><dd>升级后让队友修装并做日常维护。能补哪些消耗品、能否学习技能，取决于机器人类型和服务器设置。</dd></div>
+            <div><dt><code>/w 角色名 equip upgrade</code><br><code>/w 角色名 autogear</code></dt><dd>打到新装备用第一条：从它自己的背包里挑更好的部件换上，不会降级。第二条让机器人直接生成一套装备，本服上限<strong>蓝装</strong>，但<strong>自己账号的小号会被拒绝</strong>，小号只能用第一条或自己打装备。</dd></div>
+            <div><dt><code>/w 角色名 maintenance</code></dt><dd>升级后让队友修装并做日常维护：补背包、食物、药水、材料、天赋、宠物、技能、坐骑、雕文等，本服这些开关全部开启。它<strong>不会</strong>凭空生成装备，换装请用上面两条。</dd></div>
             <div><dt><code>/w 角色名 stats</code><br><code>/p repair</code></dt><dd>先查这名队友的金币、背包占用和修理费用。需要修理时，带队走到修理商旁，让各机器人用自己的金币修装。</dd></div>
           </dl>
           <h4 class="bot-guide-subheading">团灭与掉队恢复</h4>
           <dl class="bot-guide-commands">
-            <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>队友阵亡后，第一条让它们释放灵魂。若要在墓地复活，再让幽灵寻找灵魂医者。复活后发 <code>/p follow</code> 集合。</dd></div>
+            <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>队友阵亡后，第一条让它们释放灵魂，第二条让它们走到灵魂医者处复活（带复活虚弱）。复活后发 <code>/p follow</code> 集合。脱战状态下 <code>/p summon</code> 也能直接把阵亡队友复活并拉过来。</dd></div>
             <div><dt><code>/w 角色名 reset botAI</code></dt><dd>队友不动时先试 <code>/p follow</code> 或 <code>/p summon</code>。仍不响应再重置这名队友的 AI，它保存的自定义策略也会恢复默认。</dd></div>
           </dl>
         </article>
@@ -428,10 +428,10 @@
         </details>
         <details class="bot-guide-details">
           <summary>初始化队友装备</summary>
-          <p>初始化会重置装备、天赋和技能，清理背包及任务日志。只想补装时，用下方的 <code>autogear</code>。</p>
+          <p>初始化会重置装备、天赋和技能，清理背包及任务日志，只对用 <code>addclass</code> 招募的机器人有效。只想补装时，用 <code>equip upgrade</code>（从背包换）或 <code>autogear</code>（生成装备，小号不可用）。</p>
           <dl class="bot-guide-commands">
-          <div><dt><code>.playerbots bot init=auto 角色名</code><br><code>.playerbots bot init=epic 角色名</code></dt><dd>普通玩家在自己和队友都脱战后，可初始化自己用 <code>addclass</code> 招募的机器人。<code>auto</code> 参考主人的等级和装备，<code>epic</code> 指定紫色品质。能否手选品质、品质上限和是否开放玩家小号，由服务器配置决定。</dd></div>
-          <div><dt><code>/w 角色名 autogear</code></dt><dd>日常补装更安全：只把不如身上的部件换成更好的，不会降级，最高到蓝装。</dd></div>
+          <div><dt><code>.playerbots bot init=auto 角色名</code><br><code>.playerbots bot init=epic 角色名</code></dt><dd>只对 <code>addclass</code> 招募的机器人有效，<code>add</code> 进来的小号不行（本服已关闭）。必须由控制它的玩家在双方都脱战时发送。<code>auto</code> 按主人等级和装备生成；手动品质本服上限为<strong>紫装</strong>（epic），更高需要 GM。</dd></div>
+          <div><dt><code>/w 角色名 equip upgrade</code><br><code>/w 角色名 autogear</code></dt><dd>日常补装用 <code>equip upgrade</code>：只把背包里更好的换上，不生成装备，小号也能用。<code>autogear</code> 会生成装备、上限蓝装，但小号会被拒绝。</dd></div>
           </dl>
         </details>
         <details class="bot-guide-details">
@@ -447,7 +447,7 @@
           <div><dt><code>wait for attack time 5</code></dt><dd>把开怪后的等待时间设为 5 秒，配合 <code>co +wait for attack</code> 使用。</dd></div>
           <div><dt><code>save mana</code> / <code>stance</code> / <code>position</code></dt><dd>省蓝阈值（1–10，<code>*</code> 按职业取默认）；站位角度（<code>near</code>、<code>behind</code>、<code>tank</code> 等）；保存、查询、重置命名坐标。</dd></div>
           <div><dt><code>ready</code></dt><dd>让机器人报告生命、法力等备战情况。队长要发起游戏自带的就位确认，可用 <code>/readycheck</code>。</dd></div>
-          <div><dt><code>revive</code> / <code>release</code> / <code>de</code></dt><dd>找灵魂医者复活；释放灵魂；设置死亡后的处理策略。</dd></div>
+          <div><dt><code>revive</code> / <code>release</code> / <code>de</code></dt><dd><code>revive</code> 走到灵魂医者处复活；<code>release</code> 释放灵魂；<code>de</code> 切换死亡后的处理策略。</dd></div>
           <div><dt><code>enter vehicle</code> / <code>leave vehicle</code></dt><dd>让机器人上载具或下载具。</dd></div>
           <div><dt><code>cast</code> / <code>castnc</code></dt><dd><code>cast</code> 请求施放指定法术，可在战斗内外使用；<code>castnc</code> 额外要求机器人不在战斗中。两者仍受技能、目标、射程、资源和冷却等条件限制。</dd></div>
           <div><dt><code>pull</code> / <code>pull back</code> / <code>pull rti</code></dt><dd>仅坦克：拉你当前选中的目标，或拉团队标记目标。<code>pull back</code> 与 <code>pull</code> 行为完全相同，不是“拉回原位”。</dd></div>
@@ -462,7 +462,7 @@
           <div><dt><code>ll</code> / <code>add all loot</code></dt><dd>查看或调整拾取规则，或把附近可拾取的尸体和物件加入本次拾取。</dd></div>
           <div><dt><code>c</code> / <code>items</code> / <code>inv</code></dt><dd>查询物品及数量，三者等价。</dd></div>
           <div><dt><code>u</code> / <code>e</code>·<code>equip</code> / <code>ue</code>·<code>unequip</code></dt><dd>使用物品；装备物品；卸下物品。</dd></div>
-          <div><dt><code>equip upgrade</code> / <code>autogear</code></dt><dd>把背包里更好的装备换上；自动配装，最高到蓝装。</dd></div>
+          <div><dt><code>equip upgrade</code> / <code>autogear</code></dt><dd><code>equip upgrade</code> 从背包换上更好的装备（小号可用）；<code>autogear</code> 生成一套装备、上限蓝装，小号不可用。</dd></div>
           <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>修理装备，并按配置补给和学习技能；移除雕文。</dd></div>
           <div><dt><code>open items</code> / <code>unlock items</code> / <code>unlock traded item</code></dt><dd>打开包裹类物品；解锁物品；解锁刚交易过来的物品。</dd></div>
           <div><dt><code>talents</code></dt><dd>专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
