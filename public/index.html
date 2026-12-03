@@ -231,14 +231,14 @@
     <section class="shell bot-guide" id="playerbots-guide" aria-labelledby="bot-guide-title">
       <div class="section-heading">
         <div>
-          <h2 id="bot-guide-title">机器人队友操作指南</h2>
-          <p>适用于 5.4.8 熊猫人之谜。</p>
+          <h2 id="bot-guide-title">机器人常用指令</h2>
+          <p>适用于 5.4.8 熊猫人之谜。<code>/p</code> 指挥队伍，<code>/w 角色名</code> 只指挥一名队友。把示例里的角色名换成游戏里的名字。</p>
         </div>
         <a class="bot-guide-link" href="#playerbots-advanced">查看进阶指南</a>
       </div>
       <div class="bot-guide-grid">
         <article class="bot-guide-panel">
-          <h3>第一次组队</h3>
+          <h3>组队与带队</h3>
           <ol class="bot-guide-steps">
             <li>
               <strong>上线后招募队友</strong>
@@ -248,17 +248,17 @@
             <li>
               <strong>也可以带上自己的小号</strong>
               <code class="bot-guide-command">.playerbots bot add 角色名</code>
-              <p>把「角色名」换成<strong>当前离线</strong>的角色：自己账号下的小号、与你同一公会的角色，或随机机器人账号中的角色都可以。</p>
+              <p>把「角色名」换成<strong>当前离线</strong>的角色：可以是自己的小号或随机机器人账号的角色。服务器允许公会机器人时，也可添加同公会角色。</p>
             </li>
             <li>
-              <strong>一次登录全部队友</strong>
+              <strong>一次登录离线队友</strong>
               <code class="bot-guide-command">.playerbots bot login *</code>
-              <p>以你为队长，把队伍里其他玩家角色一次全部登录为机器人，省去逐个输入名字。也可以用 <code>.playerbots bot login 角色名,角色名</code> 指定多个。</p>
+              <p>登录当前小队或团队中你有权控制的离线角色。已经在线或正在登录的队友会跳过。也可以用 <code>.playerbots bot login 角色名,角色名</code> 点名登录。</p>
             </li>
             <li>
               <strong>确认入队，出发前发一条指令</strong>
               <code class="bot-guide-command">/p follow</code>
-              <p>等机器人出现在队伍列表后发送。下五人本前先确认坦克、治疗和输出的分工。</p>
+              <p>等机器人出现在队伍列表后发送。要确认某个队友的职业和专精，密语 <code>/w 角色名 who</code>。</p>
             </li>
           </ol>
           <p>加进来的队友如果看不到、也拉不过来，通常是它还在新手区（地精、狼人、熊猫人）。新手区是独立相位，换个队友即可。</p>
@@ -278,25 +278,36 @@
             </ul>
           <h4 class="bot-guide-subheading">查看与移除队友</h4>
           <p><code>.playerbots bot list</code> 查看你管理的机器人。用 <code>.playerbots bot remove 角色名</code> 让指定机器人下线。</p>
+          <h4 class="bot-guide-subheading">赶路与开怪</h4>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p follow</code><br><code>/p stay</code></dt><dd>赶路时让队友跟随，需要等候时让它们原地停留。要继续走，再发 <code>/p follow</code>。</dd></div>
+            <div><dt><code>/p summon</code></dt><dd>队友掉队时，召唤到自己身边。机器人需先离开载具，战斗或死亡时能否召唤取决于服务器设置。</dd></div>
+            <div><dt><code>/p rebuff</code></dt><dd>进本或复活后，让队友补上可用的增益法术。</dd></div>
+            <div><dt><code>/w 坦克名 pull</code><br><code>/p attack</code></dt><dd>选中敌人，密语能引怪的坦克先开怪。等坦克接住，再对全队发第二条集火你选中的敌人。</dd></div>
+            <div><dt><code>/p flee</code></dt><dd>需要撤退时，让队友停止主动进攻并跟你撤走。</dd></div>
+          </dl>
         </article>
         <article class="bot-guide-panel">
-          <h3>常用操控指令</h3>
-          <p class="bot-guide-intro">用 <code>/p</code> 发到队伍频道。只想指挥一名队友时，用 <code>/w 角色名</code> 密语它，把示例中的「角色名」换成队友名字。</p>
+          <h3>做任务、换装与复活</h3>
+          <h4 class="bot-guide-subheading">接任务与交任务</h4>
           <dl class="bot-guide-commands">
-            <div><dt><code>/p follow</code><br><code>/p stay</code></dt><dd>跟随；原地停留，继续走时再发 <code>follow</code>。</dd></div>
-            <div><dt><code>/p attack</code></dt><dd>先选中敌人，再命令队友攻击当前目标。</dd></div>
-            <div><dt><code>/p release</code></dt><dd>团灭后让机器人释放灵魂，回到墓地复活。</dd></div>
-            <div><dt><code>/p summon</code></dt><dd>把队友传送到你身边，跑图或副本里掉队时用。</dd></div>
-            <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
-            <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
-            <div><dt><code>/w 角色名 quests</code></dt><dd>查看它的任务列表；加 <code>completed</code> 只看可交的，加 <code>incompleted</code> 只看没做完的。</dd></div>
-            <div><dt><code>/w 角色名 accept *</code><br><code>/w 角色名 talk</code><br><code>/w 角色名 r</code></dt><dd>接受附近可接的全部任务（也可写 <code>accept 任务ID</code> 只接一个）；与 NPC 对话交任务；领取任务奖励。</dd></div>
-            <div><dt><code>/w 角色名 share 任务链接</code></dt><dd>把任务链接发给它，让它和你做同一个任务。</dd></div>
-            <div><dt><code>/w 角色名 autogear</code></dt><dd>自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。</dd></div>
-            <div><dt><code>/w 角色名 maintenance</code></dt><dd>让队友自己修装、补消耗品、学技能。</dd></div>
-            <div><dt><code>/w 角色名 reset botAI</code></dt><dd>队友卡住或不听指令时，重置它的 AI。</dd></div>
-            <div><dt><code>/w 角色名 talents</code></dt><dd>查看天赋与专精；<code>talents spec list</code> 列出可选专精，<code>talents spec 名称</code> 切换。</dd></div>
-            <div><dt><code>/w 角色名 co ?</code><br><code>/w 角色名 nc ?</code></dt><dd>查看这名机器人的当前战斗策略和非战斗策略。</dd></div>
+            <div><dt><code>/p accept *</code><br><code>/w 角色名 accept *</code></dt><dd>等机器人走到任务 NPC 或任务物件旁，再让全队或一名队友接下附近符合条件的任务。</dd></div>
+            <div><dt><code>/w 角色名 accept 任务ID</code><br><code>/w 角色名 accept 任务链接</code></dt><dd>只补接一个任务时，填数字 ID 或按住 Shift 点击任务插入链接。</dd></div>
+            <div><dt><code>/w 角色名 quests all</code></dt><dd>核对它已经接了哪些任务。看某个任务的进度用 <code>q 任务链接</code>，只查可交的用 <code>quests completed</code>。单发 <code>quests</code> 会返回数量摘要。</dd></div>
+            <div><dt><code>/p talk</code><br><code>/w 角色名 r 奖励物品链接</code></dt><dd>选中任务 NPC，让队友对话并尝试交任务。如果某个机器人询问选哪件奖励，把选好的物品链接密语给它。</dd></div>
+            <div><dt><code>/w 角色名 share 任务链接</code></dt><dd>想接队友已有的任务，让机器人把自己日志里可分享的任务发给队伍。</dd></div>
+          </dl>
+          <h4 class="bot-guide-subheading">拾取与装备</h4>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p add all loot</code></dt><dd>战斗结束后，让队友拾取附近符合各自拾取规则的战利品。</dd></div>
+            <div><dt><code>/w 角色名 equip upgrade</code><br><code>/w 角色名 autogear</code></dt><dd>打到新装备，用第一条从背包里挑升级件换上。小号装备跟不上时，用第二条补基础装备，本服最高到蓝装。</dd></div>
+            <div><dt><code>/w 角色名 maintenance</code></dt><dd>升级后让队友修装并做日常维护。能补哪些消耗品、能否学习技能，取决于机器人类型和服务器设置。</dd></div>
+            <div><dt><code>/w 角色名 stats</code><br><code>/p repair</code></dt><dd>先查这名队友的金币、背包占用和修理费用。需要修理时，带队走到修理商旁，让各机器人用自己的金币修装。</dd></div>
+          </dl>
+          <h4 class="bot-guide-subheading">团灭与掉队恢复</h4>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>队友阵亡后，第一条让它们释放灵魂。若要在墓地复活，再让幽灵寻找灵魂医者。复活后发 <code>/p follow</code> 集合。</dd></div>
+            <div><dt><code>/w 角色名 reset botAI</code></dt><dd>队友不动时先试 <code>/p follow</code> 或 <code>/p summon</code>。仍不响应再重置这名队友的 AI，它保存的自定义策略也会恢复默认。</dd></div>
           </dl>
         </article>
       </div>
@@ -315,12 +326,12 @@
           <div><dt><code>/p @heal rebuff</code></dt><dd>按职责筛选：<code>@tank</code> 坦克、<code>@dps</code> 输出、<code>@heal</code> 治疗。</dd></div>
           <div><dt><code>/p @melee follow</code><br><code>/p @rangeddps attack</code></dt><dd>按站位筛选：<code>@melee</code> 近战、<code>@ranged</code> 远程、<code>@meleedps</code> 近战输出、<code>@rangeddps</code> 远程输出。</dd></div>
           <div><dt><code>/p @mage follow</code><br><code>/p @dk stay</code></dt><dd>按职业筛选：<code>@warrior</code>、<code>@paladin</code>、<code>@hunter</code>、<code>@rogue</code>、<code>@priest</code>、<code>@shaman</code>、<code>@mage</code>、<code>@warlock</code>、<code>@druid</code>、<code>@dk</code>、<code>@monk</code>。</dd></div>
-          <div><dt><code>/p @pwar taunt</code></dt><dd>按专精筛选，例如 <code>@hpal</code> 神圣骑士、<code>@ppal</code> 防护骑士、<code>@pwar</code> 防护战士、<code>@cat</code> 野性德、<code>@bear</code> 守护德、<code>@brew</code> 酒仙、<code>@mist</code> 织雾、<code>@ww</code> 踏风。这里列出的是筛选词示例；<code>help</code> 列出聊天动作和策略名称，不提供完整的筛选词说明。</dd></div>
+          <div><dt><code>/p @pwar attack</code></dt><dd>按专精筛选，例如 <code>@hpal</code> 神圣骑士、<code>@ppal</code> 防护骑士、<code>@pwar</code> 防护战士、<code>@cat</code> 野性德、<code>@bear</code> 守护德、<code>@brew</code> 酒仙、<code>@mist</code> 织雾、<code>@ww</code> 踏风。这里列出的是筛选词示例；<code>help</code> 列出聊天动作和策略名称，不提供完整的筛选词说明。</dd></div>
           <div><dt><code>/p @80 follow</code><br><code>/p @80-84 follow</code></dt><dd>按等级筛选：<code>@等级</code> 只发给该等级的队友，<code>@起-止</code> 按等级区间筛选。</dd></div>
           <div><dt><code>/raid @group2 stay</code><br><code>/raid @group1-2 follow</code></dt><dd>按团队小队筛选，可写单个小队、区间（<code>@group1-2</code>）或用逗号列出多个（<code>@group1,3</code>）。</dd></div>
           <div><dt><code>/p @skull attack</code></dt><dd>按团队标记筛选：<code>@skull</code> <code>@cross</code> <code>@moon</code> <code>@square</code> <code>@triangle</code> <code>@diamond</code> <code>@circle</code> <code>@star</code>。名字被标记的机器人，或当前目标被标记的机器人会响应。</dd></div>
           <div><dt><code>/p @aura12345 follow</code><br><code>/p @noaura12345 follow</code></dt><dd>按光环筛选：<code>@aura法术ID</code> 只对带有该光环的队友生效，<code>@noaura法术ID</code> 相反。这里只认数字 ID，写法术名无效。</dd></div>
-          <div><dt><code>/p @aggroby 训练假人 follow</code></dt><dd>按“谁在打我”筛选：<code>@aggroby 生物ID或名字</code>，名字含空格时用双引号括起来。</dd></div>
+          <div><dt><code>/p @aggroby 30 follow</code></dt><dd>只让被指定生物攻击的机器人执行指令。把 30 换成怪物的模板 ID，也可用服务端识别的怪物名称。名称含空格时用双引号括起来。</dd></div>
           </dl>
         </details>
         <details class="bot-guide-details">
@@ -330,11 +341,11 @@
           <div><dt><code>/w 角色名 formation ?</code></dt><dd>查询这名队友当前的队形。</dd></div>
           <div><dt><code>/p formation chaos</code></dt><dd>默认队形，跟随位置每隔几秒轻微偏移，队友之间不容易挤成一团（等价写法 <code>default</code>）。</dd></div>
           <div><dt><code>/p formation melee</code></dt><dd>贴身跟随带队角色的当前目标，适合近战队友第一时间接上。</dd></div>
-          <div><dt><code>/p formation queue</code></dt><dd>排成一列纵队，穿过狭窄道路、门洞和楼梯时最不容易卡。</dd></div>
-          <div><dt><code>/p formation line</code></dt><dd>以带队角色为中心左右一字排开，间距约 2 码；开阔地形好用，过桥、进洞会互相挡路。</dd></div>
-          <div><dt><code>/p formation circle</code></dt><dd>围着当前目标站成一圈，近战半径约 2 码，远程和治疗按自己的施法距离站得更开。</dd></div>
+          <div><dt><code>/p formation queue</code></dt><dd>让队友沿纵队跟随，适合穿过狭窄道路或门洞。</dd></div>
+          <div><dt><code>/p formation line</code></dt><dd>以带队角色为中心左右一字排开，间距约 2 码；开阔地形好用，狭窄地形可改用纵队。</dd></div>
+          <div><dt><code>/p formation circle</code></dt><dd>围着当前目标站成一圈，没有目标时围着主人。基础半径为 2 码，部分职业会按撤退距离站得更远。</dd></div>
           <div><dt><code>/p formation shield</code></dt><dd>盾形站位，坦克顶在前排、其余在后，适合正面推进和挡怪。</dd></div>
-          <div><dt><code>/p formation arrow</code></dt><dd>箭形阵，按坦克、近战、远程、治疗分槽落位，副本里最整齐，也最占地方。</dd></div>
+          <div><dt><code>/p formation arrow</code></dt><dd>箭形阵，按坦克、近战、远程和治疗分配站位。</dd></div>
           <div><dt><code>/p formation near</code></dt><dd>比默认更贴近带队角色，进本前集合、交任务、上坐骑时省事。</dd></div>
           <div><dt><code>/p formation far</code></dt><dd>把跟随距离拉远，躲 AOE 或不想被队友挡住视线时用。</dd></div>
           <div><dt><code>/w 角色名 range spell ?</code></dt><dd>查看这名队友的法术距离设置。用 <code>/w 角色名 range spell 25</code> 把 AI 施法距离设置为 25 码，用 <code>/w 角色名 range spell 0</code> 恢复默认值。实际施法仍受技能的射程限制。</dd></div>
@@ -390,20 +401,19 @@
           <div><dt><code>food</code> / <code>potions</code></dt><dd>自动吃喝、自动喝药水。</dd></div>
           <div><dt><code>mount</code></dt><dd>跟随时自动上坐骑。</dd></div>
           <div><dt><code>new rpg</code> / <code>travel</code></dt><dd>自主任务与旅行；配合 <code>grind</code> 让机器人自己打怪升级。</dd></div>
-          <div><dt><code>quest</code> / <code>accept all quests</code></dt><dd>接任务、自动接受附近所有可接任务（策略，开一次一直生效）。</dd></div>
-          <div><dt><code>pvp</code></dt><dd>开启 PVP 状态。</dd></div>
+          <div><dt><code>quest</code> / <code>accept all quests</code></dt><dd>默认的 <code>quest</code> 策略会跟随主人接任务，也会响应任务分享。发 <code>nc +accept all quests</code> 可让机器人在与任务 NPC 或物件交互时尝试接下该目标提供的所有可接任务。开启后持续生效，用 <code>nc -accept all quests</code> 关闭。</dd></div>
+          <div><dt><code>pvp</code></dt><dd>让机器人尝试攻击附近符合条件的敌对玩家。</dd></div>
           <div><dt><code>lfg</code></dt><dd>随机副本排队。</dd></div>
-          <div><dt><code>say hello</code> / <code>emote</code> / <code>chat</code></dt><dd>社交行为：打招呼、发表情、聊天。</dd></div>
-          <div><dt><code>rtsc</code></dt><dd>RTS 指挥模式（给你一个点地移动的技能）。</dd></div>
-          <div><dt><code>formation</code></dt><dd>队形（具体 9 种的用法见上面队形一节）。</dd></div>
+          <div><dt><code>say hello</code> / <code>emote</code> / <code>chat</code></dt><dd>前两项控制打招呼和表情。<code>chat</code> 负责处理玩家发来的聊天指令。</dd></div>
+          <div><dt><code>rtsc</code></dt><dd>启用 RTS 指挥策略后，密语队友 <code>rtsc</code> 可获得点地移动技能。</dd></div>
           </dl>
           <h4>职业专属策略</h4>
-          <p>这类策略只在对应职业的机器人身上生效，写法一样是 <code>co +名称</code>：</p>
+          <p>在对应职业的队友身上调整策略。战斗时的行为用 <code>co</code>，战斗外的祝福、灵魂石等用 <code>nc</code>。</p>
           <dl class="bot-guide-commands">
-          <div><dt>圣骑士</dt><dd><code>bmight</code> 力量祝福、<code>bkings</code> 王者祝福、<code>rfrost</code> / <code>rfire</code> 抗性光环、<code>baoe</code> / <code>barmor</code> / <code>bcast</code> / <code>bspeed</code> 各类光环。</dd></div>
+          <div><dt>圣骑士</dt><dd><code>nc +bmight</code> 维护力量祝福，<code>nc +bkings</code> 维护王者祝福。</dd></div>
           <div><dt>德鲁伊</dt><dd><code>bear</code> 守护形态、<code>cat</code> 野性形态、<code>heal</code> 治疗。</dd></div>
-          <div><dt>萨满</dt><dd>图腾策略，例如 <code>co +tremor</code> 加战栗图腾、<code>+stoneskin</code> 石肤图腾。</dd></div>
-          <div><dt>术士</dt><dd><code>imp</code> 小鬼、<code>voidwalker</code> 虚空行者、<code>succubus</code> 魅魔、<code>felhunter</code> 地狱猎犬、<code>felguard</code> 地狱卫士；<code>soulstone</code> 灵魂石。</dd></div>
+          <div><dt>萨满</dt><dd><code>co +tremor</code> 使用战栗图腾，<code>co +earthbind</code> 使用地缚图腾。</dd></div>
+          <div><dt>术士</dt><dd>宠物策略包括 <code>imp</code> 小鬼、<code>voidwalker</code> 虚空行者、<code>succubus</code> 魅魔、<code>felhunter</code> 地狱猎犬和 <code>felguard</code> 恶魔卫士。用 <code>nc +ss master</code> 给带队玩家准备灵魂石，或用 <code>nc +ss self</code> 留给术士自己。</dd></div>
           </dl>
           <p>副本策略（44 个）会在进入对应副本时<strong>自动挂上</strong>，不需要手动 <code>co +</code>。用 <code>co ?</code> 或 <code>nc ?</code> 查看当前已启用的策略；用 <code>help</code> 查看它支持的策略名称。列出名称不代表相应技能、装备或施法条件已经满足。</p>
         </details>
@@ -412,50 +422,51 @@
           <p>用密语逐个查看，方便辨别回复来自哪名机器人。</p>
           <dl class="bot-guide-commands">
           <div><dt><code>/w 角色名 target</code><br><code>/w 角色名 attackers</code></dt><dd>查看它的当前目标，以及它识别到的攻击者。</dd></div>
-          <div><dt><code>/w 角色名 quests</code><br><code>/w 角色名 spells</code></dt><dd>查看它的任务和法术，便于确认队友的任务进度及可用技能。</dd></div>
+          <div><dt><code>/w 角色名 quests all</code><br><code>/w 角色名 spells</code></dt><dd>查看它的任务和法术，便于确认队友的任务进度及可用技能。</dd></div>
           <div><dt><code>/w 角色名 inv</code><br><code>/w 角色名 help</code></dt><dd>查看它的物品及数量，或查询指令和策略。</dd></div>
           </dl>
         </details>
         <details class="bot-guide-details">
           <summary>初始化队友装备</summary>
-          <p>队友装备明显落后时，可以一次性重置它的装备。</p>
+          <p>初始化会重置装备、天赋和技能，清理背包及任务日志。只想补装时，用下方的 <code>autogear</code>。</p>
           <dl class="bot-guide-commands">
-          <div><dt><code>.playerbots bot init=epic 角色名</code></dt><dd>把队友的整套装备初始化，品质可选 <code>white</code>、<code>green</code>、<code>blue</code>、<code>epic</code>，默认为 <code>epic</code>。仅对机器人账号的队友生效。它会重置装备、天赋和技能，并清空背包和任务进度，对练过的小号慎用。</dd></div>
+          <div><dt><code>.playerbots bot init=auto 角色名</code><br><code>.playerbots bot init=epic 角色名</code></dt><dd>普通玩家在自己和队友都脱战后，可初始化自己用 <code>addclass</code> 招募的机器人。<code>auto</code> 参考主人的等级和装备，<code>epic</code> 指定紫色品质。能否手选品质、品质上限和是否开放玩家小号，由服务器配置决定。</dd></div>
           <div><dt><code>/w 角色名 autogear</code></dt><dd>日常补装更安全：只把不如身上的部件换成更好的，不会降级，最高到蓝装。</dd></div>
           </dl>
         </details>
         <details class="bot-guide-details">
           <summary>指令总表</summary>
           <p>下面把常用指令分组列出。在指令前加 <code>/p</code> 发给全队，或 <code>/w 角色名</code> 只发给一名队友。同行列出的命令可能作用不同，只有明确标注的别名才是等价写法。</p>
-          <p>三个容易踩的坑：指令名<strong>大小写敏感</strong>（唯一例外是 <code>reset botAI</code> 里的 AI 必须大写）；<code>e</code>、<code>ue</code> 只认物品 ID 或链接，不认物品名；<code>sell</code>、<code>buy</code>、<code>reward</code>、<code>trade</code> 这些全名<strong>无效</strong>，只有 <code>s</code>、<code>b</code>、<code>r</code>、<code>t</code>、<code>nt</code> 生效。</p>
+          <p>三个容易踩的坑：请照示例的大小写输入，尤其是 <code>reset botAI</code> 末尾的大写 AI；<code>e</code>、<code>ue</code> 只认物品 ID 或链接，不认物品名；<code>sell</code>、<code>buy</code>、<code>reward</code>、<code>trade</code> 这些全名<strong>无效</strong>，只有 <code>s</code>、<code>b</code>、<code>r</code>、<code>t</code>、<code>nt</code> 生效。</p>
           <h4>跟随、战斗与站位</h4>
           <dl class="bot-guide-commands">
           <div><dt><code>follow</code> / <code>stay</code></dt><dd>跟随，或原地停留。</dd></div>
           <div><dt><code>attack</code></dt><dd>攻击你当前选中的目标。</dd></div>
-          <div><dt><code>tank attack</code> / <code>max dps</code></dt><dd>坦克主动开怪；或放弃仇恨控制全力输出。</dd></div>
-          <div><dt><code>flee</code> / <code>runaway</code> / <code>grind</code></dt><dd>脱离战斗后撤；带怪远离队伍；进入反复刷怪模式。</dd></div>
-          <div><dt><code>wait for attack time</code></dt><dd>设置坦克开怪后队友等待出手的秒数。</dd></div>
+          <div><dt><code>tank attack</code> / <code>max dps</code></dt><dd>让坦克退出被动状态、准备接战，或让输出队友切换为全力输出。</dd></div>
+          <div><dt><code>flee</code> / <code>runaway</code> / <code>grind</code></dt><dd>被动跟随主人撤退、进入逃跑模式，或在非战斗时主动找怪。</dd></div>
+          <div><dt><code>wait for attack time 5</code></dt><dd>把开怪后的等待时间设为 5 秒，配合 <code>co +wait for attack</code> 使用。</dd></div>
           <div><dt><code>save mana</code> / <code>stance</code> / <code>position</code></dt><dd>省蓝阈值（1–10，<code>*</code> 按职业取默认）；站位角度（<code>near</code>、<code>behind</code>、<code>tank</code> 等）；保存、查询、重置命名坐标。</dd></div>
-          <div><dt><code>ready</code></dt><dd>发起就绪检查，确认队友都准备好了。</dd></div>
+          <div><dt><code>ready</code></dt><dd>让机器人报告生命、法力等备战情况。队长要发起游戏自带的就位确认，可用 <code>/readycheck</code>。</dd></div>
           <div><dt><code>revive</code> / <code>release</code> / <code>de</code></dt><dd>找灵魂医者复活；释放灵魂；设置死亡后的处理策略。</dd></div>
           <div><dt><code>enter vehicle</code> / <code>leave vehicle</code></dt><dd>让机器人上载具或下载具。</dd></div>
           <div><dt><code>cast</code> / <code>castnc</code></dt><dd><code>cast</code> 请求施放指定法术，可在战斗内外使用；<code>castnc</code> 额外要求机器人不在战斗中。两者仍受技能、目标、射程、资源和冷却等条件限制。</dd></div>
           <div><dt><code>pull</code> / <code>pull back</code> / <code>pull rti</code></dt><dd>仅坦克：拉你当前选中的目标，或拉团队标记目标。<code>pull back</code> 与 <code>pull</code> 行为完全相同，不是“拉回原位”。</dd></div>
-          <div><dt><code>roll</code> / <code>disperse</code></dt><dd>掷一次 0–100 的点数（不是队伍 roll）；设置分散距离，避免队友站位重叠。</dd></div>
+          <div><dt><code>roll</code> / <code>disperse enable</code></dt><dd>前者掷出 0–100 的点数。后者开启分散站位，用 <code>disperse disable</code> 关闭。</dd></div>
           </dl>
           <h4>任务、拾取与装备</h4>
           <dl class="bot-guide-commands">
-          <div><dt><code>q</code> / <code>qi</code></dt><dd>查询任务详情，或查询某件物品能用在哪些任务上。</dd></div>
-          <div><dt><code>accept *</code> / <code>accept 任务ID</code> / <code>talk</code> / <code>r</code></dt><dd>接受附近所有任务或指定任务；与 NPC 对话并交任务；领取任务奖励。</dd></div>
-          <div><dt><code>share</code> / <code>drop</code> / <code>quests</code></dt><dd>分享任务；放弃任务；列出当前所有任务。</dd></div>
-          <div><dt><code>ll</code> / <code>add all loot</code></dt><dd>设置拾取策略；开启全部拾取。</dd></div>
+          <div><dt><code>q 任务链接</code> / <code>qi 物品链接</code></dt><dd>查看任务进度，或查看物品的数量、用途及相关任务。</dd></div>
+          <div><dt><code>accept *</code> / <code>accept 任务ID</code> / <code>accept 任务链接</code></dt><dd>星号表示接下交互范围内的可接任务。提供数字 ID 或任务链接时，只接指定任务。</dd></div>
+          <div><dt><code>talk</code> / <code>r 奖励物品链接</code></dt><dd>选中任务 NPC 后对话并尝试交任务。有多项奖励需要手选时，用物品链接指定要领哪件。</dd></div>
+          <div><dt><code>share 任务链接</code> / <code>drop 任务链接</code> / <code>quests all</code></dt><dd>让机器人向队伍分享已有任务、放弃指定任务，或列出自己的当前任务。</dd></div>
+          <div><dt><code>ll</code> / <code>add all loot</code></dt><dd>查看或调整拾取规则，或把附近可拾取的尸体和物件加入本次拾取。</dd></div>
           <div><dt><code>c</code> / <code>items</code> / <code>inv</code></dt><dd>查询物品及数量，三者等价。</dd></div>
           <div><dt><code>u</code> / <code>e</code>·<code>equip</code> / <code>ue</code>·<code>unequip</code></dt><dd>使用物品；装备物品；卸下物品。</dd></div>
           <div><dt><code>equip upgrade</code> / <code>autogear</code></dt><dd>把背包里更好的装备换上；自动配装，最高到蓝装。</dd></div>
-          <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>日常维护（修装、学技能、整理背包）；移除雕文。</dd></div>
+          <div><dt><code>maintenance</code> / <code>remove glyph</code></dt><dd>修理装备，并按配置补给和学习技能；移除雕文。</dd></div>
           <div><dt><code>open items</code> / <code>unlock items</code> / <code>unlock traded item</code></dt><dd>打开包裹类物品；解锁物品；解锁刚交易过来的物品。</dd></div>
           <div><dt><code>talents</code></dt><dd>专精与天赋层用法：<code>spec list</code> 列出可选专精，<code>spec 名称</code> 切换，<code>autopick</code> 补满空天赋层，<code>switch 2</code> 切到第二套天赋。</dd></div>
-          <div><dt><code>rpg do quest</code></dt><dd>让机器人去执行指定任务（任务链接或任务 ID）。</dd></div>
+          <div><dt><code>rpg do quest 任务链接</code></dt><dd>让机器人去执行指定任务（任务链接或任务 ID）。</dd></div>
           </dl>
           <h4>商人、银行与邮件</h4>
           <dl class="bot-guide-commands">
@@ -468,11 +479,11 @@
           </dl>
           <h4>组队、移动与查询</h4>
           <dl class="bot-guide-commands">
-          <div><dt><code>invite</code> / <code>join</code> / <code>leave</code> / <code>lfg</code> / <code>give leader</code></dt><dd>邀请你入队；加入你的队伍；离开队伍；用机器人补满队伍或团队（如 <code>lfg 25</code>）；移交队长。</dd></div>
+          <div><dt><code>invite</code> / <code>join</code> / <code>leave</code> / <code>lfg</code> / <code>give leader</code></dt><dd>邀请你入队；加入你的队伍；离开队伍；让收到指令的机器人按等级和职责空位尝试入队（如 <code>lfg 25</code> 按 25 人编制判断）；移交队长。</dd></div>
           <div><dt><code>ginvite</code> / <code>guild promote</code> / <code>guild demote</code> / <code>guild remove</code> / <code>guild leave</code></dt><dd>机器人公会管理：邀请入会、提升阶层、降级、踢出、退出公会。</dd></div>
           <div><dt><code>summon</code> / <code>teleport</code> / <code>home</code> / <code>taxi</code> / <code>go</code></dt><dd><code>summon</code> 把机器人传送到你身边；<code>teleport</code> 使用附近的传送法阵或上一次的传送门；<code>home</code> 在旅店老板处绑定炉石；<code>taxi</code> 与飞行管理员交互并按编号起飞；<code>go</code> 前往坐标、物体或已记录的坐标。</dd></div>
-          <div><dt><code>who</code> / <code>stats</code> / <code>rep</code></dt><dd>统计机器人的种族、专精、装等分布，或查询某专业技能点数；查看金币、背包、耐久与经验；查看声望。</dd></div>
-          <div><dt><code>spells</code> / <code>pvp stats</code> / <code>rpg status</code></dt><dd>列出可用法术；战场竞技场统计；机器人当前任务进度。</dd></div>
+          <div><dt><code>who</code> / <code>stats</code> / <code>rep</code></dt><dd>查看这名机器人的种族、专精和装备评分，或查询它的专业技能点数；查看金币、背包、耐久与经验；查看声望。</dd></div>
+          <div><dt><code>spells</code> / <code>pvp stats</code> / <code>rpg status</code></dt><dd>列出可用法术；战场竞技场统计；机器人的 RPG 活动状态（如休息、旅行、做任务）。</dd></div>
           <div><dt><code>chat</code></dt><dd>设置机器人回复用的频道：party、guild、raid、whisper。</dd></div>
           <div><dt><code>reset botAI</code> / <code>rtsc</code></dt><dd>重置机器人 AI；开启 RTS 式指挥（给你的角色一个指挥技能）。</dd></div>
           <div><dt><code>cancel tree form</code> 等</dt><dd>德鲁伊专用：<code>cancel tree form</code>、<code>cancel travel form</code>、<code>cancel bear form</code>、<code>cancel dire bear form</code>、<code>cancel cat form</code>、<code>cancel moonkin form</code>、<code>cancel aquatic form</code>，用于取消对应形态，不能省略 <code>cancel</code>。</dd></div>
