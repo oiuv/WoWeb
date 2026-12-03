@@ -238,7 +238,7 @@
       </div>
       <div class="bot-guide-grid">
         <article class="bot-guide-panel">
-          <h3>组队与带队</h3>
+          <h3>组队与战斗</h3>
           <ol class="bot-guide-steps">
             <li>
               <strong>上线后招募队友</strong>
@@ -286,9 +286,13 @@
             <div><dt><code>/w 坦克名 pull</code><br><code>/p attack</code></dt><dd>选中敌人，密语能引怪的坦克先开怪。等坦克接住，再对全队发第二条集火你选中的敌人。</dd></div>
             <div><dt><code>/p flee</code></dt><dd>需要撤退时，让队友停止主动进攻并跟你撤走。</dd></div>
           </dl>
+          <h4 class="bot-guide-subheading">团灭后复活与集合</h4>
+          <dl class="bot-guide-commands">
+            <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>先用 <code>/p release</code> 让阵亡队友释放灵魂，再用 <code>/p revive</code> 让幽灵去找灵魂医者。队友会以 50% 生命值复活，没有复活虚弱。复活后发 <code>/p follow</code> 集合。</dd></div>
+          </dl>
         </article>
         <article class="bot-guide-panel">
-          <h3>做任务、换装与复活</h3>
+          <h3>任务、装备与交易</h3>
           <h4 class="bot-guide-subheading">接任务与交任务</h4>
           <dl class="bot-guide-commands">
             <div><dt><code>/p accept *</code><br><code>/w 角色名 accept *</code></dt><dd>等机器人走到任务 NPC 或任务物件旁，再让全队或一名队友接下附近符合条件的任务。</dd></div>
@@ -310,9 +314,8 @@
             <div><dt><code>/w 角色名 t</code></dt><dd>走到机器人队友身边，右键它的头像选“交易”，或密语这条指令让它向你发起交易。要给它物品或金币，打开窗口后把物品拖到你这边的交易栏，或填入金额，再点“交易”。</dd></div>
             <div><dt><code>/w 角色名 t 物品ID</code><br><code>/w 角色名 t 1g</code></dt><dd>要从机器人手里拿东西，等交易窗口打开，再填它报出的背包物品 ID，也可以发物品链接。第二条让它在交易栏放入 1 金。核对双方的物品和金额后点“交易”。自己的小号会确认，随机机器人会检查出价，可能要求补钱或拒绝纯金币交易。</dd></div>
           </dl>
-          <h4 class="bot-guide-subheading">团灭与掉队恢复</h4>
+          <h4 class="bot-guide-subheading">恢复默认策略</h4>
           <dl class="bot-guide-commands">
-            <div><dt><code>/p release</code><br><code>/p revive</code></dt><dd>先用 <code>/p release</code> 让阵亡队友释放灵魂，再用 <code>/p revive</code> 让幽灵去找灵魂医者。队友会以 50% 生命值复活，没有复活虚弱。复活后发 <code>/p follow</code> 集合。</dd></div>
             <div><dt><code>/w 角色名 reset botAI</code></dt><dd>队友不动时先试 <code>/p follow</code> 或 <code>/p summon</code>。仍不响应再重置这名队友的 AI，它保存的自定义策略也会恢复默认。</dd></div>
           </dl>
         </article>
