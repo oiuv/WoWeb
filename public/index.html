@@ -290,7 +290,7 @@
             <div><dt><code>/w 角色名 pull</code></dt><dd>选中敌人后密语坦克，请具备引怪策略的机器人先开怪。</dd></div>
             <div><dt><code>/p rebuff</code></dt><dd>出发前请求机器人补施可用的增益法术。</dd></div>
             <div><dt><code>/w 角色名 quests</code></dt><dd>查看它的任务列表；加 <code>completed</code> 只看可交的，加 <code>incompleted</code> 只看没做完的。</dd></div>
-            <div><dt><code>/w 角色名 accept</code><br><code>/w 角色名 talk</code><br><code>/w 角色名 r</code></dt><dd>接受当前任务；与 NPC 对话交任务；领取任务奖励。</dd></div>
+            <div><dt><code>/w 角色名 accept *</code><br><code>/w 角色名 talk</code><br><code>/w 角色名 r</code></dt><dd>接受附近可接的全部任务（也可写 <code>accept 任务ID</code> 只接一个）；与 NPC 对话交任务；领取任务奖励。</dd></div>
             <div><dt><code>/w 角色名 share 任务链接</code></dt><dd>把任务链接发给它，让它和你做同一个任务。</dd></div>
             <div><dt><code>/w 角色名 autogear</code></dt><dd>自动换装：只把不如身上的部件换成更好的，不会降级，最高到<strong>蓝装</strong>。</dd></div>
             <div><dt><code>/w 角色名 maintenance</code></dt><dd>让队友自己修装、补消耗品、学技能。</dd></div>
@@ -390,7 +390,7 @@
           <div><dt><code>food</code> / <code>potions</code></dt><dd>自动吃喝、自动喝药水。</dd></div>
           <div><dt><code>mount</code></dt><dd>跟随时自动上坐骑。</dd></div>
           <div><dt><code>new rpg</code> / <code>travel</code></dt><dd>自主任务与旅行；配合 <code>grind</code> 让机器人自己打怪升级。</dd></div>
-          <div><dt><code>quest</code> / <code>accept all quests</code></dt><dd>接任务、自动接受附近所有可接任务。</dd></div>
+          <div><dt><code>accept *</code> / <code>accept 任务ID</code></dt><dd>接受附近所有可接任务，或只接受指定 ID 的任务。<code>quests</code> 用来查看任务列表。</dd></div>
           <div><dt><code>pvp</code></dt><dd>开启 PVP 状态。</dd></div>
           <div><dt><code>lfg</code></dt><dd>随机副本排队。</dd></div>
           <div><dt><code>say hello</code> / <code>emote</code> / <code>chat</code></dt><dd>社交行为：打招呼、发表情、聊天。</dd></div>
@@ -446,7 +446,7 @@
           <h4>任务、拾取与装备</h4>
           <dl class="bot-guide-commands">
           <div><dt><code>q</code> / <code>qi</code></dt><dd>查询任务详情，或查询某件物品能用在哪些任务上。</dd></div>
-          <div><dt><code>accept</code> / <code>talk</code> / <code>r</code></dt><dd>接受任务；与 NPC 对话并交任务；领取任务奖励。</dd></div>
+          <div><dt><code>accept *</code> / <code>accept 任务ID</code> / <code>talk</code> / <code>r</code></dt><dd>接受附近所有任务或指定任务；与 NPC 对话并交任务；领取任务奖励。</dd></div>
           <div><dt><code>share</code> / <code>drop</code> / <code>quests</code></dt><dd>分享任务；放弃任务；列出当前所有任务。</dd></div>
           <div><dt><code>ll</code> / <code>add all loot</code></dt><dd>设置拾取策略；开启全部拾取。</dd></div>
           <div><dt><code>c</code> / <code>items</code> / <code>inv</code></dt><dd>查询物品及数量，三者等价。</dd></div>
