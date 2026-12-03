@@ -47,6 +47,8 @@ nav a:hover { color: var(--gold); }
 h1, h2, h3 { font-family: var(--serif); }
 h1 { font-size: clamp(3rem, 6vw, 5.7rem); line-height: 1.18; letter-spacing: .055em; margin-block: 18px 20px; text-shadow: 0 4px 28px #0009; }
 .hero-copy { max-width: 33rem; color: #e1e6e1; font-size: clamp(1rem, 1.44vw, 1.19rem); line-height: 1.95; }
+.hero-note { margin-top: 10px; color: var(--muted); font-size: .92rem; letter-spacing: .02em; }
+.hero-note strong { color: var(--gold); font-weight: 700; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; padding: 0 24px; border: 1px solid transparent; border-radius: 2px; font: inherit; font-weight: 700; cursor: pointer; }
 .primary { background: linear-gradient(#f3d99f, #caa767); color: #21180c; border-color: #e4c58a; }
