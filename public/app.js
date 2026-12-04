@@ -288,7 +288,7 @@ async function refreshServerStats() {
     const parts = [`Lv.${row.level}`, races[row.race_id] ?? "", classNames[row.class_id] ?? ""];
     return parts.filter(Boolean).join(" · ");
   });
-  fillRanking(guildList, data.top_guilds || [], (row) => row.bots ? `${row.members} 人（机器人 ${row.bots}）` : `${row.members} 人`);
+  fillRanking(guildList, data.top_guilds || [], (row) => `${row.members} 人`);
   fillRanking(playtimeList, data.top_playtime || [], (row) => `${row.hours} 小时 · Lv.${row.level} · ${races[row.race_id] ?? ""} · ${classNames[row.class_id] ?? ""}`);
   fillRanking(classList, withShare((data.class_distribution || []).map((row) => ({ name: classNames[row.class_id] ?? `职业${row.class_id}`, count: row.count }))), (row) => `${row.count} 人 · ${row.share}%`);
   fillRanking(raceList, withShare((data.race_distribution || []).map((row) => ({ name: races[row.race_id] ?? `种族${row.race_id}`, count: row.count }))), (row) => `${row.count} 人 · ${row.share}%`);
