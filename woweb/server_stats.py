@@ -102,12 +102,12 @@ WHERE username NOT LIKE 'RNDBOT%' AND joindate > UNIX_TIMESTAMP() - 7 * 86400
 """
 
 TOP_GUILDS_SQL = """
-SELECT g.name, COUNT(*) AS members
+SELECT g.name, COUNT(*) AS members,
+       SUM(CASE WHEN a.username LIKE 'RNDBOT%' THEN 1 ELSE 0 END) AS bot_members
 FROM characters.guild g
 JOIN characters.guild_member gm ON gm.guildid = g.guildid
 JOIN characters.characters c ON c.guid = gm.guid
 JOIN auth.account a ON a.id = c.account
-WHERE a.username NOT LIKE 'RNDBOT%'
 GROUP BY g.guildid, g.name
 ORDER BY members DESC, g.name
 LIMIT 10
@@ -185,7 +185,7 @@ def collect(options):
             {"name": name, "level": int(level), "class_id": int(class_id), "race_id": int(race_id)}
             for name, level, class_id, race_id in players
         ],
-        "top_guilds": [{"name": name, "members": int(members)} for name, members in guild_rows],
+        "top_guilds": [{"name": name, "members": int(members), "bots": int(bots)} for name, members, bots in guild_rows],
         # totaltime is the server's own per-character playtime counter (seconds).
         # Only existing columns are read; nothing is stored.
         "playtime_characters": int(playtime_characters or 0),
