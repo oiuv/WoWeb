@@ -65,6 +65,20 @@ def srp_verifier(digest, salt):
     return pow(7, exponent, SRP_MODULUS).to_bytes(32, "little")
 
 
+def mop_credentials(username, password):
+    """Titan/Trinity 5.4.8 SRP6 pair for the `s` / `v` columns.
+
+    The salt is stored reversed (little-endian) and the verifier as big-endian
+    hex, matching what the authserver computes in AuthSession::SetVSFields.
+    Verified against an existing working account before use.
+    """
+    salt = token_bytes(32)
+    digest = password_digest(username, password)
+    exponent = int.from_bytes(sha1(salt + digest).digest(), "little")
+    verifier = pow(7, exponent, SRP_MODULUS).to_bytes(32, "big")
+    return salt[::-1].hex().upper(), verifier.hex().upper()
+
+
 def configuration(realm):
     prefix = f"WOWEB_{realm.code.upper()}_DB_"
     env = {key: os.getenv(prefix + key) for key in ("HOST", "PORT", "USER", "PASSWORD", "NAME", "SSL_CA")}
@@ -105,9 +119,10 @@ def register(realm, username, password, email):
                         (username, salt, srp_verifier(digest, salt), realm.expansion, email, email),
                     )
                 else:
+                    salt_hex, verifier_hex = mop_credentials(username, password)
                     cursor.execute(
-                        "INSERT INTO account (username, sha_pass_hash, expansion, email) VALUES (%s, %s, %s, %s)",
-                        (username, digest.hex().upper(), realm.expansion, email),
+                        "INSERT INTO account (username, s, v, expansion, email) VALUES (%s, %s, %s, %s, %s)",
+                        (username, salt_hex, verifier_hex, realm.expansion, email),
                     )
 
                 account_id = cursor.lastrowid
