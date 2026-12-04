@@ -121,8 +121,9 @@ def register(realm, username, password, email):
                 else:
                     salt_hex, verifier_hex = mop_credentials(username, password)
                     cursor.execute(
-                        "INSERT INTO account (username, s, v, expansion, email) VALUES (%s, %s, %s, %s, %s)",
-                        (username, salt_hex, verifier_hex, realm.expansion, email),
+                        "INSERT INTO account (username, s, v, sha_pass_hash, expansion, email) "
+                        "VALUES (%s, %s, %s, %s, %s, %s)",
+                        (username, salt_hex, verifier_hex, digest.hex().upper(), realm.expansion, email),
                     )
 
                 account_id = cursor.lastrowid
