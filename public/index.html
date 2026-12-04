@@ -240,21 +240,22 @@
       <div class="bot-guide-grid">
         <article class="bot-guide-panel">
           <h3>组队与战斗</h3>
+          <p class="bot-guide-intro">命令前缀用简写 <code>.npcbot</code> 即可；完整写法 <code>.playerbots bot</code> 完全等价，两种都能用。</p>
           <ol class="bot-guide-steps">
             <li>
               <strong>上线后招募队友</strong>
-              <code class="bot-guide-command">.playerbots bot addclass warrior</code>
+              <code class="bot-guide-command">.npcbot addclass warrior</code>
               <p>在游戏聊天框输入，招募一名战士。可把 <code>warrior</code> 换成其它职业的英文名。</p>
             </li>
             <li>
               <strong>也可以带上自己的小号</strong>
-              <code class="bot-guide-command">.playerbots bot add 角色名</code>
+              <code class="bot-guide-command">.npcbot add 角色名</code>
               <p>把「角色名」换成<strong>当前离线</strong>的角色：可以是自己的小号或随机机器人账号的角色。服务器允许公会机器人时，也可添加同公会角色。</p>
             </li>
             <li>
               <strong>一次登录离线队友</strong>
-              <code class="bot-guide-command">.playerbots bot login *</code>
-              <p>登录当前小队或团队中你有权控制的离线角色。已经在线或正在登录的队友会跳过。也可以用 <code>.playerbots bot login 角色名,角色名</code> 点名登录。</p>
+              <code class="bot-guide-command">.npcbot login *</code>
+              <p>登录当前小队或团队中你有权控制的离线角色。已经在线或正在登录的队友会跳过。也可以用 <code>.npcbot login 角色名,角色名</code> 点名登录。</p>
             </li>
             <li>
               <strong>确认入队，出发前发一条指令</strong>
@@ -278,7 +279,7 @@
               <li>武僧 <code>monk</code></li>
             </ul>
           <h4 class="bot-guide-subheading">查看与移除队友</h4>
-          <p><code>.playerbots bot list</code> 查看你管理的机器人。用 <code>.playerbots bot remove 角色名</code> 让指定机器人下线。</p>
+          <p><code>.npcbot list</code> 查看你管理的机器人。用 <code>.npcbot remove 角色名</code> 让指定机器人下线。</p>
           <h4 class="bot-guide-subheading">赶路与开怪</h4>
           <dl class="bot-guide-commands">
             <div><dt><code>/p follow</code><br><code>/p stay</code></dt><dd>赶路时让队友跟随，需要等候时让它们原地停留。要继续走，再发 <code>/p follow</code>。</dd></div>
@@ -440,7 +441,7 @@
           <summary>初始化队友装备</summary>
           <p>初始化会重置装备、天赋和技能，清理背包及任务日志，只对用 <code>addclass</code> 招募的机器人有效。只想补装时，玩家小号可以用 <code>equip upgrade</code> 换上背包里的装备。随机机器人还可以用 <code>autogear</code> 按部位补装。</p>
           <dl class="bot-guide-commands">
-          <div><dt><code>.playerbots bot init=auto 角色名</code><br><code>.playerbots bot init=epic 角色名</code></dt><dd>只对 <code>addclass</code> 招募的机器人有效，<code>add</code> 进来的小号不行（本服已关闭）。必须由控制它的玩家在双方都脱战时发送。<code>auto</code> 按主人等级和装备生成；手动品质本服上限为<strong>紫装</strong>（epic），更高需要 GM。</dd></div>
+          <div><dt><code>.npcbot init=auto 角色名</code><br><code>.npcbot init=epic 角色名</code></dt><dd>只对 <code>addclass</code> 招募的机器人有效，<code>add</code> 进来的小号不行（本服已关闭）。必须由控制它的玩家在双方都脱战时发送。<code>auto</code> 按主人等级和装备生成；手动品质本服上限为<strong>紫装</strong>（epic），更高需要 GM。</dd></div>
           <div><dt><code>/w 角色名 equip upgrade</code><br><code>/w 角色名 autogear</code></dt><dd><code>equip upgrade</code> 从队友自己的背包换上更好的装备，玩家小号也能用。<code>autogear</code> 仅对随机机器人开放，默认按部位生成装备，保留已有的更好装备，生成品质最高为蓝色。</dd></div>
           </dl>
         </details>
