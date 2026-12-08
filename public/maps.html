@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy 魔兽世界 5.4.8 中文地图集：东部王国、卡利姆多、外域、诺森德、潘达利亚及副本战场地图，点击查看高清原图。">
+  <meta name="theme-color" content="#0b1013">
+  <link rel="canonical" href="https://wow.gameivy.com/maps">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/maps.css?v=20261208l">
+  <script src="/maps.js?v=20261208l" defer></script>
+  <title>世界地图 · GameIvy 魔兽世界社区服</title>
+</head>
+<body class="maps-page">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/#playerbots">机器人玩法</a>
+        <a class="nav-action" href="/#registration">账号注册</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="maps-hero">
+      <div class="shell">
+        <p class="eyebrow"><span></span> 魔兽世界 5.4.8</p>
+        <h1>世界地图</h1>
+        <p class="maps-lede">按区域浏览艾泽拉斯与潘达利亚的中文地图，点击缩略图查看高清原图。</p>
+      </div>
+    </section>
+
+    <section class="shell maps-body" aria-labelledby="maps-title">
+      <h2 id="maps-title" hidden>地图列表</h2>
+      <div class="maps-toolbar">
+        <div class="maps-tabs" id="mapsTabs" role="tablist" aria-label="地图区域"></div>
+        <label class="maps-filter">
+          <span class="visually-hidden">搜索地图</span>
+          <input id="mapsSearch" type="search" placeholder="搜索地图名称…" autocomplete="off">
+        </label>
+      </div>
+      <p class="maps-total" id="mapsTotal" hidden></p>
+      <p class="maps-count" id="mapsCount" role="status" aria-live="polite"></p>
+      <p class="maps-hint">绿色角标为该区域当前在线角色数，无角标表示该区域此刻无人；在线数据每 60 秒更新。</p>
+      <div class="maps-grid" id="mapsGrid"></div>
+      <p class="maps-empty" id="mapsEmpty" hidden>没有找到匹配的地图。</p>
+    </section>
+  </main>
+
+  <div class="maps-viewer" id="mapsViewer" hidden role="dialog" aria-modal="true" aria-label="地图大图">
+    <button class="maps-viewer-close" id="mapsViewerClose" type="button" aria-label="关闭">×</button>
+    <button class="maps-viewer-nav prev" id="mapsViewerPrev" type="button" aria-label="上一张">‹</button>
+    <figure class="maps-viewer-figure">
+      <img id="mapsViewerImg" alt="">
+      <figcaption id="mapsViewerCaption"></figcaption>
+    </figure>
+    <button class="maps-viewer-nav next" id="mapsViewerNext" type="button" aria-label="下一张">›</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <p><strong>GAMEIVY</strong> 魔兽世界社区服 · 由 GameIvy 运营</p>
+      <p><a href="/">返回首页</a> · <a href="https://gameivy.com/">GameIvy 主站</a></p>
+    </div>
+  </footer>
+</body>
+</html>

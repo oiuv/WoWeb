@@ -1,0 +1,336 @@
+/* 世界地图页面（/maps） */
+
+.maps-page {
+  background: var(--bg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.maps-hero {
+  padding-block: 34px 18px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(1200px 320px at 18% -20%, #1d2b31 0%, transparent 70%),
+    var(--panel-deep);
+}
+
+.maps-hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  letter-spacing: .06em;
+  margin-block: 14px 10px;
+  color: var(--text);
+}
+
+.maps-lede {
+  color: var(--muted);
+  max-width: 58ch;
+  font-size: .92rem;
+}
+
+.maps-body {
+  padding-block: 34px 72px;
+}
+
+.maps-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.maps-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.maps-tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: .9rem;
+  padding: 7px 15px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.maps-tab:hover {
+  color: var(--gold);
+  border-color: #796743;
+}
+
+.maps-tab[aria-selected="true"] {
+  color: #15100a;
+  background: var(--gold);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+
+.maps-filter input {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+  padding: 8px 14px;
+  min-width: 220px;
+}
+
+.maps-filter input::placeholder {
+  color: #7c8a8c;
+}
+
+.maps-count {
+  color: var(--muted);
+  font-size: .86rem;
+  margin-block: 6px 20px;
+}
+
+.maps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 1400px) {
+  .maps-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+
+.map-card {
+  display: block;
+  position: relative;
+  border: 1px solid var(--line);
+  background: #0d1417;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  transition: border-color .15s ease, transform .15s ease;
+}
+
+.map-card:hover,
+.map-card:focus-visible {
+  border-color: #796743;
+  transform: translateY(-2px);
+}
+
+/* 缩略图按原始 420×280 比例显示，不再强制高度、不裁切 */
+.map-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0d1417;
+}
+
+/* 标题叠在图片底部，省掉单独一行的高度 */
+.map-card-body {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px 6px 4px;
+  background: linear-gradient(to top, #05090be6 0%, #05090b00 100%);
+  pointer-events: none;
+}
+
+.map-card-name {
+  font-size: .76rem;
+  line-height: 1.25;
+  color: #f2eee3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-card-id {
+  font-size: .64rem;
+  color: #b9c4c5;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.maps-empty {
+  color: var(--muted);
+  padding-block: 40px;
+  text-align: center;
+}
+
+/* 大图查看器 */
+.maps-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  align-items: center;
+  background: #05090bf2;
+  padding: 24px;
+}
+
+.maps-viewer-figure {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.maps-viewer-figure img {
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+  border: 1px solid var(--line);
+  background: #0d1417;
+}
+
+.maps-viewer-figure figcaption {
+  color: var(--muted);
+  font-size: .92rem;
+  text-align: center;
+}
+
+.maps-viewer-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.maps-viewer-close:hover {
+  color: var(--gold);
+  border-color: #796743;
+}
+
+.maps-viewer-nav {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1.8rem;
+  line-height: 1;
+  width: 46px;
+  height: 64px;
+  cursor: pointer;
+  justify-self: center;
+}
+
+.maps-viewer-nav:hover {
+  color: var(--gold);
+  border-color: #796743;
+}
+
+body.maps-viewer-open {
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .maps-hero {
+    padding-block: 40px 20px;
+  }
+
+  .maps-filter input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .maps-filter {
+    width: 100%;
+  }
+
+  .maps-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .maps-viewer {
+    grid-template-columns: 1fr;
+    padding: 56px 12px 12px;
+  }
+
+  .maps-viewer-nav {
+    display: none;
+  }
+}
+/* 在线人数角标 */
+.map-card {
+  position: relative;
+}
+
+.map-card-online {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  padding: 2px 7px;
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #0d1a12;
+  background: #7fd694;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px #0008;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.maps-total {
+  margin-block: 2px 4px;
+  font-size: .92rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .02em;
+}
+
+.maps-total[hidden] {
+  display: none !important;
+}
+.maps-hint {
+  margin-block: 0 14px;
+  font-size: .82rem;
+  color: #8c9a9c;
+}
+/* 「全部」视图里左上角的分类小标签 */
+.map-card-cat {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  padding: 1px 5px;
+  font-size: .62rem;
+  line-height: 1.5;
+  color: #dfe7e8;
+  background: #0b1216cc;
+  border: 1px solid #2b3539;
+  border-radius: 2px;
+  pointer-events: none;
+  white-space: nowrap;
+}

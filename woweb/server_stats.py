@@ -8,6 +8,8 @@ real players.
 
 import logging
 import os
+import struct
+from pathlib import Path
 from threading import Lock
 from time import monotonic
 
@@ -240,3 +242,139 @@ def server_stats():
         return data
     finally:
         _LOCK.release()
+MAPS_ONLINE_SQL = """
+SELECT c.zone,
+       c.map,
+       COUNT(DISTINCT c.account) AS players,
+       COUNT(*) AS characters
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE c.online = 1
+GROUP BY c.zone, c.map
+ORDER BY characters DESC
+"""
+
+MAPS_TTL = 45
+_MAPS_CACHE = (0.0, None)
+_MAPS_LOCK = Lock()
+_DBC_CACHE = {"zones": None, "types": None}
+
+
+def _dbc_dir():
+    return Path(os.getenv("WOWEB_DBC_DIR") or r"D:\WOW\LoA-Pandaria-Server\Data\dbc")
+
+
+def _load_dbc(name):
+    """Read a WDBC file into (rows, string reader); returns (None, None) when missing."""
+    try:
+        data = (_dbc_dir() / name).read_bytes()
+    except OSError:
+        return None, None
+    if len(data) < 20 or data[:4] != b"WDBC":
+        return None, None
+    records, fields, record_size, string_size = struct.unpack_from("<IIII", data, 4)
+    str_start = 20 + records * record_size
+    strings = data[str_start:str_start + string_size]
+
+    def text(offset):
+        if not offset or offset >= len(strings):
+            return ""
+        end = strings.find(b"\x00", offset)
+        return strings[offset:end].decode("utf-8", "replace")
+
+    rows = [struct.unpack_from(f"<{fields}I", data, 20 + i * record_size) for i in range(records)]
+    return rows, text
+
+
+def _zone_image_map():
+    """WorldMapArea.AreaID -> WorldMapArea.ID, i.e. zone id -> /maps image id."""
+    if _DBC_CACHE["zones"] is not None:
+        return _DBC_CACHE["zones"]
+    rows, _ = _load_dbc("WorldMapArea.dbc")
+    mapping = {}
+    if rows:
+        for row in rows:
+            image_id, _continent, area_id = row[0], row[1], row[2]
+            mapping.setdefault(int(area_id), int(image_id))
+    _DBC_CACHE["zones"] = mapping
+    return mapping
+
+
+def _map_instance_types():
+    """Map.dbc: map id -> instance type (0 world, 1 dungeon, 2 raid, 3 battleground, ...)."""
+    if _DBC_CACHE["types"] is not None:
+        return _DBC_CACHE["types"]
+    rows, _ = _load_dbc("Map.dbc")
+    types = {}
+    if rows:
+        for row in rows:
+            types[int(row[0])] = int(row[2])
+    _DBC_CACHE["types"] = types
+    return types
+
+
+def collect_maps_online(options):
+    import pymysql
+
+    with pymysql.connect(**options) as db:
+        with db.cursor() as sql:
+            sql.execute(MAPS_ONLINE_SQL)
+            rows = sql.fetchall()
+
+    zones = _zone_image_map()
+    maps = {}
+    continents = {}
+    total_players = 0
+    total_characters = 0
+    mapped_characters = 0
+
+    for zone, map_id, players, characters in rows:
+        players, characters = int(players), int(characters)
+        total_players += players
+        total_characters += characters
+
+        continent_slot = continents.setdefault(str(int(map_id)), {"players": 0, "characters": 0})
+        continent_slot["players"] += players
+        continent_slot["characters"] += characters
+
+        image_id = zones.get(int(zone))
+        if image_id is None:
+            continue
+        mapped_characters += characters
+        slot = maps.setdefault(str(image_id), {"players": 0, "characters": 0})
+        slot["players"] += players
+        slot["characters"] += characters
+
+    return {
+        "maps": maps,
+        "continents": continents,
+        "total_players": total_players,
+        "total_characters": total_characters,
+        "mapped_characters": mapped_characters,
+    }
+
+
+def maps_online():
+    """Per-map online counts for the world-map page (short cache, live-ish)."""
+    global _MAPS_CACHE
+
+    now = monotonic()
+    expires, cached = _MAPS_CACHE
+    if cached is not None and now < expires:
+        return cached
+    if not _MAPS_LOCK.acquire(blocking=False):
+        return cached or {"maps": {}, "total_players": 0, "total_characters": 0}
+
+    try:
+        options = configuration()
+        if options is None:
+            return cached or {"maps": {}, "total_players": 0, "total_characters": 0}
+        try:
+            data = collect_maps_online(options)
+        except Exception as error:  # noqa: BLE001
+            LOG.warning("Per-map online stats unavailable (%s)", type(error).__name__)
+            return cached or {"maps": {}, "total_players": 0, "total_characters": 0}
+        _MAPS_CACHE = (now + MAPS_TTL, data)
+        return data
+    finally:
+        _MAPS_LOCK.release()

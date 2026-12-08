@@ -1,0 +1,1098 @@
+{
+    "generated":  "2026-12-08",
+    "categories":  [
+                       {
+                           "slug":  "overview",
+                           "label":  "总览",
+                           "items":  [
+                                         {
+                                             "title":  "世界",
+                                             "mapId":  0,
+                                             "file":  "m5.png",
+                                             "onlineTotal":  true
+                                         },
+                                         {
+                                             "title":  "卡利姆多",
+                                             "mapId":  13,
+                                             "file":  "13.png",
+                                             "onlineContinents":  [
+                                                                      1
+                                                                  ]
+                                         },
+                                         {
+                                             "title":  "东部王国",
+                                             "mapId":  14,
+                                             "file":  "14.png",
+                                             "onlineContinents":  [
+                                                                      0
+                                                                  ]
+                                         },
+                                         {
+                                             "title":  "外域",
+                                             "mapId":  466,
+                                             "file":  "466.png",
+                                             "onlineContinents":  [
+                                                                      530
+                                                                  ]
+                                         },
+                                         {
+                                             "title":  "诺森德",
+                                             "mapId":  485,
+                                             "file":  "485.png",
+                                             "onlineContinents":  [
+                                                                      571
+                                                                  ]
+                                         },
+                                         {
+                                             "title":  "潘达利亚",
+                                             "mapId":  862,
+                                             "file":  "862.png",
+                                             "onlineContinents":  [
+                                                                      870,
+                                                                      860
+                                                                  ]
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "eastern-kingdoms",
+                           "label":  "东部王国",
+                           "items":  [
+                                         {
+                                             "title":  "阿拉希高地",
+                                             "mapId":  16,
+                                             "file":  "16.png"
+                                         },
+                                         {
+                                             "title":  "荒芜之地",
+                                             "mapId":  17,
+                                             "file":  "17.png"
+                                         },
+                                         {
+                                             "title":  "诅咒之地",
+                                             "mapId":  19,
+                                             "file":  "19.png"
+                                         },
+                                         {
+                                             "title":  "提瑞斯法林地",
+                                             "mapId":  20,
+                                             "file":  "20.png"
+                                         },
+                                         {
+                                             "title":  "银松森林",
+                                             "mapId":  21,
+                                             "file":  "21.png"
+                                         },
+                                         {
+                                             "title":  "西瘟疫之地",
+                                             "mapId":  22,
+                                             "file":  "22.png"
+                                         },
+                                         {
+                                             "title":  "东瘟疫之地",
+                                             "mapId":  23,
+                                             "file":  "23.png"
+                                         },
+                                         {
+                                             "title":  "希尔斯布莱德丘陵",
+                                             "mapId":  24,
+                                             "file":  "24.png"
+                                         },
+                                         {
+                                             "title":  "辛特兰",
+                                             "mapId":  26,
+                                             "file":  "26.png"
+                                         },
+                                         {
+                                             "title":  "丹莫罗",
+                                             "mapId":  27,
+                                             "file":  "27.png"
+                                         },
+                                         {
+                                             "title":  "灼热峡谷",
+                                             "mapId":  28,
+                                             "file":  "28.png"
+                                         },
+                                         {
+                                             "title":  "燃烧平原",
+                                             "mapId":  29,
+                                             "file":  "29.png"
+                                         },
+                                         {
+                                             "title":  "艾尔文森林",
+                                             "mapId":  30,
+                                             "file":  "30.png"
+                                         },
+                                         {
+                                             "title":  "逆风小径",
+                                             "mapId":  32,
+                                             "file":  "32.png"
+                                         },
+                                         {
+                                             "title":  "暮色森林",
+                                             "mapId":  34,
+                                             "file":  "34.png"
+                                         },
+                                         {
+                                             "title":  "洛克莫丹",
+                                             "mapId":  35,
+                                             "file":  "35.png"
+                                         },
+                                         {
+                                             "title":  "赤脊山",
+                                             "mapId":  36,
+                                             "file":  "36.png"
+                                         },
+                                         {
+                                             "title":  "北荆棘谷",
+                                             "mapId":  37,
+                                             "file":  "37.png"
+                                         },
+                                         {
+                                             "title":  "悲伤沼泽",
+                                             "mapId":  38,
+                                             "file":  "38.png"
+                                         },
+                                         {
+                                             "title":  "西部荒野",
+                                             "mapId":  39,
+                                             "file":  "39.png"
+                                         },
+                                         {
+                                             "title":  "湿地",
+                                             "mapId":  40,
+                                             "file":  "40.png"
+                                         },
+                                         {
+                                             "title":  "暴风城",
+                                             "mapId":  301,
+                                             "file":  "301.png"
+                                         },
+                                         {
+                                             "title":  "铁炉堡",
+                                             "mapId":  341,
+                                             "file":  "341.png"
+                                         },
+                                         {
+                                             "title":  "幽暗城",
+                                             "mapId":  382,
+                                             "file":  "382.png"
+                                         },
+                                         {
+                                             "title":  "永歌森林",
+                                             "mapId":  462,
+                                             "file":  "462.png"
+                                         },
+                                         {
+                                             "title":  "幽魂之地",
+                                             "mapId":  463,
+                                             "file":  "463.png"
+                                         },
+                                         {
+                                             "title":  "银月城",
+                                             "mapId":  480,
+                                             "file":  "480.png"
+                                         },
+                                         {
+                                             "title":  "奎尔丹纳斯岛",
+                                             "mapId":  499,
+                                             "file":  "499.png"
+                                         },
+                                         {
+                                             "title":  "柯尔普萨之森",
+                                             "mapId":  610,
+                                             "file":  "610.png"
+                                         },
+                                         {
+                                             "title":  "瓦丝琪尔",
+                                             "mapId":  613,
+                                             "file":  "613.png"
+                                         },
+                                         {
+                                             "title":  "无底海渊",
+                                             "mapId":  614,
+                                             "file":  "614.png"
+                                         },
+                                         {
+                                             "title":  "烁光海床",
+                                             "mapId":  615,
+                                             "file":  "615.png"
+                                         },
+                                         {
+                                             "title":  "荆棘谷海角",
+                                             "mapId":  673,
+                                             "file":  "673.png"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯废墟",
+                                             "mapId":  684,
+                                             "file":  "684.png"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯城废墟",
+                                             "mapId":  685,
+                                             "file":  "685.png"
+                                         },
+                                         {
+                                             "title":  "荆棘谷",
+                                             "mapId":  689,
+                                             "file":  "689.png"
+                                         },
+                                         {
+                                             "title":  "暮光高地",
+                                             "mapId":  700,
+                                             "file":  "700.png"
+                                         },
+                                         {
+                                             "title":  "托尔巴拉德",
+                                             "mapId":  708,
+                                             "file":  "708.png"
+                                         },
+                                         {
+                                             "title":  "托尔巴拉德半岛",
+                                             "mapId":  709,
+                                             "file":  "709.png"
+                                         },
+                                         {
+                                             "title":  "暮光高地",
+                                             "mapId":  770,
+                                             "file":  "770.png"
+                                         },
+                                         {
+                                             "title":  "北郡",
+                                             "mapId":  864,
+                                             "file":  "864.png"
+                                         },
+                                         {
+                                             "title":  "寒脊山谷",
+                                             "mapId":  866,
+                                             "file":  "866.png"
+                                         },
+                                         {
+                                             "title":  "丧钟镇",
+                                             "mapId":  892,
+                                             "file":  "892.png"
+                                         },
+                                         {
+                                             "title":  "逐日岛",
+                                             "mapId":  893,
+                                             "file":  "893.png"
+                                         },
+                                         {
+                                             "title":  "新工匠镇",
+                                             "mapId":  895,
+                                             "file":  "895.png"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "kalimdor",
+                           "label":  "卡利姆多",
+                           "items":  [
+                                         {
+                                             "title":  "杜隆塔尔",
+                                             "mapId":  4,
+                                             "file":  "4.png"
+                                         },
+                                         {
+                                             "title":  "莫高雷",
+                                             "mapId":  9,
+                                             "file":  "9.png"
+                                         },
+                                         {
+                                             "title":  "北贫瘠之地",
+                                             "mapId":  11,
+                                             "file":  "11.png"
+                                         },
+                                         {
+                                             "title":  "泰达希尔",
+                                             "mapId":  41,
+                                             "file":  "41.png"
+                                         },
+                                         {
+                                             "title":  "黑海岸",
+                                             "mapId":  42,
+                                             "file":  "42.png"
+                                         },
+                                         {
+                                             "title":  "灰谷",
+                                             "mapId":  43,
+                                             "file":  "43.png"
+                                         },
+                                         {
+                                             "title":  "千针石林",
+                                             "mapId":  61,
+                                             "file":  "61.png"
+                                         },
+                                         {
+                                             "title":  "石爪山脉",
+                                             "mapId":  81,
+                                             "file":  "81.png"
+                                         },
+                                         {
+                                             "title":  "凄凉之地",
+                                             "mapId":  101,
+                                             "file":  "101.png"
+                                         },
+                                         {
+                                             "title":  "菲拉斯",
+                                             "mapId":  121,
+                                             "file":  "121.png"
+                                         },
+                                         {
+                                             "title":  "尘泥沼泽",
+                                             "mapId":  141,
+                                             "file":  "141.png"
+                                         },
+                                         {
+                                             "title":  "塔纳利斯",
+                                             "mapId":  161,
+                                             "file":  "161.png"
+                                         },
+                                         {
+                                             "title":  "艾萨拉",
+                                             "mapId":  181,
+                                             "file":  "181.png"
+                                         },
+                                         {
+                                             "title":  "费伍德森林",
+                                             "mapId":  182,
+                                             "file":  "182.png"
+                                         },
+                                         {
+                                             "title":  "安戈洛环形山",
+                                             "mapId":  201,
+                                             "file":  "201.png"
+                                         },
+                                         {
+                                             "title":  "月光林地",
+                                             "mapId":  241,
+                                             "file":  "241.png"
+                                         },
+                                         {
+                                             "title":  "希利苏斯",
+                                             "mapId":  261,
+                                             "file":  "261.png"
+                                         },
+                                         {
+                                             "title":  "冬泉谷",
+                                             "mapId":  281,
+                                             "file":  "281.png"
+                                         },
+                                         {
+                                             "title":  "奥格瑞玛",
+                                             "mapId":  321,
+                                             "file":  "321.png"
+                                         },
+                                         {
+                                             "title":  "雷霆崖",
+                                             "mapId":  362,
+                                             "file":  "362.png"
+                                         },
+                                         {
+                                             "title":  "达纳苏斯",
+                                             "mapId":  381,
+                                             "file":  "381.png"
+                                         },
+                                         {
+                                             "title":  "秘蓝岛",
+                                             "mapId":  464,
+                                             "file":  "464.png"
+                                         },
+                                         {
+                                             "title":  "埃索达",
+                                             "mapId":  471,
+                                             "file":  "471.png"
+                                         },
+                                         {
+                                             "title":  "秘血岛",
+                                             "mapId":  476,
+                                             "file":  "476.png"
+                                         },
+                                         {
+                                             "title":  "海加尔山",
+                                             "mapId":  606,
+                                             "file":  "606.png"
+                                         },
+                                         {
+                                             "title":  "南贫瘠之地",
+                                             "mapId":  607,
+                                             "file":  "607.png"
+                                         },
+                                         {
+                                             "title":  "海加尔山",
+                                             "mapId":  683,
+                                             "file":  "683.png"
+                                         },
+                                         {
+                                             "title":  "奥丹姆",
+                                             "mapId":  720,
+                                             "file":  "720.png"
+                                         },
+                                         {
+                                             "title":  "奥丹姆",
+                                             "mapId":  748,
+                                             "file":  "748.png"
+                                         },
+                                         {
+                                             "title":  "安其拉：堕落王国",
+                                             "mapId":  772,
+                                             "file":  "772.png"
+                                         },
+                                         {
+                                             "title":  "幽影谷",
+                                             "mapId":  888,
+                                             "file":  "888.png"
+                                         },
+                                         {
+                                             "title":  "试炼谷",
+                                             "mapId":  889,
+                                             "file":  "889.png"
+                                         },
+                                         {
+                                             "title":  "纳拉其营地",
+                                             "mapId":  890,
+                                             "file":  "890.png"
+                                         },
+                                         {
+                                             "title":  "回音群岛",
+                                             "mapId":  891,
+                                             "file":  "891.png"
+                                         },
+                                         {
+                                             "title":  "埃门谷",
+                                             "mapId":  894,
+                                             "file":  "894.png"
+                                         },
+                                         {
+                                             "title":  "尘泥沼泽",
+                                             "mapId":  907,
+                                             "file":  "907.png"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "outland",
+                           "label":  "外域",
+                           "items":  [
+                                         {
+                                             "title":  "地狱火半岛",
+                                             "mapId":  465,
+                                             "file":  "465.png"
+                                         },
+                                         {
+                                             "title":  "赞加沼泽",
+                                             "mapId":  467,
+                                             "file":  "467.png"
+                                         },
+                                         {
+                                             "title":  "影月谷",
+                                             "mapId":  473,
+                                             "file":  "473.png"
+                                         },
+                                         {
+                                             "title":  "刀锋山",
+                                             "mapId":  475,
+                                             "file":  "475.png"
+                                         },
+                                         {
+                                             "title":  "纳格兰",
+                                             "mapId":  477,
+                                             "file":  "477.png"
+                                         },
+                                         {
+                                             "title":  "泰罗卡森林",
+                                             "mapId":  478,
+                                             "file":  "478.png"
+                                         },
+                                         {
+                                             "title":  "虚空风暴",
+                                             "mapId":  479,
+                                             "file":  "479.png"
+                                         },
+                                         {
+                                             "title":  "沙塔斯城",
+                                             "mapId":  481,
+                                             "file":  "481.png"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "northrend",
+                           "label":  "诺森德",
+                           "items":  [
+                                         {
+                                             "title":  "北风苔原",
+                                             "mapId":  486,
+                                             "file":  "486.png"
+                                         },
+                                         {
+                                             "title":  "龙骨荒野",
+                                             "mapId":  488,
+                                             "file":  "488.png"
+                                         },
+                                         {
+                                             "title":  "灰熊丘陵",
+                                             "mapId":  490,
+                                             "file":  "490.png"
+                                         },
+                                         {
+                                             "title":  "嚎风峡湾",
+                                             "mapId":  491,
+                                             "file":  "491.png"
+                                         },
+                                         {
+                                             "title":  "冰冠冰川",
+                                             "mapId":  492,
+                                             "file":  "492.png"
+                                         },
+                                         {
+                                             "title":  "索拉查盆地",
+                                             "mapId":  493,
+                                             "file":  "493.png"
+                                         },
+                                         {
+                                             "title":  "风暴峭壁",
+                                             "mapId":  495,
+                                             "file":  "495.png"
+                                         },
+                                         {
+                                             "title":  "祖达克",
+                                             "mapId":  496,
+                                             "file":  "496.png"
+                                         },
+                                         {
+                                             "title":  "冬拥湖",
+                                             "mapId":  501,
+                                             "file":  "501.png"
+                                         },
+                                         {
+                                             "title":  "晶歌森林",
+                                             "mapId":  510,
+                                             "file":  "510.png"
+                                         },
+                                         {
+                                             "title":  "洛斯加尔登陆点",
+                                             "mapId":  541,
+                                             "file":  "541.png"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "pandaria",
+                           "label":  "潘达利亚",
+                           "items":  [
+                                         {
+                                             "title":  "翡翠林",
+                                             "mapId":  806,
+                                             "file":  "806.png"
+                                         },
+                                         {
+                                             "title":  "四风谷",
+                                             "mapId":  807,
+                                             "file":  "807.png"
+                                         },
+                                         {
+                                             "title":  "昆莱山",
+                                             "mapId":  809,
+                                             "file":  "809.png"
+                                         },
+                                         {
+                                             "title":  "螳螂高原",
+                                             "mapId":  810,
+                                             "file":  "810.png"
+                                         },
+                                         {
+                                             "title":  "锦绣谷",
+                                             "mapId":  811,
+                                             "file":  "811.png"
+                                         },
+                                         {
+                                             "title":  "卡桑琅丛林",
+                                             "mapId":  857,
+                                             "file":  "857.png"
+                                         },
+                                         {
+                                             "title":  "恐惧废土",
+                                             "mapId":  858,
+                                             "file":  "858.png"
+                                         },
+                                         {
+                                             "title":  "雾纱栈道",
+                                             "mapId":  873,
+                                             "file":  "873.png"
+                                         },
+                                         {
+                                             "title":  "卡桑琅丛林",
+                                             "mapId":  910,
+                                             "file":  "910.png"
+                                         },
+                                         {
+                                             "title":  "雷神岛",
+                                             "mapId":  928,
+                                             "file":  "928.png"
+                                         },
+                                         {
+                                             "title":  "巨兽岛",
+                                             "mapId":  929,
+                                             "file":  "929.png"
+                                         },
+                                         {
+                                             "title":  "永恒岛",
+                                             "mapId":  951,
+                                             "file":  "951.png"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "dungeons",
+                           "label":  "副本与团本",
+                           "items":  [
+                                         {
+                                             "title":  "东瘟疫之地：血色领地",
+                                             "mapId":  502,
+                                             "file":  "502.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "净化斯坦索姆",
+                                             "mapId":  521,
+                                             "file":  "521.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "魔环",
+                                             "mapId":  528,
+                                             "file":  "528.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "奥杜尔",
+                                             "mapId":  529,
+                                             "file":  "529.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "黑曜石圣殿",
+                                             "mapId":  531,
+                                             "file":  "531.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "萨隆矿坑",
+                                             "mapId":  602,
+                                             "file":  "602.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "红玉圣殿",
+                                             "mapId":  609,
+                                             "file":  "609.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "祖尔法拉克",
+                                             "mapId":  686,
+                                             "file":  "686.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "祖尔格拉布",
+                                             "mapId":  697,
+                                             "file":  "697.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "厄运之槌",
+                                             "mapId":  699,
+                                             "file":  "699.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "安其拉废墟",
+                                             "mapId":  717,
+                                             "file":  "717.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "黑色沼泽",
+                                             "mapId":  733,
+                                             "file":  "733.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "旧希尔斯布莱德丘陵",
+                                             "mapId":  734,
+                                             "file":  "734.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "托维尔失落之城",
+                                             "mapId":  747,
+                                             "file":  "747.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "海加尔峰",
+                                             "mapId":  775,
+                                             "file":  "775.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "祖阿曼",
+                                             "mapId":  781,
+                                             "file":  "781.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "太阳之井高地",
+                                             "mapId":  789,
+                                             "file":  "789.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "祖尔格拉布",
+                                             "mapId":  793,
+                                             "file":  "793.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "黑暗神殿",
+                                             "mapId":  796,
+                                             "file":  "796.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "火焰之地",
+                                             "mapId":  800,
+                                             "file":  "800.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "永恒之井",
+                                             "mapId":  816,
+                                             "file":  "816.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "暮光审判",
+                                             "mapId":  819,
+                                             "file":  "819.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "时光之末",
+                                             "mapId":  820,
+                                             "file":  "820.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "巨龙之魂",
+                                             "mapId":  824,
+                                             "file":  "824.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "影踪禅院",
+                                             "mapId":  877,
+                                             "file":  "877.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "永春台",
+                                             "mapId":  886,
+                                             "file":  "886.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "围攻砮皂寺",
+                                             "mapId":  887,
+                                             "file":  "887.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "黑暗神殿",
+                                             "mapId":  919,
+                                             "file":  "919.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "决战奥格瑞玛",
+                                             "mapId":  953,
+                                             "file":  "953.png",
+                                             "slug":  "other"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "pvp",
+                           "label":  "战场与竞技场",
+                           "items":  [
+                                         {
+                                             "title":  "奥特兰克山谷",
+                                             "mapId":  401,
+                                             "file":  "401.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "战歌峡谷",
+                                             "mapId":  443,
+                                             "file":  "443.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "阿拉希盆地",
+                                             "mapId":  461,
+                                             "file":  "461.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "风暴之眼",
+                                             "mapId":  482,
+                                             "file":  "482.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "远古海滩",
+                                             "mapId":  512,
+                                             "file":  "512.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "征服之岛",
+                                             "mapId":  540,
+                                             "file":  "540.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯",
+                                             "mapId":  545,
+                                             "file":  "545.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "双子峰",
+                                             "mapId":  626,
+                                             "file":  "626.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "风暴之眼",
+                                             "mapId":  813,
+                                             "file":  "813.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "寇魔古寺",
+                                             "mapId":  856,
+                                             "file":  "856.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "寇魔古寺",
+                                             "mapId":  881,
+                                             "file":  "881.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "深风峡谷",
+                                             "mapId":  935,
+                                             "file":  "935.png",
+                                             "slug":  "other"
+                                         }
+                                     ]
+                       },
+                       {
+                           "slug":  "scenarios",
+                           "label":  "场景与岛屿",
+                           "items":  [
+                                         {
+                                             "title":  "失落群岛",
+                                             "mapId":  544,
+                                             "file":  "544.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "科赞",
+                                             "mapId":  605,
+                                             "file":  "605.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯城",
+                                             "mapId":  611,
+                                             "file":  "611.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "深岩之洲",
+                                             "mapId":  640,
+                                             "file":  "640.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯",
+                                             "mapId":  678,
+                                             "file":  "678.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯",
+                                             "mapId":  679,
+                                             "file":  "679.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "失落群岛",
+                                             "mapId":  681,
+                                             "file":  "681.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "失落群岛",
+                                             "mapId":  682,
+                                             "file":  "682.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "吉尔尼斯城",
+                                             "mapId":  736,
+                                             "file":  "736.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "大漩涡",
+                                             "mapId":  737,
+                                             "file":  "737.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "大漩涡",
+                                             "mapId":  751,
+                                             "file":  "751.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "熔火前线",
+                                             "mapId":  795,
+                                             "file":  "795.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "迷踪岛",
+                                             "mapId":  808,
+                                             "file":  "808.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "暗月岛",
+                                             "mapId":  823,
+                                             "file":  "823.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "尘泥沼泽",
+                                             "mapId":  851,
+                                             "file":  "851.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "酝酿风暴",
+                                             "mapId":  878,
+                                             "file":  "878.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "昆莱山",
+                                             "mapId":  879,
+                                             "file":  "879.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "翡翠林",
+                                             "mapId":  880,
+                                             "file":  "880.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "盎迦猴岛",
+                                             "mapId":  882,
+                                             "file":  "882.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "突袭扎尼维斯",
+                                             "mapId":  883,
+                                             "file":  "883.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "酿月祭",
+                                             "mapId":  884,
+                                             "file":  "884.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "尘泥沼泽",
+                                             "mapId":  906,
+                                             "file":  "906.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "卡桑琅丛林",
+                                             "mapId":  911,
+                                             "file":  "911.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "王者的耐心",
+                                             "mapId":  912,
+                                             "file":  "912.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "黑暗中的匕首",
+                                             "mapId":  914,
+                                             "file":  "914.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "卡桑琅丛林",
+                                             "mapId":  920,
+                                             "file":  "920.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "雷神岛",
+                                             "mapId":  933,
+                                             "file":  "933.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "锦绣谷",
+                                             "mapId":  937,
+                                             "file":  "937.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "丹莫罗",
+                                             "mapId":  939,
+                                             "file":  "939.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "公海激战",
+                                             "mapId":  940,
+                                             "file":  "940.png",
+                                             "slug":  "other"
+                                         },
+                                         {
+                                             "title":  "天神比武大会",
+                                             "mapId":  955,
+                                             "file":  "955.png",
+                                             "slug":  "other"
+                                         }
+                                     ]
+                       }
+                   ]
+}

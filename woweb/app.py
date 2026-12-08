@@ -11,7 +11,7 @@ from time import monotonic
 
 from .accounts import RegistrationError, register, validate
 from .realm_status import realm_statuses
-from .server_stats import server_stats
+from .server_stats import maps_online, server_stats
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 STATIC = {
@@ -22,7 +22,12 @@ STATIC = {
     "/assets/hero-mobile.webp": ("assets/hero-mobile.webp", "image/webp"),
     "/assets/favicon.png": ("assets/favicon.png", "image/png"),
     "/assets/qq-group-548.jpg": ("assets/qq-group-548.jpg", "image/jpeg"),
+    "/maps": ("maps.html", "text/html; charset=utf-8"),
+    "/maps.css": ("maps.css", "text/css; charset=utf-8"),
+    "/maps.js": ("maps.js", "text/javascript; charset=utf-8"),
 }
+MAPS = PUBLIC / "assets" / "maps"
+MAP_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json; charset=utf-8"}
 LOG = logging.getLogger(__name__)
 ATTEMPTS = OrderedDict()
 ATTEMPT_LOCK = Lock()
@@ -113,6 +118,16 @@ def application(environ, start):
         return api(start, 200, realm_statuses())
     if path == "/api/stats" and method == "GET":
         return api(start, 200, server_stats())
+    if path == "/api/maps/online" and method == "GET":
+        return api(start, 200, maps_online())
+    if path.startswith("/assets/maps/") and method in ("GET", "HEAD"):
+        rel = path[len("/assets/maps/"):]
+        if rel and ".." not in rel.split("/") and not rel.startswith("/"):
+            file = (MAPS / rel).resolve()
+            if MAPS.resolve() in file.parents and file.is_file():
+                mime = MAP_TYPES.get(file.suffix.lower(), "application/octet-stream")
+                return respond(start, 200, mime, file.read_bytes(),
+                               cache="public, max-age=3600", head=method == "HEAD")
     if path in STATIC and method in ("GET", "HEAD"):
         name, mime = STATIC[path]
         file = PUBLIC / name
