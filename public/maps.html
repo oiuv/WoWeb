@@ -8,8 +8,8 @@
   <link rel="canonical" href="https://wow.gameivy.com/maps">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/maps.css?v=20261208l">
-  <script src="/maps.js?v=20261208l" defer></script>
+  <link rel="stylesheet" href="/maps.css?v=20261209a">
+  <script src="/maps.js?v=20261209a" defer></script>
   <title>世界地图 · GameIvy 魔兽世界社区服</title>
 </head>
 <body class="maps-page">
@@ -31,14 +31,15 @@
   <main id="main">
     <section class="maps-hero">
       <div class="shell">
-        <p class="eyebrow"><span></span> 魔兽世界 5.4.8</p>
+        <p class="eyebrow"><span></span> 魔兽世界 · 中文地图</p>
         <h1>世界地图</h1>
-        <p class="maps-lede">按区域浏览艾泽拉斯与潘达利亚的中文地图，点击缩略图查看高清原图。</p>
+        <p class="maps-lede">可选《熊猫人之谜》与《巫妖王之怒》两个版本的中文地图，按区域浏览，点击缩略图查看高清原图。</p>
       </div>
     </section>
 
     <section class="shell maps-body" aria-labelledby="maps-title">
       <h2 id="maps-title" hidden>地图列表</h2>
+      <div class="maps-versions" id="mapsVersions" role="group" aria-label="游戏版本"></div>
       <div class="maps-toolbar">
         <div class="maps-tabs" id="mapsTabs" role="tablist" aria-label="地图区域"></div>
         <label class="maps-filter">
@@ -48,7 +49,7 @@
       </div>
       <p class="maps-total" id="mapsTotal" hidden></p>
       <p class="maps-count" id="mapsCount" role="status" aria-live="polite"></p>
-      <p class="maps-hint">绿色角标为该区域当前在线角色数，无角标表示该区域此刻无人；在线数据每 60 秒更新。</p>
+      <p class="maps-hint" id="mapsHint"></p>
       <div class="maps-grid" id="mapsGrid"></div>
       <p class="maps-empty" id="mapsEmpty" hidden>没有找到匹配的地图。</p>
     </section>

@@ -272,6 +272,16 @@ body.maps-viewer-open {
     gap: 8px;
   }
 
+  .maps-version {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 10px;
+  }
+
+  .maps-version-short {
+    font-size: .72rem;
+  }
+
   .maps-viewer {
     grid-template-columns: 1fr;
     padding: 56px 12px 12px;
@@ -333,4 +343,46 @@ body.maps-viewer-open {
   border-radius: 2px;
   pointer-events: none;
   white-space: nowrap;
+}
+/* 版本切换（5.4.8 / 3.3.5a） */
+.maps-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.maps-version {
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: .88rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.maps-version:hover {
+  color: var(--gold);
+  border-color: #796743;
+}
+
+.maps-version[aria-pressed="true"] {
+  color: #15100a;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.maps-version-label {
+  font-weight: 700;
+}
+
+.maps-version-short {
+  font-size: .76rem;
+  opacity: .78;
 }
