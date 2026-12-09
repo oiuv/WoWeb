@@ -1,0 +1,24 @@
+{
+    "generated":  "2026-12-09",
+    "default":  "mop",
+    "versions":  [
+                     {
+                         "key":  "mop",
+                         "label":  "熊猫人之谜",
+                         "short":  "5.4.8",
+                         "dir":  "mop/",
+                         "manifest":  "mop/maps.json",
+                         "live":  true,
+                         "hint":  "绿色角标为该区域当前在线角色数，无角标表示该区域此刻无人；在线数据每 60 秒更新。"
+                     },
+                     {
+                         "key":  "wotlk",
+                         "label":  "巫妖王之怒",
+                         "short":  "3.3.5a",
+                         "dir":  "wotlk/",
+                         "manifest":  "wotlk/maps.json",
+                         "live":  false,
+                         "hint":  "当前展示《巫妖王之怒》3.3.5a 中文地图；该版本服务器暂未开放，因此不显示在线人数。"
+                     }
+                 ]
+}

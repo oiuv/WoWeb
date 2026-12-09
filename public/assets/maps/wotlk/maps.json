@@ -1,7 +1,6 @@
 {
     "version":  "3.3.5a",
     "build":  "12340",
-    "base":  "wotlk/",
     "categories":  [
                        {
                            "slug":  "overview",

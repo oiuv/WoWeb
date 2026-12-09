@@ -1,32 +1,15 @@
 /* 世界地图页面逻辑
-   支持两个版本：熊猫人之谜 5.4.8（默认，带在线人数）与巫妖王之怒 3.3.5a（仅地图）。
+   版本清单位于 /assets/maps/versions.json，每个版本一个子目录（mop/、wotlk/…），
+   各自带 full/、thumbs/ 与 maps.json。新增版本只要加目录并在 versions.json 登记即可。
    列表默认按地图 ID 升序；「全部」标签按分类顺序、组内按编号排列。 */
 (() => {
   "use strict";
 
   /* 更新地图数据后改这里的版本号，用于绕过静态缓存 */
-  const ASSET_VERSION = "20261209a";
+  const ASSET_VERSION = "20261209b";
   const MAPS_ROOT = "/assets/maps/";
+  const REGISTRY_URL = `${MAPS_ROOT}versions.json?v=${ASSET_VERSION}`;
   const ONLINE_URL = "/api/maps/online";
-
-  const VERSIONS = [
-    {
-      key: "548",
-      label: "熊猫人之谜",
-      short: "5.4.8",
-      manifest: `${MAPS_ROOT}maps.json?v=${ASSET_VERSION}`,
-      live: true,
-      hint: "绿色角标为该区域当前在线角色数，无角标表示该区域此刻无人；在线数据每 60 秒更新。",
-    },
-    {
-      key: "335",
-      label: "巫妖王之怒",
-      short: "3.3.5a",
-      manifest: `${MAPS_ROOT}maps-335.json?v=${ASSET_VERSION}`,
-      live: false,
-      hint: "当前展示《巫妖王之怒》3.3.5a 中文地图；该版本服务器暂未开放，因此不显示在线人数。",
-    },
-  ];
 
   const tabsEl = document.getElementById("mapsTabs");
   const gridEl = document.getElementById("mapsGrid");
@@ -44,26 +27,26 @@
   const viewerPrev = document.getElementById("mapsViewerPrev");
   const viewerNext = document.getElementById("mapsViewerNext");
 
-  let manifest = null;
+  let versions = [];
+  let defaultKey = "";
+  let activeVersion = "";
   let categories = [];
   let activeSlug = "";
   let visible = [];
   let viewerIndex = -1;
-  let mapBase = "";
+  let activeDir = "";
   let onlineByMap = {};
   let onlineContinents = {};
   let onlineTotals = { characters: 0, players: 0 };
   let onlineTimer = 0;
   const cache = {};
 
-  let activeVersion = "";
-
-  const currentVersion = () => VERSIONS.find((v) => v.key === activeVersion) || VERSIONS[0];
+  const currentVersion = () => versions.find((v) => v.key === activeVersion) || versions[0] || { live: false };
 
   const thumbUrl = (slug, file) =>
-    `${MAPS_ROOT}${mapBase}thumbs/${slug}/${encodeURIComponent(file.replace(/\.png$/i, ".jpg"))}`;
+    `${MAPS_ROOT}${activeDir}thumbs/${slug}/${encodeURIComponent(file.replace(/\.png$/i, ".jpg"))}`;
   const fullUrl = (slug, file) =>
-    `${MAPS_ROOT}${mapBase}full/${slug}/${encodeURIComponent(file)}`;
+    `${MAPS_ROOT}${activeDir}full/${slug}/${encodeURIComponent(file)}`;
 
   const byMapId = (a, b) => {
     const left = a.mapId === null || a.mapId === undefined ? Number.MAX_SAFE_INTEGER : a.mapId;
@@ -80,7 +63,7 @@
     return Array.isArray(value) ? value : [value];
   }
 
-  /* 在线角色数：仅 5.4.8 有数据 */
+  /* 在线角色数：仅 live 版本有数据 */
   function liveFor(item) {
     if (!currentVersion().live) return { characters: 0, players: 0 };
     if (item.onlineTotal) {
@@ -119,7 +102,7 @@
   function renderVersions() {
     if (!versionEl) return;
     versionEl.textContent = "";
-    VERSIONS.forEach((version) => {
+    versions.forEach((version) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "maps-version";
@@ -206,6 +189,7 @@
 
   function renderGrid() {
     const category = currentCategory();
+    if (!category) return;
     const query = searchEl.value.trim().toLowerCase();
     visible = category.items.filter((item) => matches(item, query));
     /* 「全部」保持“先分类、再编号”的顺序；单个分类内部已按编号排好 */
@@ -264,7 +248,6 @@
   }
 
   function buildCategories(data) {
-    mapBase = data.base || "";
     const all = [];
     data.categories.forEach((category) => {
       category.items.sort(byMapId);
@@ -279,7 +262,7 @@
 
   function updateOnlineUi() {
     const version = currentVersion();
-    if (hintEl) hintEl.textContent = version.hint;
+    if (hintEl) hintEl.textContent = version.hint || "";
     if (!version.live && totalEl) {
       totalEl.hidden = true;
       totalEl.textContent = "";
@@ -331,13 +314,14 @@
   }
 
   function loadVersion(key) {
-    const version = VERSIONS.find((v) => v.key === key) || VERSIONS[0];
+    const version = versions.find((v) => v.key === key) || versions[0];
+    if (!version) return Promise.resolve();
     activeVersion = version.key;
+    activeDir = version.dir || "";
     activeSlug = "all";
     searchEl.value = "";
 
     const finish = (data) => {
-      manifest = data;
       buildCategories(data);
       render();
       stopOnline();
@@ -350,7 +334,8 @@
     }
 
     countEl.textContent = "正在加载地图数据…";
-    return fetch(version.manifest, { credentials: "same-origin", cache: "no-cache" })
+    const manifestUrl = `${MAPS_ROOT}${version.manifest}?v=${ASSET_VERSION}`;
+    return fetch(manifestUrl, { credentials: "same-origin", cache: "no-cache" })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
@@ -372,7 +357,7 @@
     if (key === activeVersion) return;
     closeViewer();
     const url = new URL(window.location.href);
-    if (key === "548") url.searchParams.delete("v");
+    if (key === defaultKey) url.searchParams.delete("v");
     else url.searchParams.set("v", key);
     window.history.replaceState(null, "", url.toString());
     try {
@@ -383,12 +368,12 @@
 
   function initialVersion() {
     const fromUrl = new URL(window.location.href).searchParams.get("v");
-    if (fromUrl && VERSIONS.some((v) => v.key === fromUrl)) return fromUrl;
+    if (fromUrl && versions.some((v) => v.key === fromUrl)) return fromUrl;
     try {
       const saved = window.localStorage.getItem("mapsVersion");
-      if (saved && VERSIONS.some((v) => v.key === saved)) return saved;
+      if (saved && versions.some((v) => v.key === saved)) return saved;
     } catch (error) { /* 忽略 */ }
-    return "548";
+    return defaultKey;
   }
 
   searchEl.addEventListener("input", renderGrid);
@@ -405,5 +390,21 @@
     if (event.key === "ArrowRight") step(1);
   });
 
-  loadVersion(initialVersion());
+  fetch(REGISTRY_URL, { credentials: "same-origin", cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((data) => {
+      if (!data || !Array.isArray(data.versions) || !data.versions.length) {
+        throw new Error("registry empty");
+      }
+      versions = data.versions;
+      defaultKey = data.default || versions[0].key;
+      return loadVersion(initialVersion());
+    })
+    .catch(() => {
+      countEl.textContent = "地图版本清单加载失败，请稍后重试。";
+      emptyEl.hidden = true;
+    });
 })();
