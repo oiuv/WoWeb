@@ -337,6 +337,37 @@
     if (retryEl) retryEl.hidden = false;
   }
 
+  function renderLogins(rows, game) {
+    const table = document.getElementById("loginTable");
+    const empty = document.getElementById("loginEmpty");
+    const note = document.getElementById("gameLastLogin");
+    if (note) {
+      if (game && game.last_login) {
+        note.textContent = `游戏内最后登录：${game.last_login}（IP ${game.last_ip || "—"}）`;
+      } else {
+        note.textContent = "";
+      }
+    }
+    if (!table || !empty) return;
+    const body = table.querySelector("tbody");
+    body.textContent = "";
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(formatTime(row.at)));
+      tr.appendChild(cell(row.ip || "—"));
+      tr.appendChild(cell(row.agent || "—"));
+      const status = document.createElement("td");
+      const span = document.createElement("span");
+      span.className = row.ok ? "portal-online" : "portal-offline";
+      span.textContent = row.ok ? "成功" : "失败";
+      status.appendChild(span);
+      tr.appendChild(status);
+      body.appendChild(tr);
+    });
+    table.hidden = rows.length === 0;
+    empty.hidden = rows.length !== 0;
+  }
+
   async function loadAccount() {
     loading.hidden = false;
     try {
@@ -363,6 +394,7 @@
       renderOrders(data.orders || []);
       renderGrants(data.grants || []);
       renderPurchases(data.purchases || []);
+      renderLogins(data.logins || [], data.game_last_login || {});
       const adminLink = document.getElementById("adminLink");
       if (adminLink) adminLink.hidden = !(Number(data.gm_level) >= 3);
       loading.hidden = true;
@@ -371,6 +403,64 @@
       loadFailed("网络错误，请检查网络后重试。");
     }
   }
+
+  const passwordForm = document.getElementById("passwordForm");
+  if (passwordForm) {
+    passwordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("passwordSubmit");
+      const message = document.getElementById("passwordMessage");
+      const oldPassword = document.getElementById("oldPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+      const show = (text, ok) => {
+        if (!message) return;
+        message.textContent = text;
+        message.hidden = !text;
+        message.classList.toggle("ok", !!ok);
+      };
+      if (!oldPassword || !newPassword) {
+        show("请填写当前密码和新密码。");
+        return;
+      }
+      if (newPassword !== confirm) {
+        show("两次输入的新密码不一致。");
+        return;
+      }
+      if (!/^[!-~]{8,16}$/.test(newPassword)) {
+        show("新密码须为 8–16 位英文字母、数字或符号，不能包含空格。");
+        return;
+      }
+      button.disabled = true;
+      show("");
+      try {
+        const { status, data } = await postJson("/api/password", {
+          old_password: oldPassword, new_password: newPassword,
+        });
+        if (status === 200) {
+          show("密码已修改，其他设备需要重新登录。", true);
+          passwordForm.reset();
+        } else {
+          show(data.message || "修改失败，请稍后再试。");
+        }
+      } catch (error) {
+        show("网络错误，请稍后再试。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  const logoutAllButton = document.getElementById("logoutAll");
+  if (logoutAllButton) logoutAllButton.addEventListener("click", async () => {
+    if (!window.confirm("退出所有设备？包括当前这个。")) return;
+    try {
+      await postJson("/api/logout-others", {});
+    } catch (error) {
+      /* 忽略 */
+    }
+    window.location.href = "/login";
+  });
 
   const logoutButton = document.getElementById("logout");
   if (logoutButton) logoutButton.addEventListener("click", async () => {

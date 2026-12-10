@@ -12,6 +12,7 @@ from datetime import datetime
 from hashlib import sha1, sha256
 import logging
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -643,3 +644,98 @@ def store_catalog():
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
     _STORE_CACHE["at"], _STORE_CACHE["data"] = now, data
     return data
+
+# --------------------------------------------------- 四期：改密码与登录记录
+
+_PASSWORD_CHARS = re.compile(r"^[!-~]{8,16}$")
+
+
+def record_login(account_id, username, realm, ip, agent, ok=True):
+    with site_db.connection() as db:
+        db.execute(
+            "INSERT INTO woweb_login (account_id, username, realm, ip, agent, ok) VALUES (?, ?, ?, ?, ?, ?)",
+            (account_id, username, realm, ip, (agent or "")[:200], 1 if ok else 0),
+        )
+        db.execute(
+            "DELETE FROM woweb_login WHERE account_id = ? AND id NOT IN "
+            "(SELECT id FROM woweb_login WHERE account_id = ? ORDER BY id DESC LIMIT 50)",
+            (account_id, account_id),
+        )
+
+
+def login_history(account_id, limit=10):
+    with site_db.connection() as db:
+        rows = db.execute(
+            "SELECT ip, agent, ok, at FROM woweb_login WHERE account_id = ? ORDER BY id DESC LIMIT ?",
+            (account_id, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def game_last_login(account_id):
+    """auth.account.last_login / last_ip (single value, no history)."""
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        return {}
+    import pymysql
+
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute(
+                    "SELECT DATE_FORMAT(last_login, '%%Y-%%m-%%d %%H:%%i:%%s') AS last_login, last_ip "
+                    "FROM account WHERE id = %s",
+                    (account_id,),
+                )
+                return cursor.fetchone() or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def change_password(session, old_password, new_password, keep_token=None):
+    """Re-authenticate, then rewrite the SRP6 pair (and the SHA-1 fallback)."""
+    if not isinstance(new_password, str) or not _PASSWORD_CHARS.match(new_password):
+        raise LoginError("新密码须为 8–16 位英文字母、数字或符号，不能包含空格。", 400)
+    if new_password.upper() == (old_password or "").upper():
+        raise LoginError("新密码不能与旧密码相同。", 400)
+    if not verify_password(session["realm"], session["username"], old_password):
+        raise LoginError("当前密码不正确。", 403)
+
+    from .accounts import mop_credentials, password_digest
+
+    salt_hex, verifier_hex = mop_credentials(session["username"], new_password.upper())
+    digest = password_digest(session["username"], new_password.upper()).hex().upper()
+    options = auth_configuration(REALMS[session["realm"]])
+    if options is None:
+        raise LoginError("该版本暂未开放。", 503)
+    import pymysql
+
+    with pymysql.connect(**options) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE account SET s = %s, v = %s, sha_pass_hash = %s WHERE id = %s",
+                (salt_hex, verifier_hex, digest, session["account_id"]),
+            )
+            if cursor.rowcount != 1:
+                raise LoginError("账号不存在。", 404)
+        connection.commit()
+
+    # 保留当前会话，其他设备上的会话作废
+    keep = sha256(keep_token.encode()).hexdigest() if keep_token else ""
+    with site_db.connection() as db:
+        if keep:
+            db.execute(
+                "DELETE FROM woweb_session WHERE account_id = ? AND token_hash <> ?",
+                (session["account_id"], keep),
+            )
+        else:
+            db.execute("DELETE FROM woweb_session WHERE account_id = ?", (session["account_id"],))
+    site_db.audit("password_change", actor=session["username"], target=str(session["account_id"]))
+    return {"ok": True}
+
+
+def logout_others(session):
+    with site_db.connection() as db:
+        db.execute("DELETE FROM woweb_session WHERE account_id = ?", (session["account_id"],))
+    site_db.audit("logout_all", actor=session["username"], target=str(session["account_id"]))
+    return {"ok": True}

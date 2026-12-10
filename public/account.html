@@ -127,7 +127,49 @@
         </div>
 
         <div class="portal-section">
+          <h2>登录记录</h2>
+          <p class="portal-help" style="margin-top:0" id="gameLastLogin"></p>
+          <div class="portal-scroll">
+            <table class="portal-table" id="loginTable">
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>IP</th>
+                  <th>浏览器</th>
+                  <th>结果</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="portal-empty" id="loginEmpty" hidden>暂无网站登录记录。</p>
+        </div>
+
+        <div class="portal-section">
+          <h2>修改密码</h2>
+          <form id="passwordForm" novalidate>
+            <div class="portal-field" style="max-width:320px">
+              <label class="portal-label" for="oldPassword">当前密码</label>
+              <input class="portal-input" id="oldPassword" type="password" autocomplete="current-password" maxlength="16" required>
+            </div>
+            <div class="portal-field" style="max-width:320px">
+              <label class="portal-label" for="newPassword">新密码</label>
+              <input class="portal-input" id="newPassword" type="password" autocomplete="new-password" maxlength="16" required
+                     placeholder="8–16 位字母、数字或符号">
+            </div>
+            <div class="portal-field" style="max-width:320px">
+              <label class="portal-label" for="confirmPassword">确认新密码</label>
+              <input class="portal-input" id="confirmPassword" type="password" autocomplete="new-password" maxlength="16" required>
+            </div>
+            <button class="portal-button" id="passwordSubmit" type="submit">保存新密码</button>
+            <p class="portal-message" id="passwordMessage" hidden></p>
+          </form>
+          <p class="portal-help">改密码后其他设备上的登录会失效，当前设备保持登录。</p>
+        </div>
+
+        <div class="portal-section">
           <a class="portal-button ghost" id="adminLink" href="/admin" hidden>管理后台</a>
+          <button class="portal-button ghost" id="logoutAll" type="button">退出所有设备</button>
           <button class="portal-button ghost" id="logout" type="button">退出登录</button>
           <p class="portal-message" id="message" hidden></p>
         </div>

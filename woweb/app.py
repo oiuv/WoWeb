@@ -175,6 +175,8 @@ def login(environ, start):
         site_db.audit("login_failed", actor=username.upper(), ip=ip, detail=realm)
         return api(start, 401, {"message": "账号或密码不正确。"})
     token = portal.create_session(row["id"], row["username"], realm, ip)
+    portal.record_login(row["id"], row["username"], realm, ip,
+                        environ.get("HTTP_USER_AGENT"), True)
     site_db.audit("login", actor=row["username"], ip=ip, detail=realm)
     return api(start, 200, {"ok": True, "username": row["username"], "realm": realm},
                extra=[session_cookie(token, environ)])
@@ -187,6 +189,8 @@ def me(environ, start):
     try:
         data = portal.snapshot(session)
         data["gm_level"] = portal.gm_level(session["account_id"])
+        data["logins"] = portal.login_history(session["account_id"])
+        data["game_last_login"] = portal.game_last_login(session["account_id"])
     except Exception as error:  # noqa: BLE001
         LOG.error("Account snapshot failed (%s)", type(error).__name__)
         return api(start, 503, {"message": "账号数据暂时读取失败，请稍后再试。"})
@@ -272,6 +276,39 @@ def admin_action(environ, start, action):
     return api(start, 200, result)
 
 
+def change_password(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ)
+    if not isinstance(payload, dict):
+        return api(start, 400, {"message": "提交内容格式有误。"})
+    try:
+        result = portal.change_password(
+            session, payload.get("old_password", ""), payload.get("new_password", ""),
+            keep_token=cookie(environ, SESSION_COOKIE),
+        )
+    except portal.LoginError as error:
+        site_db.audit("password_change_failed", actor=session["username"], ip=client_ip(environ))
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Password change failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "修改密码失败，请稍后再试。"})
+    return api(start, 200, result)
+
+
+def logout_others(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    portal.logout_others(session)
+    return api(start, 200, {"ok": True}, extra=[session_cookie("", environ, clear=True)])
+
+
 def logout(environ, start):
     token = cookie(environ, SESSION_COOKIE)
     session = portal.load_session(token)
@@ -339,6 +376,14 @@ def application(environ, start):
         return logout(environ, start)
     if path == "/api/me" and method == "GET":
         return me(environ, start)
+    if path == "/api/password":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用密码表单提交。"}, [("Allow", "POST")])
+        return change_password(environ, start)
+    if path == "/api/logout-others":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用按钮提交。"}, [("Allow", "POST")])
+        return logout_others(environ, start)
     if path == "/api/recharge":
         if method != "POST":
             return api(start, 405, {"message": "请使用充值表单提交。"}, [("Allow", "POST")])

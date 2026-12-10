@@ -60,6 +60,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_order_receipt_v2
 CREATE INDEX IF NOT EXISTS ix_order_account ON woweb_order(account_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ix_order_status ON woweb_order(status, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS woweb_login (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL,
+    username   TEXT    NOT NULL,
+    realm      TEXT    NOT NULL,
+    ip         TEXT,
+    agent      TEXT,
+    ok         INTEGER NOT NULL DEFAULT 1,
+    at         TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_login_account ON woweb_login(account_id, at DESC);
 CREATE TABLE IF NOT EXISTS woweb_audit (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     at         TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
