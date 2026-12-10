@@ -554,3 +554,92 @@ def revert_order(order_id, operator, ip, note=""):
     site_db.audit("order_revert", actor=operator, ip=ip, target=str(order_id),
                   detail=f"-{order['points']} 点, {current} -> {current - order['dp_delta']}")
     return {"id": order_id, "dp": current - order["dp_delta"]}
+
+# --------------------------------------------------- 三期：排行榜与商城目录
+
+_LEADER_CACHE = {"at": 0.0, "data": None}
+_STORE_CACHE = {"at": 0.0, "data": None}
+_LEADER_TTL = 120
+_STORE_TTL = 600
+
+
+def _stats_query(sql, params=()):
+    options = stats_configuration()
+    if options is None:
+        return []
+    import pymysql
+
+    with pymysql.connect(**options) as connection:
+        with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute(sql, params)
+            return list(cursor.fetchall())
+
+
+def leaderboards():
+    """等级、游戏时长、公会三个榜单（只读，排除机器人账号）。"""
+    now = time.time()
+    if _LEADER_CACHE["data"] is not None and now - _LEADER_CACHE["at"] < _LEADER_TTL:
+        return _LEADER_CACHE["data"]
+
+    level = _stats_query(
+        "SELECT c.name, c.level, c.race, c.class, c.gender, c.online, c.totaltime "
+        "FROM characters.characters c JOIN auth.account a ON a.id = c.account "
+        "WHERE a.username NOT LIKE 'RNDBOT%%' "
+        "ORDER BY c.level DESC, c.totaltime DESC LIMIT 50"
+    )
+    playtime = _stats_query(
+        "SELECT c.name, c.level, c.race, c.class, c.gender, c.online, c.totaltime "
+        "FROM characters.characters c JOIN auth.account a ON a.id = c.account "
+        "WHERE a.username NOT LIKE 'RNDBOT%%' AND c.totaltime > 0 "
+        "ORDER BY c.totaltime DESC LIMIT 50"
+    )
+    guilds = _stats_query(
+        "SELECT g.name, COUNT(gm.guid) AS members, MAX(c.level) AS top_level, "
+        "       SUM(c.online = 1) AS online "
+        "FROM characters.guild g "
+        "JOIN characters.guild_member gm ON gm.guildid = g.guildid "
+        "LEFT JOIN characters.characters c ON c.guid = gm.guid "
+        "GROUP BY g.guildid, g.name "
+        "HAVING members > 0 "
+        "ORDER BY members DESC, top_level DESC LIMIT 30"
+    )
+    data = {"level": level, "playtime": playtime, "guilds": guilds,
+            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    _LEADER_CACHE["at"], _LEADER_CACHE["data"] = now, data
+    return data
+
+
+def store_catalog():
+    """商城目录：分类 + 商品（只读）。"""
+    now = time.time()
+    if _STORE_CACHE["data"] is not None and now - _STORE_CACHE["at"] < _STORE_TTL:
+        return _STORE_CACHE["data"]
+
+    groups = _stats_query(
+        "SELECT id, idx, name, icon, type FROM world.battle_pay_group ORDER BY idx, id"
+    )
+    entries = _stats_query(
+        "SELECT e.id AS entry_id, e.productId AS product_id, e.groupId AS group_id, "
+        "       e.title AS entry_title, p.title AS product_title, p.price, p.discount, p.type "
+        "FROM world.battle_pay_entry e "
+        "JOIN world.battle_pay_product p ON p.id = e.productId "
+        "ORDER BY e.groupId, p.price, p.id"
+    )
+    by_group = {}
+    for row in entries:
+        by_group.setdefault(row["group_id"], []).append(row)
+    catalog = []
+    for group in groups:
+        items = by_group.get(group["id"], [])
+        if not items:
+            continue
+        catalog.append({
+            "id": group["id"],
+            "name": group["name"],
+            "type": group["type"],
+            "items": items,
+        })
+    data = {"groups": catalog, "total": len(entries),
+            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    _STORE_CACHE["at"], _STORE_CACHE["data"] = now, data
+    return data

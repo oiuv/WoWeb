@@ -34,6 +34,10 @@ STATIC = {
     "/recharge": ("recharge.html", "text/html; charset=utf-8"),
     "/admin": ("admin.html", "text/html; charset=utf-8"),
     "/admin.js": ("admin.js", "text/javascript; charset=utf-8"),
+    "/leaderboard": ("leaderboard.html", "text/html; charset=utf-8"),
+    "/leaderboard.js": ("leaderboard.js", "text/javascript; charset=utf-8"),
+    "/store": ("store.html", "text/html; charset=utf-8"),
+    "/store.js": ("store.js", "text/javascript; charset=utf-8"),
 }
 MAPS = PUBLIC / "assets" / "maps"
 MAP_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json; charset=utf-8"}
@@ -346,6 +350,18 @@ def application(environ, start):
         if action in ("approve", "reject", "revert", "reconcile"):
             return admin_action(environ, start, action)
         return api(start, 404, {"message": "未知操作。"})
+    if path == "/api/leaderboard" and method == "GET":
+        try:
+            return api(start, 200, portal.leaderboards())
+        except Exception as error:  # noqa: BLE001
+            LOG.error("Leaderboard failed (%s)", type(error).__name__)
+            return api(start, 503, {"message": "排行榜暂时不可用。"})
+    if path == "/api/store" and method == "GET":
+        try:
+            return api(start, 200, portal.store_catalog())
+        except Exception as error:  # noqa: BLE001
+            LOG.error("Store catalog failed (%s)", type(error).__name__)
+            return api(start, 503, {"message": "商城目录暂时不可用。"})
     if path == "/api/realms" and method == "GET":
         return api(start, 200, realm_statuses())
     if path == "/api/stats" and method == "GET":
