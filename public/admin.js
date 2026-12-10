@@ -3,10 +3,11 @@
   "use strict";
 
   const message = document.getElementById("message");
-  const table = document.getElementById("orderTable");
+
   const empty = document.getElementById("orderEmpty");
   const filter = document.getElementById("statusFilter");
-  if (!table || !filter) return;
+  const list = document.getElementById("orderList");
+  if (!list || !filter) return;
 
   const STATUS_LABEL = {
     pending: "待审核", approving: "处理中", approved: "已通过",
@@ -43,7 +44,7 @@
     return td;
   }
 
-  function badge(status) {
+  function badge_(status) {
     const span = document.createElement("span");
     span.className = `portal-badge ${status}`;
     span.textContent = STATUS_LABEL[status] || status;
@@ -79,26 +80,75 @@
     load();
   }
 
-  function render(orders) {
-    const body = table.querySelector("tbody");
-    body.textContent = "";
-    orders.forEach((order) => {
-      const tr = document.createElement("tr");
-      tr.appendChild(cell(String(order.id), "num"));
-      tr.appendChild(cell(order.order_no));
-      tr.appendChild(cell(order.username));
-      tr.appendChild(cell(order.items || "—"));
-      tr.appendChild(cell(`${order.amount_yuan} 元`, "num"));
-      tr.appendChild(cell(`${order.points} 点`, "num"));
-      tr.appendChild(cell(order.tail6));
-      tr.appendChild(cell(order.trade_time));
-      tr.appendChild(cell(order.note || "—"));
-      tr.appendChild(cell(order.created_at));
-      const status = document.createElement("td");
-      status.appendChild(badge(order.status));
-      tr.appendChild(status);
+  function field(label, value) {
+    const wrap = document.createElement("div");
+    wrap.style.minWidth = "120px";
+    const small = document.createElement("span");
+    small.className = "portal-label";
+    small.style.margin = "0 0 2px";
+    small.textContent = label;
+    wrap.appendChild(small);
+    const strong = document.createElement("div");
+    strong.textContent = value;
+    strong.style.wordBreak = "break-all";
+    wrap.appendChild(strong);
+    return wrap;
+  }
 
-      const actions = document.createElement("td");
+  function render(orders) {
+    const list = document.getElementById("orderList");
+    list.textContent = "";
+    orders.forEach((order) => {
+      const card = document.createElement("div");
+      card.style.border = "1px solid var(--line)";
+      card.style.background = "var(--panel-deep)";
+      card.style.padding = "16px";
+      card.style.marginBottom = "14px";
+
+      const head = document.createElement("div");
+      head.style.display = "flex";
+      head.style.gap = "12px";
+      head.style.flexWrap = "wrap";
+      head.style.alignItems = "baseline";
+      head.style.marginBottom = "10px";
+
+      const id = document.createElement("strong");
+      id.textContent = `#${order.id}`;
+      head.appendChild(id);
+
+      const amount = document.createElement("strong");
+      amount.style.color = "var(--gold)";
+      amount.textContent = `${order.amount_yuan} 元 / ${order.points} 点`;
+      head.appendChild(amount);
+
+      const account = document.createElement("span");
+      account.textContent = order.username;
+      head.appendChild(account);
+
+      const badge = badge_(order.status);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.style.display = "grid";
+      grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(140px, 1fr))";
+      grid.style.gap = "10px 18px";
+      grid.style.marginBottom = "12px";
+      grid.appendChild(field("订单号", order.order_no));
+      grid.appendChild(field("商品", order.items || "—"));
+      grid.appendChild(field("尾号", order.tail6 || "—"));
+      grid.appendChild(field("交易时间", order.trade_time || "—"));
+      grid.appendChild(field("提交时间", order.created_at || "—"));
+      grid.appendChild(field("联系 QQ", order.note || "—"));
+      if (order.dp_before !== null && order.dp_before !== undefined) {
+        grid.appendChild(field("入账前 / 后", `${order.dp_before} → ${order.dp_after ?? "—"}`));
+      }
+      card.appendChild(grid);
+
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "10px";
+      actions.style.flexWrap = "wrap";
       if (order.status === "pending") {
         actions.appendChild(actionButton("通过", "approve", () => act(order, "approve", "通过")));
         actions.appendChild(actionButton("拒绝", "reject", () => act(order, "reject", "拒绝")));
@@ -107,10 +157,9 @@
       } else if (order.status === "approved") {
         actions.appendChild(actionButton("撤销", "revert", () => act(order, "revert", "撤销")));
       }
-      tr.appendChild(actions);
-      body.appendChild(tr);
+      if (actions.children.length) card.appendChild(actions);
+      list.appendChild(card);
     });
-    table.hidden = orders.length === 0;
     empty.hidden = orders.length !== 0;
   }
 
