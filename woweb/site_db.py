@@ -106,6 +106,11 @@ MIGRATIONS = [
     ("items", "TEXT"),
 ]
 
+BUG_MIGRATIONS = [
+    # (column, definition) added to woweb_bug after the first release
+    ("image", "TEXT"),
+]
+
 
 def initialise() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -117,6 +122,11 @@ def initialise() -> None:
             if column not in existing:
                 db.execute(f"ALTER TABLE woweb_order ADD COLUMN {column} {definition}")
                 LOG.info("Added woweb_order.%s", column)
+        bug_columns = {row["name"] for row in db.execute("PRAGMA table_info(woweb_bug)")}
+        for column, definition in BUG_MIGRATIONS:
+            if column not in bug_columns:
+                db.execute(f"ALTER TABLE woweb_bug ADD COLUMN {column} {definition}")
+                LOG.info("Added woweb_bug.%s", column)
     LOG.info("Site database ready at %s", DATABASE)
 
 

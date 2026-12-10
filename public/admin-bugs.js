@@ -66,6 +66,18 @@
       (bug.contact ? ` · QQ ${bug.contact}` : "");
     wrap.appendChild(meta);
 
+    if (bug.image) {
+      const img = document.createElement("img");
+      img.src = `/api/bugs/image?id=${bug.id}`;
+      img.alt = "截图";
+      img.style.display = "block";
+      img.style.maxWidth = "360px";
+      img.style.margin = "10px 0";
+      img.style.border = "1px solid var(--line)";
+      img.style.background = "#fff";
+      wrap.appendChild(img);
+    }
+
     const detail = document.createElement("pre");
     detail.textContent = bug.detail;
     detail.style.whiteSpace = "pre-wrap";

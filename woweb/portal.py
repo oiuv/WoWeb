@@ -748,8 +748,6 @@ BUG_CATEGORIES = {
     "class": "职业 / 技能",
     "item": "物品 / 装备",
     "npc": "NPC / 怪物",
-    "store": "商城 / 点数",
-    "client": "客户端 / 界面",
     "other": "其他",
 }
 BUG_STATUS = {
@@ -761,7 +759,43 @@ BUG_STATUS = {
 }
 
 
-def create_bug(session, category, title, detail, character="", contact=""):
+BUG_IMAGE_DIR = site_db.DATA_DIR / "bug-images"
+BUG_IMAGE_BYTES = 2 * 1024 * 1024
+
+
+def save_bug_image(bug_id, data_url):
+    """Accept a data:image/...;base64 payload, return the stored path."""
+    if not data_url:
+        return None
+    text = str(data_url)
+    if not text.startswith("data:image/"):
+        raise LoginError("截图格式不正确。", 400)
+    header, _, encoded = text.partition(",")
+    if ";base64" not in header:
+        raise LoginError("截图格式不正确。", 400)
+    import base64
+
+    try:
+        blob = base64.b64decode(encoded, validate=True)
+    except Exception:  # noqa: BLE001
+        raise LoginError("截图数据损坏，请重新选择。", 400)
+    if len(blob) > BUG_IMAGE_BYTES:
+        raise LoginError("截图不能超过 2 MB，请压缩后再传。", 400)
+    if blob[:3] == b"\xff\xd8\xff":
+        suffix = "jpg"
+    elif blob[:8] == b"\x89PNG\r\n\x1a\n":
+        suffix = "png"
+    elif blob[:4] == b"RIFF" and blob[8:12] == b"WEBP":
+        suffix = "webp"
+    else:
+        raise LoginError("只支持 JPG / PNG / WebP 截图。", 400)
+    BUG_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    path = BUG_IMAGE_DIR / f"{bug_id}.{suffix}"
+    path.write_bytes(blob)
+    return path.name
+
+
+def create_bug(session, category, title, detail, character="", contact="", image=None):
     category = str(category or "").strip()
     if category not in BUG_CATEGORIES:
         raise LoginError("请选择问题分类。", 400)
@@ -787,6 +821,9 @@ def create_bug(session, category, title, detail, character="", contact=""):
             (session["account_id"], session["username"], category, title, detail, character, contact),
         )
         bug_id = cursor.lastrowid
+        stored = save_bug_image(bug_id, image)
+        if stored:
+            db.execute("UPDATE woweb_bug SET image = ? WHERE id = ?", (stored, bug_id))
     site_db.audit("bug_create", actor=session["username"], target=str(bug_id), detail=category)
     return {"id": bug_id}
 
@@ -794,7 +831,7 @@ def create_bug(session, category, title, detail, character="", contact=""):
 def my_bugs(account_id, limit=20):
     with site_db.connection() as db:
         rows = db.execute(
-            "SELECT id, category, title, status, admin_note, created_at, updated_at "
+            "SELECT id, category, title, status, admin_note, created_at, updated_at, image "
             "FROM woweb_bug WHERE account_id = ? ORDER BY id DESC LIMIT ?",
             (account_id, limit),
         ).fetchall()

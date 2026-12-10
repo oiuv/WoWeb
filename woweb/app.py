@@ -326,6 +326,7 @@ def submit_bug(environ, start):
         bug = portal.create_bug(
             session, payload.get("category"), payload.get("title"), payload.get("detail"),
             payload.get("character", ""), payload.get("contact", ""),
+            payload.get("image"),
         )
     except portal.LoginError as error:
         return api(start, error.status, {"message": str(error)})
@@ -333,6 +334,32 @@ def submit_bug(environ, start):
         LOG.error("Bug report failed (%s)", type(error).__name__)
         return api(start, 503, {"message": "提交失败，请稍后再试。"})
     return api(start, 201, bug)
+
+
+def bug_image(environ, start):
+    """Serve a bug screenshot to its owner or to a GM."""
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    bug_id = ""
+    for part in environ.get("QUERY_STRING", "").split("&"):
+        key, _, value = part.partition("=")
+        if key == "id":
+            bug_id = value
+    if not bug_id.isdigit():
+        return api(start, 400, {"message": "参数有误。"})
+    with site_db.connection() as db:
+        row = db.execute("SELECT account_id, image FROM woweb_bug WHERE id = ?", (int(bug_id),)).fetchone()
+    if not row or not row["image"]:
+        return api(start, 404, {"message": "截图不存在。"})
+    if row["account_id"] != session["account_id"] and portal.gm_level(session["account_id"]) < portal.ADMIN_GM_LEVEL:
+        return api(start, 403, {"message": "没有权限。"})
+    path = portal.BUG_IMAGE_DIR / row["image"]
+    if not path.is_file():
+        return api(start, 404, {"message": "截图文件缺失。"})
+    suffix = path.suffix.lower()
+    mime = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}.get(suffix, "application/octet-stream")
+    return respond(start, 200, mime, path.read_bytes(), cache="private, max-age=600")
 
 
 def my_bugs_api(environ, start):
@@ -459,6 +486,8 @@ def application(environ, start):
         if method == "GET":
             return my_bugs_api(environ, start)
         return api(start, 405, {"message": "不支持的方法。"}, [("Allow", "GET, POST")])
+    if path == "/api/bugs/image" and method == "GET":
+        return bug_image(environ, start)
     if path == "/api/admin/bugs" and method == "GET":
         return admin_bugs_api(environ, start)
     if path == "/api/admin/bugs/update" and method == "POST":

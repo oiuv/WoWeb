@@ -55,8 +55,6 @@
               <option value="class">职业 / 技能</option>
               <option value="item">物品 / 装备</option>
               <option value="npc">NPC / 怪物</option>
-              <option value="store">商城 / 点数</option>
-              <option value="client">客户端 / 界面</option>
               <option value="other" selected>其他</option>
             </select>
           </div>
@@ -65,6 +63,14 @@
             <label class="portal-label" for="title">标题</label>
             <input class="portal-input" id="title" maxlength="60" required
                    placeholder="一句话说明问题，例如：任务「返回诺达希尔」无法交任务">
+          </div>
+
+          <div class="portal-field">
+            <label class="portal-label" for="image">截图（可选）</label>
+            <input class="portal-input" id="image" type="file" accept="image/jpeg,image/png,image/webp">
+            <p class="portal-help" style="margin:6px 0 0">支持 JPG / PNG / WebP，自动压缩到 2 MB 以内；有截图更容易定位问题。</p>
+            <img id="imagePreview" alt="截图预览" hidden
+                 style="margin-top:10px;max-width:320px;border:1px solid var(--line);background:#fff">
           </div>
 
           <div class="portal-field">

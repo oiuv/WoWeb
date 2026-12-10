@@ -15,6 +15,63 @@
   };
 
   const message = document.getElementById("message");
+  const fileInput = document.getElementById("image");
+  const preview = document.getElementById("imagePreview");
+  let imageData = "";
+
+  const MAX_SIDE = 1600;
+  const MAX_BYTES = 1.8 * 1024 * 1024;
+
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("读取失败"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("图片格式不支持"));
+        img.onload = () => {
+          const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          let quality = 0.82;
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (dataUrl.length > MAX_BYTES && quality > 0.4) {
+            quality -= 0.12;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener("change", async () => {
+      imageData = "";
+      if (preview) preview.hidden = true;
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        notify("只支持 JPG / PNG / WebP 截图。");
+        fileInput.value = "";
+        return;
+      }
+      try {
+        imageData = await shrink(file);
+        if (preview) {
+          preview.src = imageData;
+          preview.hidden = false;
+        }
+      } catch (error) {
+        notify("截图处理失败，请换一张试试。");
+        fileInput.value = "";
+      }
+    });
+  }
 
   function notify(text, ok = false) {
     if (!message) return;
@@ -91,7 +148,7 @@
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, title, detail, character, contact }),
+        body: JSON.stringify({ category, title, detail, character, contact, image: imageData }),
       });
       let data = {};
       try {
@@ -102,6 +159,8 @@
       if (response.status === 201) {
         notify(`反馈已提交（编号 #${data.id}），管理员会跟进处理。`, true);
         form.reset();
+        imageData = "";
+        if (preview) preview.hidden = true;
         loadMine();
       } else {
         notify(data.message || "提交失败，请稍后再试。");
