@@ -232,3 +232,8 @@
     text-align: left;
   }
 }
+
+textarea.portal-input {
+  resize: vertical;
+  min-height: 120px;
+}

@@ -38,6 +38,10 @@ STATIC = {
     "/leaderboard.js": ("leaderboard.js", "text/javascript; charset=utf-8"),
     "/store": ("store.html", "text/html; charset=utf-8"),
     "/store.js": ("store.js", "text/javascript; charset=utf-8"),
+    "/bugs": ("bugs.html", "text/html; charset=utf-8"),
+    "/bugs.js": ("bugs.js", "text/javascript; charset=utf-8"),
+    "/admin/bugs": ("admin-bugs.html", "text/html; charset=utf-8"),
+    "/admin-bugs.js": ("admin-bugs.js", "text/javascript; charset=utf-8"),
 }
 MAPS = PUBLIC / "assets" / "maps"
 MAP_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json; charset=utf-8"}
@@ -309,6 +313,71 @@ def logout_others(environ, start):
     return api(start, 200, {"ok": True}, extra=[session_cookie("", environ, clear=True)])
 
 
+def submit_bug(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ, limit=8192)
+    if not isinstance(payload, dict):
+        return api(start, 400, {"message": "提交内容格式有误。"})
+    try:
+        bug = portal.create_bug(
+            session, payload.get("category"), payload.get("title"), payload.get("detail"),
+            payload.get("character", ""), payload.get("contact", ""),
+        )
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Bug report failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "提交失败，请稍后再试。"})
+    return api(start, 201, bug)
+
+
+def my_bugs_api(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    return api(start, 200, {"bugs": portal.my_bugs(session["account_id"])})
+
+
+def admin_bugs_api(environ, start):
+    try:
+        require_admin(environ)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    status = None
+    for part in environ.get("QUERY_STRING", "").split("&"):
+        key, _, value = part.partition("=")
+        if key == "status" and value in portal.BUG_STATUS:
+            status = value
+    return api(start, 200, {"bugs": portal.admin_bugs(status)})
+
+
+def admin_bug_update(environ, start):
+    try:
+        session = require_admin(environ)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ)
+    if not isinstance(payload, dict) or not str(payload.get("id", "")).isdigit():
+        return api(start, 400, {"message": "参数有误。"})
+    try:
+        result = portal.update_bug(
+            int(payload["id"]), payload.get("status"), payload.get("note"),
+            session["username"], client_ip(environ),
+        )
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Bug update failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "更新失败，请稍后再试。"})
+    return api(start, 200, result)
+
+
 def logout(environ, start):
     token = cookie(environ, SESSION_COOKIE)
     session = portal.load_session(token)
@@ -384,6 +453,16 @@ def application(environ, start):
         if method != "POST":
             return api(start, 405, {"message": "请使用按钮提交。"}, [("Allow", "POST")])
         return logout_others(environ, start)
+    if path == "/api/bugs":
+        if method == "POST":
+            return submit_bug(environ, start)
+        if method == "GET":
+            return my_bugs_api(environ, start)
+        return api(start, 405, {"message": "不支持的方法。"}, [("Allow", "GET, POST")])
+    if path == "/api/admin/bugs" and method == "GET":
+        return admin_bugs_api(environ, start)
+    if path == "/api/admin/bugs/update" and method == "POST":
+        return admin_bug_update(environ, start)
     if path == "/api/recharge":
         if method != "POST":
             return api(start, 405, {"message": "请使用充值表单提交。"}, [("Allow", "POST")])

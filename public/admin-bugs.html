@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy BUG 反馈管理后台。">
+  <meta name="theme-color" content="#0b1013">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+  <script src="/admin-bugs.js" defer></script>
+  <title>BUG 反馈后台 · GameIvy</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <input class="nav-toggle" type="checkbox" id="navToggle">
+      <label class="nav-burger" for="navToggle" aria-label="展开导航菜单">
+        <span></span><span></span><span></span>
+      </label>
+      <nav aria-label="主导航" id="primaryNav">
+        <a href="/">首页</a>
+        <a href="/#playerbots">机器人玩法</a>
+        <a href="/maps">世界地图</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/store">商城</a>
+        <a href="/bugs">BUG 反馈</a>
+        <a href="https://gameivy.com/wow.html">客户端</a>
+        <a class="nav-action" href="/login" data-session>登录</a>
+        <a class="nav-action" href="/#registration" data-register>账号注册</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="portal-main">
+    <div class="shell">
+      <div class="portal-card">
+        <div class="portal-top">
+          <div>
+            <h1 class="portal-title">BUG 反馈管理</h1>
+            <p class="portal-sub" style="margin:0">改状态、写回复，玩家能在「我的反馈」里看到。</p>
+          </div>
+          <div>
+            <a class="portal-button ghost" href="/admin" style="text-decoration:none">充值订单</a>
+            <label class="portal-label" for="statusFilter" style="margin-top:10px">筛选</label>
+            <select class="portal-select" id="statusFilter">
+              <option value="" selected>全部</option>
+              <option value="pending">待处理</option>
+              <option value="in_progress">处理中</option>
+              <option value="fixed">已修复</option>
+              <option value="wontfix">无法复现</option>
+              <option value="closed">已关闭</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="portal-message" id="message" hidden></p>
+
+        <div id="bugList"></div>
+        <p class="portal-empty" id="bugEmpty" hidden>没有符合条件的反馈。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <p>GameIvy 魔兽世界社区服 · 永久免费 · 无月卡</p>
+    </div>
+  </footer>
+</body>
+</html>

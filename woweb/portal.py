@@ -739,3 +739,95 @@ def logout_others(session):
         db.execute("DELETE FROM woweb_session WHERE account_id = ?", (session["account_id"],))
     site_db.audit("logout_all", actor=session["username"], target=str(session["account_id"]))
     return {"ok": True}
+
+# ------------------------------------------------------- 五期：BUG 反馈
+
+BUG_CATEGORIES = {
+    "quest": "任务",
+    "dungeon": "副本 / 团本",
+    "class": "职业 / 技能",
+    "item": "物品 / 装备",
+    "npc": "NPC / 怪物",
+    "store": "商城 / 点数",
+    "client": "客户端 / 界面",
+    "other": "其他",
+}
+BUG_STATUS = {
+    "pending": "待处理",
+    "in_progress": "处理中",
+    "fixed": "已修复",
+    "wontfix": "无法复现",
+    "closed": "已关闭",
+}
+
+
+def create_bug(session, category, title, detail, character="", contact=""):
+    category = str(category or "").strip()
+    if category not in BUG_CATEGORIES:
+        raise LoginError("请选择问题分类。", 400)
+    title = str(title or "").strip()
+    if not 4 <= len(title) <= 60:
+        raise LoginError("标题须为 4–60 个字。", 400)
+    detail = str(detail or "").strip()
+    if not 10 <= len(detail) <= 2000:
+        raise LoginError("详细描述须为 10–2000 个字。", 400)
+    character = str(character or "").strip()[:24]
+    contact = str(contact or "").strip()[:40]
+
+    with site_db.connection() as db:
+        today = db.execute(
+            "SELECT COUNT(*) FROM woweb_bug WHERE account_id = ? AND created_at >= date('now','localtime')",
+            (session["account_id"],),
+        ).fetchone()[0]
+        if today >= 5:
+            raise LoginError("今天提交的反馈已达上限（5 条），请明天再试。", 429)
+        cursor = db.execute(
+            "INSERT INTO woweb_bug (account_id, username, category, title, detail, character, contact) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (session["account_id"], session["username"], category, title, detail, character, contact),
+        )
+        bug_id = cursor.lastrowid
+    site_db.audit("bug_create", actor=session["username"], target=str(bug_id), detail=category)
+    return {"id": bug_id}
+
+
+def my_bugs(account_id, limit=20):
+    with site_db.connection() as db:
+        rows = db.execute(
+            "SELECT id, category, title, status, admin_note, created_at, updated_at "
+            "FROM woweb_bug WHERE account_id = ? ORDER BY id DESC LIMIT ?",
+            (account_id, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def admin_bugs(status=None, limit=200):
+    sql = "SELECT * FROM woweb_bug"
+    params = []
+    if status:
+        sql += " WHERE status = ?"
+        params.append(status)
+    sql += (" ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, "
+            "id DESC LIMIT ?")
+    params.append(limit)
+    with site_db.connection() as db:
+        rows = db.execute(sql, tuple(params)).fetchall()
+    return [dict(row) for row in rows]
+
+
+def update_bug(bug_id, status, note, operator, ip=None):
+    if status not in BUG_STATUS:
+        raise LoginError("状态不合法。", 400)
+    note = str(note or "").strip()[:500]
+    with site_db.connection() as db:
+        bug = db.execute("SELECT id, status FROM woweb_bug WHERE id = ?", (bug_id,)).fetchone()
+        if not bug:
+            raise LoginError("反馈不存在。", 404)
+        db.execute(
+            "UPDATE woweb_bug SET status = ?, admin_note = ?, updated_by = ?, "
+            "updated_at = datetime('now','localtime') WHERE id = ?",
+            (status, note, operator, bug_id),
+        )
+    site_db.audit("bug_update", actor=operator, ip=ip, target=str(bug_id),
+                  detail=f"{bug['status']} -> {status}")
+    return {"id": bug_id, "status": status}

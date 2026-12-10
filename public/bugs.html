@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy 魔兽世界社区服 BUG 反馈：提交游戏问题，跟踪处理进度。">
+  <meta name="theme-color" content="#0b1013">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+  <script src="/bugs.js" defer></script>
+  <title>BUG 反馈 · GameIvy 魔兽世界</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <input class="nav-toggle" type="checkbox" id="navToggle">
+      <label class="nav-burger" for="navToggle" aria-label="展开导航菜单">
+        <span></span><span></span><span></span>
+      </label>
+      <nav aria-label="主导航" id="primaryNav">
+        <a href="/">首页</a>
+        <a href="/#playerbots">机器人玩法</a>
+        <a href="/maps">世界地图</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/store">商城</a>
+        <a href="/bugs">BUG 反馈</a>
+        <a href="https://gameivy.com/wow.html">客户端</a>
+        <a class="nav-action" href="/login" data-session>登录</a>
+        <a class="nav-action" href="/#registration" data-register>账号注册</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="portal-main">
+    <div class="shell">
+      <div class="portal-card">
+        <h1 class="portal-title">BUG 反馈</h1>
+        <p class="portal-sub">
+          发现游戏问题请提交到这里，管理员会跟进修复。日常提问、组队、聊天请用 QQ 群。
+        </p>
+
+        <form id="bugForm" novalidate>
+          <div class="portal-field" style="max-width:320px">
+            <label class="portal-label" for="category">问题分类</label>
+            <select class="portal-select" id="category" required>
+              <option value="quest">任务</option>
+              <option value="dungeon">副本 / 团本</option>
+              <option value="class">职业 / 技能</option>
+              <option value="item">物品 / 装备</option>
+              <option value="npc">NPC / 怪物</option>
+              <option value="store">商城 / 点数</option>
+              <option value="client">客户端 / 界面</option>
+              <option value="other" selected>其他</option>
+            </select>
+          </div>
+
+          <div class="portal-field">
+            <label class="portal-label" for="title">标题</label>
+            <input class="portal-input" id="title" maxlength="60" required
+                   placeholder="一句话说明问题，例如：任务「返回诺达希尔」无法交任务">
+          </div>
+
+          <div class="portal-field">
+            <label class="portal-label" for="detail">详细描述</label>
+            <textarea class="portal-input" id="detail" rows="7" maxlength="2000" required
+                      placeholder="请写清楚：① 怎么触发的（步骤）② 期望发生什么 ③ 实际发生了什么 ④ 任务 ID / NPC 名字 / 物品名"></textarea>
+          </div>
+
+          <div style="display:flex;gap:18px;flex-wrap:wrap">
+            <div class="portal-field" style="flex:1;min-width:200px">
+              <label class="portal-label" for="character">相关角色（可选）</label>
+              <input class="portal-input" id="character" maxlength="24" placeholder="例如：雪风">
+            </div>
+            <div class="portal-field" style="flex:1;min-width:200px">
+              <label class="portal-label" for="contact">联系 QQ（可选）</label>
+              <input class="portal-input" id="contact" maxlength="40" placeholder="方便修复后通知你">
+            </div>
+          </div>
+
+          <button class="portal-button" id="submit" type="submit">提交反馈</button>
+          <p class="portal-message" id="message" hidden></p>
+        </form>
+
+        <div class="portal-section">
+          <h2>我的反馈</h2>
+          <div class="portal-scroll">
+            <table class="portal-table" id="bugTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>提交时间</th>
+                  <th>分类</th>
+                  <th>标题</th>
+                  <th>状态</th>
+                  <th>管理员回复</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="portal-empty" id="bugEmpty" hidden>还没有提交过反馈。</p>
+        </div>
+
+        <p class="portal-help">
+          提交前请先搜索是否已有人反馈过。同一天的重复反馈会被合并处理。
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <p>GameIvy 魔兽世界社区服 · 永久免费 · 无月卡</p>
+    </div>
+  </footer>
+</body>
+</html>
