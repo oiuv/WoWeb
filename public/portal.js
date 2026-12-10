@@ -2,6 +2,21 @@
 (() => {
   "use strict";
 
+  /* 登录态感知：导航里的「登录」按钮在有会话时变成「我的账号」 */
+  const sessionLinks = document.querySelectorAll("[data-session]");
+  if (sessionLinks.length) {
+    fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        sessionLinks.forEach((link) => {
+          link.textContent = data.username ? `我的账号（${data.username}）` : "我的账号";
+          link.href = "/account";
+        });
+      })
+      .catch(() => {});
+  }
+
   const REALM_LABEL = { mop: "熊猫人之谜 5.4.8", wotlk: "巫妖王之怒 3.3.5a" };
   const CLASS_NAME = {
     1: "战士", 2: "圣骑士", 3: "猎人", 4: "盗贼", 5: "牧师", 6: "死亡骑士",
@@ -16,14 +31,14 @@
 
   const message = document.getElementById("message");
   let zoneNames = {};
-  const zoneReady = fetch("/assets/maps/zone-names.json", { credentials: "same-origin", cache: "force-cache" })
+  const zoneReady = document.getElementById("accountView") ? fetch("/assets/maps/zone-names.json", { credentials: "same-origin", cache: "force-cache" })
     .then((response) => (response.ok ? response.json() : { areas: {} }))
     .then((data) => {
       zoneNames = (data && data.areas) || {};
     })
     .catch(() => {
       zoneNames = {};
-    });
+    }) : Promise.resolve();
 
   const CONTINENT_NAME = { 0: "东部王国", 1: "卡利姆多", 530: "外域", 571: "诺森德", 860: "迷踪岛", 870: "潘达利亚" };
 
@@ -62,6 +77,12 @@
   /* ---------- 登录页 ---------- */
   const loginForm = document.getElementById("loginForm");
   if (loginForm) {
+    fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => {
+        if (response.ok) window.location.replace("/account");
+      })
+      .catch(() => {});
+
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = document.getElementById("submit");
