@@ -347,32 +347,27 @@ def points_raw(account_id):
             return int(row[0]) if row else 0
 
 
-def create_order(session, items, tail6, trade_time, note=""):
+def create_order(session, amount_yuan, tail6, trade_time, note="", items=None):
     """Register a recharge order; the GM approves it later.
 
-    ``items`` maps a product price (20/50/100/220/258) to a quantity; the
-    amount is always recomputed here so a tampered request cannot change it.
+    The player only states how much money they paid; ``items`` is optional
+    bookkeeping (product combination) and never changes the amount.
     """
-    if not isinstance(items, dict) or not items:
-        raise LoginError("请选择要充值的商品。", 400)
-    amount = 0
+    try:
+        amount = int(amount_yuan)
+    except (TypeError, ValueError):
+        raise LoginError("请填写充值金额（整数元）。", 400)
+    if not 1 <= amount <= MAX_YUAN:
+        raise LoginError(f"充值金额须在 1–{MAX_YUAN} 元之间。", 400)
     picked = {}
-    for raw_price, raw_count in items.items():
-        try:
-            price, count = int(raw_price), int(raw_count)
-        except (TypeError, ValueError):
-            raise LoginError("商品选择格式不正确。", 400)
-        if price not in PRODUCT_PRICES:
-            raise LoginError("存在无效的商品面额。", 400)
-        if not 0 <= count <= 99:
-            raise LoginError("商品数量须在 0–99 之间。", 400)
-        if count:
-            picked[str(price)] = count
-            amount += price * count
-    if not picked:
-        raise LoginError("请选择要充值的商品。", 400)
-    if amount > MAX_YUAN:
-        raise LoginError(f"单笔充值不能超过 {MAX_YUAN} 元，请分多笔登记。", 400)
+    if isinstance(items, dict):
+        for raw_price, raw_count in items.items():
+            try:
+                price, count = int(raw_price), int(raw_count)
+            except (TypeError, ValueError):
+                continue
+            if price in PRODUCT_PRICES and 0 < count <= 99:
+                picked[str(price)] = count
     tail6 = str(tail6 or "").strip()
     if not (len(tail6) == 6 and tail6.isdigit()):
         raise LoginError("支付订单尾号须为 6 位数字。", 400)
@@ -399,7 +394,7 @@ def create_order(session, items, tail6, trade_time, note=""):
             raise LoginError("今天登记的订单已达上限，请明天再试或联系管理员。", 429)
         order_no = ("R" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{session['account_id']:03d}"
                     + secrets.token_hex(2).upper())
-        detail = " + ".join(f"{price}×{count}" for price, count in picked.items())
+        detail = " + ".join(f"{price}×{count}" for price, count in picked.items()) if picked else ""
         try:
             cursor = db.execute(
                 "INSERT INTO woweb_order (order_no, account_id, username, realm, amount_yuan, points, dp_delta, "

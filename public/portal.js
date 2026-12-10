@@ -122,32 +122,15 @@
   /* ---------- 充值页 ---------- */
   const rechargeForm = document.getElementById("rechargeForm");
   if (rechargeForm) {
-    const qtyInputs = Array.from(document.querySelectorAll(".qty"));
+    const amountInput = document.getElementById("amount");
     const totalEl = document.getElementById("totalAmount");
     const totalPointsEl = document.getElementById("totalPoints");
 
-    function selection() {
-      const items = {};
-      let total = 0;
-      qtyInputs.forEach((input) => {
-        const price = Number(input.dataset.price);
-        let count = Math.trunc(Number(input.value));
-        if (!Number.isFinite(count) || count < 0) count = 0;
-        if (count > 99) count = 99;
-        const cell = document.querySelector(`.subtotal[data-price="${price}"]`);
-        if (cell) cell.textContent = `${price * count} 元`;
-        if (count > 0) {
-          items[price] = count;
-          total += price * count;
-        }
-      });
-      return { items, total };
-    }
-
     function refreshTotal() {
-      const { total } = selection();
-      if (totalEl) totalEl.textContent = `${total} 元`;
-      if (totalPointsEl) totalPointsEl.textContent = String(total);
+      const value = Math.trunc(Number(amountInput ? amountInput.value : 0));
+      const safe = Number.isFinite(value) && value > 0 ? value : 0;
+      if (totalEl) totalEl.textContent = `${safe} 元`;
+      if (totalPointsEl) totalPointsEl.textContent = String(safe);
     }
 
     const timeInput = document.getElementById("trade_time");
@@ -197,22 +180,18 @@
       }
     }
 
-    qtyInputs.forEach((input) => input.addEventListener("input", refreshTotal));
+    if (amountInput) amountInput.addEventListener("input", refreshTotal);
     refreshTotal();
 
     rechargeForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = document.getElementById("submit");
-      const { items, total } = selection();
+      const amount = Math.trunc(Number(amountInput ? amountInput.value : 0));
       const tail6 = document.getElementById("tail6").value.trim();
       const tradeTime = document.getElementById("trade_time").value;
       const note = document.getElementById("note").value.trim();
-      if (!Object.keys(items).length) {
-        showMessage("请先选择要充值的商品金额。");
-        return;
-      }
-      if (total > 5000) {
-        showMessage("单笔充值不能超过 5000 元，请分多笔登记。");
+      if (!Number.isFinite(amount) || amount < 1 || amount > 5000) {
+        showMessage("充值金额须为 1–5000 的整数元。");
         return;
       }
       if (!/^\d{6}$/.test(tail6)) {
@@ -231,11 +210,11 @@
       showMessage("");
       try {
         const { status, data } = await postJson("/api/recharge", {
-          items: items, tail6: tail6, trade_time: tradeTime, note: note,
+          amount: amount, tail6: tail6, trade_time: tradeTime, note: note,
         });
         if (status === 201) {
           showMessage(`订单 ${data.order_no} 已提交，等待管理员核对后加点（${data.points} 商城点数）。`, true);
-          qtyInputs.forEach((input) => { input.value = 0; });
+          if (amountInput) amountInput.value = "";
           refreshTotal();
           document.getElementById("tail6").value = "";
           const now = new Date();
