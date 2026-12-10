@@ -15,6 +15,26 @@
   const STATUS_LABEL = { pending: "待审核", approved: "已通过", rejected: "已拒绝", reverted: "已撤销", approving: "处理中" };
 
   const message = document.getElementById("message");
+  let zoneNames = {};
+  const zoneReady = fetch("/assets/maps/zone-names.json", { credentials: "same-origin", cache: "force-cache" })
+    .then((response) => (response.ok ? response.json() : { areas: {} }))
+    .then((data) => {
+      zoneNames = (data && data.areas) || {};
+    })
+    .catch(() => {
+      zoneNames = {};
+    });
+
+  const CONTINENT_NAME = { 0: "东部王国", 1: "卡利姆多", 530: "外域", 571: "诺森德", 860: "迷踪岛", 870: "潘达利亚" };
+
+  function placeName(row) {
+    if (row.zone) {
+      const zone = zoneNames[String(row.zone)];
+      if (zone) return zone;
+    }
+    if (row.map === null || row.map === undefined) return "—";
+    return CONTINENT_NAME[row.map] || `地图 ${row.map}`;
+  }
 
   function showMessage(text, ok = false) {
     if (!message) return;
@@ -111,7 +131,7 @@
       tr.appendChild(cell(row.name));
       tr.appendChild(cell(String(row.level), "num"));
       tr.appendChild(cell(`${RACE_NAME[row.race] || row.race} / ${CLASS_NAME[row.class] || row.class}`));
-      tr.appendChild(cell(row.online ? "游戏中" : `地图 ${row.map ?? "—"}`));
+      tr.appendChild(cell(row.online ? placeName(row) : placeName(row)));
       const status = document.createElement("td");
       const span = document.createElement("span");
       span.className = row.online ? "portal-online" : "portal-offline";
@@ -216,5 +236,5 @@
     window.location.href = "/login";
   });
 
-  loadAccount();
+  zoneReady.then(() => loadAccount()).catch(() => loadAccount());
 })();
