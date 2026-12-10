@@ -23,6 +23,7 @@ STATIC = {
     "/assets/hero-mobile.webp": ("assets/hero-mobile.webp", "image/webp"),
     "/assets/favicon.png": ("assets/favicon.png", "image/png"),
     "/assets/qq-group-548.jpg": ("assets/qq-group-548.jpg", "image/jpeg"),
+    "/assets/pay.jpg": ("assets/pay.jpg", "image/jpeg"),
     "/maps": ("maps.html", "text/html; charset=utf-8"),
     "/maps.css": ("maps.css", "text/css; charset=utf-8"),
     "/maps.js": ("maps.js", "text/javascript; charset=utf-8"),

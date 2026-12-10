@@ -40,19 +40,36 @@
       <div class="portal-card">
         <h1 class="portal-title">充值商城点数</h1>
         <p class="portal-sub">
-          <strong>1 元 = 1 商城点数</strong>。我们暂未接入在线支付，请先扫码付款，再在下面登记订单信息，
-          管理员核对到账后为你加点（通常 24 小时内）。
+          <strong>1 元 = 1 商城点数</strong>。我们暂未接入在线支付：请先扫码付款，再在下面登记订单，
+          管理员按<strong>金额 + 尾号 + 时间</strong>核对到账后为你加点（通常 24 小时内）。
         </p>
 
         <div class="portal-section" style="margin-top:0">
           <h2>第一步：扫码付款</h2>
-          <p class="portal-help" style="margin-top:0">
-            收款码请向管理员索取（QQ 群 415541734），或按管理员公告的方式转账。
-            付款时请记下<strong>订单号后 6 位</strong>和<strong>交易时间</strong>。
-          </p>
-          <p class="portal-help" id="payHint">
-            如果你已经在群公告里看到收款码，直接用微信/支付宝扫码即可。
-          </p>
+
+          <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start">
+            <figure style="margin:0;text-align:center">
+              <img src="/assets/pay.jpg" alt="收款二维码" width="220" height="220"
+                   style="width:220px;height:auto;border:1px solid var(--line);background:#fff;padding:6px">
+              <figcaption class="portal-help" style="margin-top:8px">微信 / 支付宝扫码</figcaption>
+            </figure>
+            <div style="flex:1;min-width:240px">
+              <p class="portal-help" style="margin-top:0">
+                这个收款码是<strong>云端千年</strong>的商户码，共用同一个收款账户，
+                所以<strong>不要看商品列表</strong>，也不用挑选任何商品。
+              </p>
+              <p class="portal-help">
+                请<strong>自己输入金额</strong>，金额就是你要充值的元数（1 元 = 1 商城点数），
+                我们只按<strong>实付金额</strong>核对。
+              </p>
+              <p class="portal-message" style="border-color:#7a6a3b;background:#2a2416;color:#e8d7a6">
+                ⚠️ 付款时务必在「备注 / 留言」里填写：<strong>魔兽世界</strong>
+              </p>
+              <p class="portal-help">
+                付款后请记下<strong>订单号后 6 位</strong>和<strong>交易时间</strong>，用于第二步登记。
+              </p>
+            </div>
+          </div>
         </div>
 
         <div class="portal-section">
@@ -77,6 +94,7 @@
               <input class="portal-input" id="note" name="note" inputmode="numeric" pattern="\d{5,12}" maxlength="12" placeholder="例如：123456789（5–12 位数字，可不填）">
             </div>
             <button class="portal-button" id="submit" type="submit">提交订单</button>
+            <p class="portal-help">付款备注请填写「<strong>魔兽世界</strong>」，金额按实际支付填写。</p>
             <p class="portal-message" id="message" hidden></p>
           </form>
         </div>
