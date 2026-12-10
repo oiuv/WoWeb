@@ -133,7 +133,10 @@
       grid.appendChild(item("提交时间", order.created_at || "—"));
       grid.appendChild(item("联系 QQ", order.note || "—"));
       if (order.dp_before !== null && order.dp_before !== undefined) {
-        grid.appendChild(item("入账前 / 后", `${order.dp_before} → ${order.dp_after ?? "—"}`));
+        const before = (order.dp_before / 10000).toFixed(2);
+        const after = order.dp_after === null || order.dp_after === undefined
+          ? "—" : (order.dp_after / 10000).toFixed(2);
+        grid.appendChild(item("入账前后（点数）", `${before} → ${after}`));
       }
       card.appendChild(grid);
 
