@@ -13,6 +13,10 @@
           link.textContent = data.username ? `我的账号（${data.username}）` : "我的账号";
           link.href = "/account";
         });
+        /* 已登录时不再显示注册入口 */
+        document.querySelectorAll("[data-register]").forEach((link) => {
+          link.hidden = true;
+        });
       })
       .catch(() => {});
   }
