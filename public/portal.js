@@ -93,8 +93,8 @@
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
       const realm = document.getElementById("realm").value;
-      if (!/^[A-Za-z0-9]{5,12}$/.test(username)) {
-        showMessage("账号须为 5–12 位英文字母或数字。");
+      if (!/^[A-Za-z0-9_]{1,32}$/.test(username)) {
+        showMessage("账号只能包含英文字母、数字或下划线。");
         return;
       }
       if (!password) {
