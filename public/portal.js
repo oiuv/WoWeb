@@ -196,8 +196,16 @@
         showMessage("充值金额须为 1–5000 的整数元。");
         return;
       }
-      if (tail6 && !/^\d{6}$/.test(tail6)) {
-        showMessage("支付尾号要么留空，要么填 6 位数字。");
+      if (!/^\d{6}$/.test(tail6)) {
+        showMessage("支付订单尾号须为 6 位数字。");
+        return;
+      }
+      if (!tradeTime) {
+        showMessage("请选择交易时间。");
+        return;
+      }
+      if (note && !/^\d{5,12}$/.test(note)) {
+        showMessage("联系 QQ 须为 5–12 位数字，不填可以留空。");
         return;
       }
       button.disabled = true;
@@ -212,6 +220,9 @@
           refreshTotal();
           if (tailInput) tailInput.value = "";
           if (noteInput) noteInput.value = "";
+          const now = new Date();
+          now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+          if (timeInput) timeInput.value = now.toISOString().slice(0, 16);
           loadMine();
         } else {
           showMessage(data.message || "提交失败，请稍后再试。");
