@@ -163,7 +163,7 @@ def token_grants(account_id, limit=20):
     import pymysql
 
     sql = """
-        SELECT w.id, w.characterGuid, w.coins, w.date, c.name AS character_name
+        SELECT w.id, w.characterGuid, w.coins, DATE_FORMAT(w.date, '%%Y-%%m-%%d %%H:%%i:%%s') AS date, c.name AS character_name
         FROM auth.wow_token w
         LEFT JOIN characters.characters c ON c.guid = w.characterGuid
         WHERE w.accountId = %s
@@ -188,7 +188,7 @@ def purchases(account_id, limit=20):
     import pymysql
 
     sql = """
-        SELECT b.id, b.item, b.price, b.date, b.characterGuid, c.name AS character_name
+        SELECT b.id, b.item, b.price, DATE_FORMAT(b.date, '%%Y-%%m-%%d %%H:%%i:%%s') AS date, b.characterGuid, c.name AS character_name
         FROM auth.battlepay_log b
         LEFT JOIN characters.characters c ON c.guid = b.characterGuid
         WHERE b.accountId = %s

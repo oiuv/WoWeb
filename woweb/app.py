@@ -200,7 +200,7 @@ def respond(start, code, content, data, cache="no-store", extra=(), head=False):
 
 
 def api(start, code, payload, extra=()):
-    data = json.dumps(payload, ensure_ascii=False).encode()
+    data = json.dumps(payload, ensure_ascii=False, default=str).encode()
     return respond(start, code, "application/json; charset=utf-8", data, extra=extra)
 
 

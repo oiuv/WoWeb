@@ -125,7 +125,11 @@
 
     <div class="shell" id="loading" hidden>
       <div class="portal-card portal-narrow">
-        <p class="portal-sub" style="margin:0">正在读取账号数据…</p>
+        <p class="portal-sub" id="loadingText" style="margin:0">正在读取账号数据…</p>
+        <p class="portal-message" id="loadError" hidden></p>
+        <p class="portal-help" id="loadRetry" hidden>
+          <a href="/account">刷新重试</a> · <a href="/login">重新登录</a>
+        </p>
       </div>
     </div>
   </main>

@@ -161,6 +161,19 @@
     });
   }
 
+  function loadFailed(text) {
+    loading.hidden = false;
+    const textEl = document.getElementById("loadingText");
+    const errorEl = document.getElementById("loadError");
+    const retryEl = document.getElementById("loadRetry");
+    if (textEl) textEl.hidden = true;
+    if (errorEl) {
+      errorEl.textContent = text;
+      errorEl.hidden = false;
+    }
+    if (retryEl) retryEl.hidden = false;
+  }
+
   async function loadAccount() {
     loading.hidden = false;
     try {
@@ -169,9 +182,15 @@
         window.location.href = "/login";
         return;
       }
-      const data = await response.json();
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (error) {
+        loadFailed("服务器返回了无法解析的数据，请稍后重试。");
+        return;
+      }
       if (!response.ok) {
-        showMessage(data.message || "账号数据读取失败。");
+        loadFailed(data.message || "账号数据读取失败。");
         return;
       }
       document.getElementById("accountName").textContent = data.username;
@@ -184,7 +203,7 @@
       loading.hidden = true;
       accountView.hidden = false;
     } catch (error) {
-      showMessage("网络错误，请刷新重试。");
+      loadFailed("网络错误，请检查网络后重试。");
     }
   }
 
