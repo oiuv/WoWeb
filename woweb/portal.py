@@ -8,10 +8,12 @@ performed when a GM approves a recharge (``credit_points``).
 
 from __future__ import annotations
 
+from datetime import datetime
 from hashlib import sha1, sha256
 import logging
 import os
 import secrets
+import sqlite3
 import time
 
 from .accounts import REALMS, configuration as auth_configuration, password_digest
@@ -289,3 +291,241 @@ def credit_points(account_id, points, operator, ip):
     site_db.audit("credit_points", actor=operator, ip=ip, target=str(account_id),
                   detail=f"+{points} 点 ({delta} dp), {before} -> {after}")
     return before, after
+
+# ---------------------------------------------------------------- 二期：充值
+
+MAX_YUAN = 5000
+DAILY_ORDERS = 3
+ADMIN_GM_LEVEL = 3
+
+
+def gm_level(account_id):
+    """Highest realm gmlevel for the account; 0 when it has no admin row."""
+    options = stats_configuration()
+    if options is not None:
+        import pymysql
+
+        try:
+            with pymysql.connect(**options) as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT MAX(gmlevel) FROM auth.account_access WHERE id = %s",
+                        (account_id,),
+                    )
+                    row = cursor.fetchone()
+                    if row and row[0] is not None:
+                        return int(row[0])
+        except Exception:  # noqa: BLE001 - fall back to the account column
+            LOG.warning("account_access is not readable", exc_info=True)
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        return 0
+    import pymysql
+
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT gmlevel FROM account WHERE id = %s", (account_id,))
+                row = cursor.fetchone()
+                return int(row[0]) if row else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def points_raw(account_id):
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        raise LoginError("点数服务暂不可用。", 503)
+    import pymysql
+
+    with pymysql.connect(**options) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT dp FROM account WHERE id = %s", (account_id,))
+            row = cursor.fetchone()
+            return int(row[0]) if row else 0
+
+
+def create_order(session, amount_yuan, tail6, trade_time, note=""):
+    """Register a recharge order; the GM approves it later."""
+    try:
+        amount = int(amount_yuan)
+    except (TypeError, ValueError):
+        raise LoginError("充值金额须为整数。", 400)
+    if not 1 <= amount <= MAX_YUAN:
+        raise LoginError(f"充值金额须在 1–{MAX_YUAN} 元之间。", 400)
+    tail6 = str(tail6 or "").strip()
+    if not (len(tail6) == 6 and tail6.isdigit()):
+        raise LoginError("支付订单尾号须为 6 位数字。", 400)
+    trade_time = str(trade_time or "").strip().replace("T", " ")
+    if len(trade_time) == 16:
+        trade_time += ":00"
+    try:
+        datetime.strptime(trade_time, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        raise LoginError("交易时间格式不正确。", 400)
+
+    points = amount  # 1 元 = 1 商城点数
+    dp_delta = points * POINTS_SCALE
+    with site_db.connection() as db:
+        today = db.execute(
+            "SELECT COUNT(*) FROM woweb_order WHERE account_id = ? AND created_at >= date('now','localtime')",
+            (session["account_id"],),
+        ).fetchone()[0]
+        if today >= DAILY_ORDERS:
+            raise LoginError("今天登记的订单已达上限，请明天再试或联系管理员。", 429)
+        order_no = "R" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{session['account_id']:03d}"
+        try:
+            cursor = db.execute(
+                "INSERT INTO woweb_order (order_no, account_id, username, realm, amount_yuan, points, dp_delta, tail6, trade_time, note) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (order_no, session["account_id"], session["username"], session["realm"],
+                 amount, points, dp_delta, tail6, trade_time, str(note or "")[:200]),
+            )
+        except sqlite3.IntegrityError:
+            raise LoginError("这笔收款已经被登记过了，请核对尾号和交易时间。", 409)
+        order_id = cursor.lastrowid
+    site_db.audit("order_create", actor=session["username"], target=str(order_id),
+                  detail=f"{amount} 元 / {points} 点, 尾号 {tail6}")
+    return {"id": order_id, "order_no": order_no, "points": points}
+
+
+def admin_orders(status=None, limit=200):
+    sql = ("SELECT o.*, (SELECT COUNT(*) FROM woweb_order x WHERE x.status = 'approving') AS approving_count "
+           "FROM woweb_order o")
+    params = []
+    if status:
+        sql += " WHERE o.status = ?"
+        params.append(status)
+    sql += " ORDER BY CASE o.status WHEN 'approving' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, o.id DESC LIMIT ?"
+    params.append(limit)
+    with site_db.connection() as db:
+        rows = db.execute(sql, tuple(params)).fetchall()
+    return [dict(row) for row in rows]
+
+
+def approve_order(order_id, operator, ip):
+    """Credit the account once; safe against double clicks and crashes."""
+    import pymysql
+
+    with site_db.connection() as db:
+        order = db.execute("SELECT * FROM woweb_order WHERE id = ?", (order_id,)).fetchone()
+        if not order:
+            raise LoginError("订单不存在。", 404)
+        if order["status"] not in ("pending", "approving"):
+            raise LoginError(f"订单当前状态为 {order['status']}，不能入账。", 409)
+        before = points_raw(order["account_id"])
+        changed = db.execute(
+            "UPDATE woweb_order SET status = 'approving', reviewer = ?, reviewed_at = datetime('now','localtime'), "
+            "dp_before = ? WHERE id = ? AND status IN ('pending','approving')",
+            (operator, before, order_id),
+        ).rowcount
+        if changed != 1:
+            raise LoginError("订单已被处理。", 409)
+
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        with site_db.connection() as db:
+            db.execute("UPDATE woweb_order SET status = 'pending' WHERE id = ?", (order_id,))
+        raise LoginError("点数服务暂不可用。", 503)
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE account SET dp = dp + %s WHERE id = %s",
+                    (order["dp_delta"], order["account_id"]),
+                )
+                if cursor.rowcount != 1:
+                    raise LoginError("账号不存在。", 404)
+            connection.commit()
+    except Exception:
+        with site_db.connection() as db:
+            db.execute("UPDATE woweb_order SET status = 'pending' WHERE id = ?", (order_id,))
+        raise
+
+    after = before + order["dp_delta"]
+    with site_db.connection() as db:
+        db.execute(
+            "UPDATE woweb_order SET status = 'approved', dp_after = ? WHERE id = ?",
+            (after, order_id),
+        )
+    site_db.audit("order_approve", actor=operator, ip=ip, target=str(order_id),
+                  detail=f"+{order['points']} 点, {before} -> {after}")
+    return {"id": order_id, "points": order["points"], "dp_before": before, "dp_after": after}
+
+
+def reconcile_order(order_id, operator, ip):
+    """Reset a stuck 'approving' order after a crash between the two writes."""
+    with site_db.connection() as db:
+        order = db.execute("SELECT * FROM woweb_order WHERE id = ?", (order_id,)).fetchone()
+        if not order or order["status"] != "approving":
+            raise LoginError("只有「处理中」的订单需要核对。", 409)
+        current = points_raw(order["account_id"])
+        before = order["dp_before"] if order["dp_before"] is not None else 0
+        expected = before + order["dp_delta"]
+        if current == expected:
+            db.execute(
+                "UPDATE woweb_order SET status = 'approved', dp_after = ? WHERE id = ?",
+                (current, order_id),
+            )
+            site_db.audit("order_reconcile", actor=operator, ip=ip, target=str(order_id),
+                          detail=f"已入账，确认 {before} -> {current}")
+            return {"result": "already_credited", "dp": current}
+        if current == before:
+            db.execute("UPDATE woweb_order SET status = 'pending' WHERE id = ?", (order_id,))
+            site_db.audit("order_reconcile", actor=operator, ip=ip, target=str(order_id),
+                          detail=f"未入账，退回待审核（当前 {current}）")
+            return {"result": "not_credited", "dp": current}
+        site_db.audit("order_reconcile", actor=operator, ip=ip, target=str(order_id),
+                      detail=f"点数不符：期望 {expected}，实际 {current}")
+        return {"result": "mismatch", "expected": expected, "dp": current}
+
+
+def reject_order(order_id, operator, ip, note=""):
+    with site_db.connection() as db:
+        order = db.execute("SELECT * FROM woweb_order WHERE id = ?", (order_id,)).fetchone()
+        if not order or order["status"] not in ("pending", "approving"):
+            raise LoginError("只能拒绝待审核或处理中的订单。", 409)
+        db.execute(
+            "UPDATE woweb_order SET status = 'rejected', reviewer = ?, "
+            "reviewed_at = datetime('now','localtime'), note = ? WHERE id = ?",
+            (operator, str(note or "")[:200], order_id),
+        )
+    site_db.audit("order_reject", actor=operator, ip=ip, target=str(order_id), detail=str(note or ""))
+    return {"id": order_id}
+
+
+def revert_order(order_id, operator, ip, note=""):
+    """Undo an approved order: take the points back (never below zero)."""
+    import pymysql
+
+    with site_db.connection() as db:
+        order = db.execute("SELECT * FROM woweb_order WHERE id = ?", (order_id,)).fetchone()
+        if not order or order["status"] != "approved":
+            raise LoginError("只能撤销已通过的订单。", 409)
+
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        raise LoginError("点数服务暂不可用。", 503)
+    with pymysql.connect(**options) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT dp FROM account WHERE id = %s FOR UPDATE", (order["account_id"],))
+            row = cursor.fetchone()
+            if not row:
+                raise LoginError("账号不存在。", 404)
+            current = int(row[0])
+            if current < order["dp_delta"]:
+                raise LoginError("账号当前点数不足，无法撤销。", 409)
+            cursor.execute(
+                "UPDATE account SET dp = dp - %s WHERE id = %s",
+                (order["dp_delta"], order["account_id"]),
+            )
+        connection.commit()
+
+    with site_db.connection() as db:
+        db.execute(
+            "UPDATE woweb_order SET status = 'reverted', dp_after = ?, note = ? WHERE id = ?",
+            (current - order["dp_delta"], str(note or "")[:200], order_id),
+        )
+    site_db.audit("order_revert", actor=operator, ip=ip, target=str(order_id),
+                  detail=f"-{order['points']} 点, {current} -> {current - order['dp_delta']}")
+    return {"id": order_id, "dp": current - order["dp_delta"]}

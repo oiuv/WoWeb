@@ -30,6 +30,9 @@ STATIC = {
     "/account": ("account.html", "text/html; charset=utf-8"),
     "/portal.css": ("portal.css", "text/css; charset=utf-8"),
     "/portal.js": ("portal.js", "text/javascript; charset=utf-8"),
+    "/recharge": ("recharge.html", "text/html; charset=utf-8"),
+    "/admin": ("admin.html", "text/html; charset=utf-8"),
+    "/admin.js": ("admin.js", "text/javascript; charset=utf-8"),
 }
 MAPS = PUBLIC / "assets" / "maps"
 MAP_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json; charset=utf-8"}
@@ -178,10 +181,90 @@ def me(environ, start):
         return api(start, 401, {"message": "请先登录。"})
     try:
         data = portal.snapshot(session)
+        data["gm_level"] = portal.gm_level(session["account_id"])
     except Exception as error:  # noqa: BLE001
         LOG.error("Account snapshot failed (%s)", type(error).__name__)
         return api(start, 503, {"message": "账号数据暂时读取失败，请稍后再试。"})
     return api(start, 200, data)
+
+
+def current_session(environ):
+    return portal.load_session(cookie(environ, SESSION_COOKIE))
+
+
+def recharge(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ)
+    if not isinstance(payload, dict):
+        return api(start, 400, {"message": "提交内容格式有误。"})
+    try:
+        order = portal.create_order(
+            session, payload.get("amount"), payload.get("tail6"),
+            payload.get("trade_time"), payload.get("note", ""),
+        )
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Order creation failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "订单登记失败，请稍后再试。"})
+    return api(start, 201, order)
+
+
+def require_admin(environ):
+    session = current_session(environ)
+    if not session:
+        raise portal.LoginError("请先登录。", 401)
+    if portal.gm_level(session["account_id"]) < portal.ADMIN_GM_LEVEL:
+        raise portal.LoginError("没有管理权限。", 403)
+    return session
+
+
+def admin_orders_api(environ, start):
+    try:
+        require_admin(environ)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    status = None
+    query = environ.get("QUERY_STRING", "")
+    for part in query.split("&"):
+        key, _, value = part.partition("=")
+        if key == "status" and value in ("pending", "approving", "approved", "rejected", "reverted"):
+            status = value
+    return api(start, 200, {"orders": portal.admin_orders(status)})
+
+
+def admin_action(environ, start, action):
+    try:
+        session = require_admin(environ)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ)
+    if not isinstance(payload, dict) or not str(payload.get("id", "")).isdigit():
+        return api(start, 400, {"message": "订单参数有误。"})
+    order_id = int(payload["id"])
+    note = payload.get("note", "")
+    ip = client_ip(environ)
+    try:
+        if action == "approve":
+            result = portal.approve_order(order_id, session["username"], ip)
+        elif action == "reject":
+            result = portal.reject_order(order_id, session["username"], ip, note)
+        elif action == "revert":
+            result = portal.revert_order(order_id, session["username"], ip, note)
+        else:
+            result = portal.reconcile_order(order_id, session["username"], ip)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Admin action %s failed (%s)", action, type(error).__name__)
+        return api(start, 503, {"message": "操作失败，请稍后再试或手工核对。"})
+    return api(start, 200, result)
 
 
 def logout(environ, start):
@@ -251,6 +334,17 @@ def application(environ, start):
         return logout(environ, start)
     if path == "/api/me" and method == "GET":
         return me(environ, start)
+    if path == "/api/recharge":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用充值表单提交。"}, [("Allow", "POST")])
+        return recharge(environ, start)
+    if path == "/api/admin/orders" and method == "GET":
+        return admin_orders_api(environ, start)
+    if path.startswith("/api/admin/orders/") and method == "POST":
+        action = path.rsplit("/", 1)[-1]
+        if action in ("approve", "reject", "revert", "reconcile"):
+            return admin_action(environ, start, action)
+        return api(start, 404, {"message": "未知操作。"})
     if path == "/api/realms" and method == "GET":
         return api(start, 200, realm_statuses())
     if path == "/api/stats" and method == "GET":

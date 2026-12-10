@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy 魔兽世界社区服 商城点数充值登记。">
+  <meta name="theme-color" content="#0b1013">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+  <title>充值 · GameIvy 魔兽世界</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <input class="nav-toggle" type="checkbox" id="navToggle">
+      <label class="nav-burger" for="navToggle" aria-label="展开导航菜单">
+        <span></span><span></span><span></span>
+      </label>
+      <nav aria-label="主导航" id="primaryNav">
+        <a href="/">首页</a>
+        <a href="/#playerbots">机器人玩法</a>
+        <a href="/maps">世界地图</a>
+        <a href="https://gameivy.com/wow.html">客户端</a>
+        <a class="nav-action" href="/login" data-session>登录</a>
+        <a class="nav-action" href="/#registration" data-register>账号注册</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="portal-main">
+    <div class="shell">
+      <div class="portal-card">
+        <h1 class="portal-title">充值商城点数</h1>
+        <p class="portal-sub">
+          <strong>1 元 = 1 商城点数</strong>。我们暂未接入在线支付，请先扫码付款，再在下面登记订单信息，
+          管理员核对到账后为你加点（通常 24 小时内）。
+        </p>
+
+        <div class="portal-section" style="margin-top:0">
+          <h2>第一步：扫码付款</h2>
+          <p class="portal-help" style="margin-top:0">
+            收款码请向管理员索取（QQ 群 415541734），或按管理员公告的方式转账。
+            付款时请记下<strong>订单号后 6 位</strong>和<strong>交易时间</strong>。
+          </p>
+          <p class="portal-help" id="payHint">
+            如果你已经在群公告里看到收款码，直接用微信/支付宝扫码即可。
+          </p>
+        </div>
+
+        <div class="portal-section">
+          <h2>第二步：登记订单</h2>
+          <form id="rechargeForm" novalidate>
+            <div class="portal-field">
+              <label class="portal-label" for="amount">充值金额（元）</label>
+              <input class="portal-input" id="amount" name="amount" type="number" min="1" max="5000" step="1"
+                     inputmode="numeric" required placeholder="例如 100">
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="tail6">支付订单尾号后 6 位</label>
+              <input class="portal-input" id="tail6" name="tail6" inputmode="numeric" maxlength="6"
+                     pattern="\d{6}" required placeholder="例如 482913">
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="trade_time">交易时间</label>
+              <input class="portal-input" id="trade_time" name="trade_time" type="datetime-local" required>
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="note">备注（可选）</label>
+              <input class="portal-input" id="note" name="note" maxlength="100" placeholder="例如：角色名 / 付款方式">
+            </div>
+            <button class="portal-button" id="submit" type="submit">提交订单</button>
+            <p class="portal-message" id="message" hidden></p>
+          </form>
+        </div>
+
+        <div class="portal-section">
+          <h2>我的充值记录</h2>
+          <div class="portal-scroll">
+            <table class="portal-table" id="orderTable">
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>提交时间</th>
+                  <th>金额</th>
+                  <th>点数</th>
+                  <th>尾号</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="portal-empty" id="orderEmpty" hidden>还没有充值记录。</p>
+        </div>
+
+        <p class="portal-help">
+          登记后可在 <a href="/account">我的账号</a> 查看点数与记录。填错或重复登记请联系管理员。
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <p>GameIvy 魔兽世界社区服 · 永久免费 · 无月卡</p>
+    </div>
+  </footer>
+</body>
+</html>

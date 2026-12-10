@@ -119,6 +119,101 @@
   }
 
   /* ---------- 账号页 ---------- */
+  /* ---------- 充值页 ---------- */
+  const rechargeForm = document.getElementById("rechargeForm");
+  if (rechargeForm) {
+    const timeInput = document.getElementById("trade_time");
+    if (timeInput) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      timeInput.value = now.toISOString().slice(0, 16);
+    }
+
+    function fillMyOrders(rows) {
+      const table = document.getElementById("orderTable");
+      const empty = document.getElementById("orderEmpty");
+      if (!table || !empty) return;
+      const body = table.querySelector("tbody");
+      body.textContent = "";
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.appendChild(cell(row.order_no));
+        tr.appendChild(cell(formatTime(row.created_at)));
+        tr.appendChild(cell(`${row.amount_yuan} 元`, "num"));
+        tr.appendChild(cell(`${row.points} 点`, "num"));
+        tr.appendChild(cell(row.tail6));
+        const status = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = `portal-badge ${row.status}`;
+        badge.textContent = STATUS_LABEL[row.status] || row.status;
+        status.appendChild(badge);
+        tr.appendChild(status);
+        body.appendChild(tr);
+      });
+      table.hidden = rows.length === 0;
+      empty.hidden = rows.length !== 0;
+    }
+
+    async function loadMine() {
+      try {
+        const response = await fetch("/api/me", { credentials: "same-origin", cache: "no-store" });
+        if (response.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await response.json();
+        if (response.ok) fillMyOrders(data.orders || []);
+      } catch (error) {
+        /* 忽略，表单仍可使用 */
+      }
+    }
+
+    rechargeForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("submit");
+      const amount = Number(document.getElementById("amount").value);
+      const tail6 = document.getElementById("tail6").value.trim();
+      const tradeTime = document.getElementById("trade_time").value;
+      const note = document.getElementById("note").value.trim();
+      if (!Number.isInteger(amount) || amount < 1 || amount > 5000) {
+        showMessage("充值金额须为 1–5000 的整数。");
+        return;
+      }
+      if (!/^\d{6}$/.test(tail6)) {
+        showMessage("支付订单尾号须为 6 位数字。");
+        return;
+      }
+      if (!tradeTime) {
+        showMessage("请选择交易时间。");
+        return;
+      }
+      button.disabled = true;
+      showMessage("");
+      try {
+        const { status, data } = await postJson("/api/recharge", {
+          amount: amount, tail6: tail6, trade_time: tradeTime, note: note,
+        });
+        if (status === 201) {
+          showMessage(`订单 ${data.order_no} 已提交，等待管理员核对后加点（${data.points} 商城点数）。`, true);
+          rechargeForm.reset();
+          const now = new Date();
+          now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+          if (timeInput) timeInput.value = now.toISOString().slice(0, 16);
+          loadMine();
+        } else {
+          showMessage(data.message || "提交失败，请稍后再试。");
+        }
+      } catch (error) {
+        showMessage("网络错误，请稍后再试。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadMine();
+  }
+
+
   const accountView = document.getElementById("accountView");
   if (!accountView) return;
 
@@ -245,6 +340,8 @@
       renderOrders(data.orders || []);
       renderGrants(data.grants || []);
       renderPurchases(data.purchases || []);
+      const adminLink = document.getElementById("adminLink");
+      if (adminLink) adminLink.hidden = !(Number(data.gm_level) >= 3);
       loading.hidden = true;
       accountView.hidden = false;
     } catch (error) {
@@ -252,7 +349,8 @@
     }
   }
 
-  document.getElementById("logout").addEventListener("click", async () => {
+  const logoutButton = document.getElementById("logout");
+  if (logoutButton) logoutButton.addEventListener("click", async () => {
     try {
       await postJson("/api/logout", {});
     } catch (error) {
