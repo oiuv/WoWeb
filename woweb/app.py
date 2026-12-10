@@ -5,6 +5,7 @@ from http import HTTPStatus
 import json
 import logging
 import os
+from urllib.parse import quote
 from pathlib import Path
 from threading import Lock
 from time import monotonic
@@ -132,6 +133,16 @@ def is_secure(environ):
     return proto.split(",")[0].strip() == "https"
 
 
+def user_cookie(username, environ, clear=False):
+    """Readable cookie so the nav can render the right label before paint."""
+    value = "" if clear else quote(str(username or ""), safe="")
+    parts = [f"woweb_user={value}", "Path=/", "SameSite=Lax",
+             f"Max-Age={0 if clear else portal.SESSION_TTL}"]
+    if is_secure(environ):
+        parts.append("Secure")
+    return ("Set-Cookie", "; ".join(parts))
+
+
 def session_cookie(token, environ, clear=False):
     parts = [
         f"{SESSION_COOKIE}={token if not clear else ''}",
@@ -183,7 +194,7 @@ def login(environ, start):
                         environ.get("HTTP_USER_AGENT"), True)
     site_db.audit("login", actor=row["username"], ip=ip, detail=realm)
     return api(start, 200, {"ok": True, "username": row["username"], "realm": realm},
-               extra=[session_cookie(token, environ)])
+               extra=[session_cookie(token, environ), user_cookie(row["username"], environ)])
 
 
 def me(environ, start):
@@ -310,7 +321,8 @@ def logout_others(environ, start):
     if not allowed_origin(environ):
         return api(start, 403, {"message": "请从官网页面提交。"})
     portal.logout_others(session)
-    return api(start, 200, {"ok": True}, extra=[session_cookie("", environ, clear=True)])
+    return api(start, 200, {"ok": True},
+               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True)])
 
 
 def submit_bug(environ, start):
@@ -411,7 +423,8 @@ def logout(environ, start):
     portal.destroy_session(token)
     if session:
         site_db.audit("logout", actor=session["username"], ip=client_ip(environ))
-    return api(start, 200, {"ok": True}, extra=[session_cookie("", environ, clear=True)])
+    return api(start, 200, {"ok": True},
+               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True)])
 
 
 def respond(start, code, content, data, cache="no-store", extra=(), head=False):

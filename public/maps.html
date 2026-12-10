@@ -36,6 +36,22 @@
           <a class="nav-action" href="/login" data-session>登录</a>
           <a class="nav-action" href="/#registration" data-register>账号注册</a>
         </nav>
+      <script>
+        (function () {
+          var match = document.cookie.match(/(?:^|;\s*)woweb_user=([^;]*)/);
+          if (!match) return;
+          var name = "";
+          try { name = decodeURIComponent(match[1]); } catch (e) { name = match[1]; }
+          var link = document.querySelector("[data-session]");
+          var reg = document.querySelector("[data-register]");
+          if (link) {
+            link.textContent = name ? "我的账号（" + name + "）" : "我的账号";
+            link.href = "/account";
+          }
+          if (reg) reg.hidden = true;
+        })();
+      </script>
+
     </div>
   </header>
 
