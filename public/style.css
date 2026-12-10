@@ -249,3 +249,59 @@ footer nav { font-size: .9rem; gap: 22px; }
 
 .bot-guide-panel h4.bot-guide-subheading { font-size: 1.02rem; color: var(--text); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .bot-guide-panel h4.bot-guide-subheading:first-of-type { margin-top: 14px; }
+/* ---------- 移动端导航（纯 CSS 汉堡菜单，不依赖 JS） ---------- */
+.nav-toggle { display: none; }
+.nav-burger { display: none; }
+
+@media (max-width: 760px) {
+  .bar { position: relative; flex-wrap: nowrap; }
+  .nav-burger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 11px 10px;
+    border: 1px solid #465052;
+    cursor: pointer;
+  }
+  .nav-burger span {
+    width: 20px;
+    height: 2px;
+    background: var(--gold);
+    transition: transform .18s ease, opacity .18s ease;
+  }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(2) { opacity: 0; }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-toggle:focus-visible ~ .nav-burger { outline: 2px solid #f0d49c; outline-offset: 4px; }
+
+  .bar nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 0;
+    background: #10171b;
+    border-bottom: 1px solid #465052;
+    box-shadow: 0 22px 34px #00000099;
+    z-index: 30;
+  }
+  .nav-toggle:checked ~ nav { display: flex; }
+  .bar nav a,
+  .bar nav .nav-action {
+    padding: 15px 22px;
+    font-size: .98rem;
+    border: 0;
+    border-top: 1px solid #1c2529;
+    white-space: normal;
+    text-align: left;
+  }
+  .bar nav a:first-child { border-top: 0; }
+  .bar nav .nav-section { display: block; }
+  .bar nav .nav-action { color: var(--gold); }
+}

@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/maps.css?v=20261209b">
+  <script src="/portal.js" defer></script>
   <script src="/maps.js?v=20261209b" defer></script>
   <title>世界地图 · GameIvy 魔兽世界社区服</title>
 </head>
@@ -20,9 +21,14 @@
         <span class="sigil" aria-hidden="true"><span>G</span></span>
         <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
       </a>
-      <nav aria-label="主导航">
+      <input class="nav-toggle" type="checkbox" id="navToggle">
+        <label class="nav-burger" for="navToggle" aria-label="展开导航菜单">
+          <span></span><span></span><span></span>
+        </label>
+        <nav aria-label="主导航" id="primaryNav">
         <a href="/">首页</a>
         <a href="/#playerbots">机器人玩法</a>
+        <a class="nav-action" href="/login" data-session>登录</a>
         <a class="nav-action" href="/#registration">账号注册</a>
       </nav>
     </div>
