@@ -1,0 +1,291 @@
+"""Player portal logic: login verification, sessions, account snapshot.
+
+Game data is read through the existing low-privilege accounts
+(``WOWEB_MOP_DB_*`` for the account row, ``WOWEB_STATS_DB_*`` for characters).
+Nothing here changes the game schema; the only write is the points increment
+performed when a GM approves a recharge (``credit_points``).
+"""
+
+from __future__ import annotations
+
+from hashlib import sha1, sha256
+import logging
+import os
+import secrets
+import time
+
+from .accounts import REALMS, configuration as auth_configuration, password_digest
+from . import site_db
+
+LOG = logging.getLogger(__name__)
+
+SRP_MODULUS = int("894B645E89E1535BBDAD5B8B290650530801B18EBFBF5E8FAB3C82872A3E9BB7", 16)
+SRP_GENERATOR = 7
+SESSION_TTL = 7 * 24 * 3600
+POINTS_SCALE = 10000
+MAX_POINTS = 200000  # safety cap: 20 万点 (2e9 dp 以内)
+
+
+class LoginError(Exception):
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.status = status
+
+
+def stats_configuration():
+    host = os.getenv("WOWEB_STATS_DB_HOST")
+    user = os.getenv("WOWEB_STATS_DB_USER")
+    password = os.getenv("WOWEB_STATS_DB_PASSWORD")
+    if not (host and user and password):
+        return None
+    try:
+        port = int(os.getenv("WOWEB_STATS_DB_PORT") or 3306)
+    except ValueError:
+        return None
+    return {
+        "host": host, "port": port, "user": user, "password": password,
+        "charset": "utf8mb4", "connect_timeout": 4, "read_timeout": 6,
+        "write_timeout": 6, "autocommit": True, "binary_prefix": True,
+    }
+
+
+def verify_password(realm_code, username, password):
+    """Return the account row when the password matches, otherwise None."""
+    realm = REALMS.get(realm_code)
+    if realm is None:
+        return None
+    options = auth_configuration(realm)
+    if options is None:
+        raise LoginError("该版本暂未开放登录。", 503)
+
+    import pymysql
+
+    columns = "id, username, dp, gmlevel"
+    extra = ", s, v, sha_pass_hash" if realm_code == "mop" else ", salt, verifier"
+    with pymysql.connect(**options) as connection:
+        with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute(
+                f"SELECT {columns}{extra} FROM account WHERE username = %s",
+                (username.upper(),),
+            )
+            row = cursor.fetchone()
+    if not row:
+        return None
+
+    digest = password_digest(username.upper(), password.upper())
+    if realm_code == "mop":
+        stored_salt, stored_verifier = (row.get("s") or "").strip(), (row.get("v") or "").strip()
+        if stored_salt and stored_verifier:
+            salt = bytes.fromhex(stored_salt)[::-1]
+            exponent = int.from_bytes(sha1(salt + digest).digest(), "little")
+            computed = pow(SRP_GENERATOR, exponent, SRP_MODULUS).to_bytes(32, "big").hex().upper()
+            if computed != stored_verifier.upper():
+                return None
+        elif (row.get("sha_pass_hash") or "").upper() != digest.hex().upper():
+            return None
+    else:
+        salt, verifier = row.get("salt") or b"", row.get("verifier") or b""
+        if isinstance(salt, str):
+            salt = bytes.fromhex(salt)
+        if isinstance(verifier, str):
+            verifier = bytes.fromhex(verifier)
+        if not salt or not verifier:
+            return None
+        exponent = int.from_bytes(sha1(salt + digest).digest(), "little")
+        computed = pow(SRP_GENERATOR, exponent, SRP_MODULUS).to_bytes(32, "little")
+        if computed != verifier:
+            return None
+    return row
+
+
+def create_session(account_id, username, realm_code, ip):
+    token = secrets.token_hex(32)
+    now = int(time.time())
+    with site_db.connection() as db:
+        db.execute(
+            "INSERT INTO woweb_session (token_hash, account_id, username, realm, ip, created_at, last_seen, expires_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (sha256(token.encode()).hexdigest(), account_id, username, realm_code, ip, now, now, now + SESSION_TTL),
+        )
+        db.execute("DELETE FROM woweb_session WHERE expires_at < ?", (now,))
+    return token
+
+
+def load_session(token):
+    if not token:
+        return None
+    token_hash = sha256(token.encode()).hexdigest()
+    now = int(time.time())
+    with site_db.connection() as db:
+        row = db.execute(
+            "SELECT account_id, username, realm, expires_at FROM woweb_session WHERE token_hash = ?",
+            (token_hash,),
+        ).fetchone()
+        if not row or row["expires_at"] < now:
+            return None
+        db.execute("UPDATE woweb_session SET last_seen = ? WHERE token_hash = ?", (now, token_hash))
+    return dict(row)
+
+
+def destroy_session(token):
+    if not token:
+        return
+    with site_db.connection() as db:
+        db.execute("DELETE FROM woweb_session WHERE token_hash = ?", (sha256(token.encode()).hexdigest(),))
+
+
+def characters(account_id):
+    options = stats_configuration()
+    if options is None:
+        return []
+    import pymysql
+
+    sql = """
+        SELECT c.guid, c.name, c.level, c.race, c.class, c.gender, c.online,
+               c.map, c.zone, c.logout_time, g.name AS guild
+        FROM characters.characters c
+        LEFT JOIN characters.guild_member gm ON gm.guid = c.guid
+        LEFT JOIN characters.guild g ON g.guildid = gm.guildid
+        WHERE c.account = %s
+        ORDER BY c.level DESC, c.name
+    """
+    with pymysql.connect(**options) as connection:
+        with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute(sql, (account_id,))
+            return list(cursor.fetchall())
+
+
+def token_grants(account_id, limit=20):
+    """Battle.net point grants from in-game tokens (auth.wow_token)."""
+    options = stats_configuration()
+    if options is None:
+        return []
+    import pymysql
+
+    sql = """
+        SELECT w.id, w.characterGuid, w.coins, w.date, c.name AS character_name
+        FROM auth.wow_token w
+        LEFT JOIN characters.characters c ON c.guid = w.characterGuid
+        WHERE w.accountId = %s
+        ORDER BY w.id DESC
+        LIMIT %s
+    """
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute(sql, (account_id, limit))
+                return list(cursor.fetchall())
+    except pymysql.err.OperationalError:
+        LOG.warning("wow_token is not readable with the current site account")
+        return []
+
+
+def purchases(account_id, limit=20):
+    """Store purchases (auth.battlepay_log) with product names resolved."""
+    options = stats_configuration()
+    if options is None:
+        return []
+    import pymysql
+
+    sql = """
+        SELECT b.id, b.item, b.price, b.date, b.characterGuid, c.name AS character_name
+        FROM auth.battlepay_log b
+        LEFT JOIN characters.characters c ON c.guid = b.characterGuid
+        WHERE b.accountId = %s
+        ORDER BY b.id DESC
+        LIMIT %s
+    """
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute(sql, (account_id, limit))
+                rows = list(cursor.fetchall())
+    except pymysql.err.OperationalError:
+        LOG.warning("battlepay_log is not readable with the current site account")
+        return []
+
+    names = {}
+    entries = {row["item"] for row in rows if row["item"]}
+    if entries:
+        try:
+            with pymysql.connect(**options) as connection:
+                with connection.cursor() as cursor:
+                    placeholders = ",".join(["%s"] * len(entries))
+                    cursor.execute(
+                        "SELECT itemId, productId FROM world.battle_pay_product_items "
+                        f"WHERE itemId IN ({placeholders})",
+                        tuple(entries),
+                    )
+                    products = dict(cursor.fetchall())
+                    if products:
+                        product_ids = tuple(set(products.values()))
+                        cursor.execute(
+                            "SELECT id, title FROM world.battle_pay_product "
+                            f"WHERE id IN ({','.join(['%s'] * len(product_ids))})",
+                            product_ids,
+                        )
+                        titles = dict(cursor.fetchall())
+                        names = {item: titles.get(pid) for item, pid in products.items()}
+        except pymysql.err.OperationalError:
+            LOG.warning("store product names are not readable with the current site account")
+    for row in rows:
+        row["product"] = names.get(row["item"])
+    return rows
+
+
+def orders(account_id, limit=20):
+    with site_db.connection() as db:
+        rows = db.execute(
+            "SELECT id, order_no, amount_yuan, points, status, tail6, trade_time, created_at, dp_after "
+            "FROM woweb_order WHERE account_id = ? ORDER BY id DESC LIMIT ?",
+            (account_id, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def snapshot(session):
+    """Everything the account page shows for a logged-in player."""
+    options = auth_configuration(REALMS[session["realm"]])
+    dp = 0
+    if options is not None:
+        import pymysql
+
+        with pymysql.connect(**options) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT dp FROM account WHERE id = %s", (session["account_id"],))
+                row = cursor.fetchone()
+                dp = int(row[0]) if row else 0
+    return {
+        "username": session["username"],
+        "realm": session["realm"],
+        "points": round(dp / POINTS_SCALE, 2),
+        "characters": characters(session["account_id"]),
+        "orders": orders(session["account_id"]),
+        "grants": token_grants(session["account_id"]),
+        "purchases": purchases(session["account_id"]),
+    }
+
+
+def credit_points(account_id, points, operator, ip):
+    """Add points to an account. Returns (before, after) in raw dp units."""
+    if not isinstance(points, int) or points <= 0 or points > MAX_POINTS:
+        raise LoginError("点数不合法。", 400)
+    delta = points * POINTS_SCALE
+    options = auth_configuration(REALMS["mop"])
+    if options is None:
+        raise LoginError("点数服务暂不可用。", 503)
+    import pymysql
+
+    with pymysql.connect(**options) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT dp FROM account WHERE id = %s FOR UPDATE", (account_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise LoginError("账号不存在。", 404)
+            before = int(row[0])
+            cursor.execute("UPDATE account SET dp = dp + %s WHERE id = %s", (delta, account_id))
+        connection.commit()
+    after = before + delta
+    site_db.audit("credit_points", actor=operator, ip=ip, target=str(account_id),
+                  detail=f"+{points} 点 ({delta} dp), {before} -> {after}")
+    return before, after

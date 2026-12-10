@@ -1,0 +1,201 @@
+/* 玩家中心前端逻辑：登录、退出、账号数据渲染。 */
+(() => {
+  "use strict";
+
+  const REALM_LABEL = { mop: "熊猫人之谜 5.4.8", wotlk: "巫妖王之怒 3.3.5a" };
+  const CLASS_NAME = {
+    1: "战士", 2: "圣骑士", 3: "猎人", 4: "盗贼", 5: "牧师", 6: "死亡骑士",
+    7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
+  };
+  const RACE_NAME = {
+    1: "人类", 2: "兽人", 3: "矮人", 4: "暗夜精灵", 5: "亡灵", 6: "牛头人",
+    7: "侏儒", 8: "巨魔", 9: "地精", 10: "血精灵", 11: "德莱尼", 22: "狼人",
+    24: "熊猫人", 25: "熊猫人", 26: "熊猫人",
+  };
+  const STATUS_LABEL = { pending: "待审核", approved: "已通过", rejected: "已拒绝", reverted: "已撤销", approving: "处理中" };
+
+  const message = document.getElementById("message");
+
+  function showMessage(text, ok = false) {
+    if (!message) return;
+    message.textContent = text;
+    message.hidden = !text;
+    message.classList.toggle("ok", ok);
+  }
+
+  async function postJson(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    });
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (error) {
+      data = {};
+    }
+    return { status: response.status, data };
+  }
+
+  /* ---------- 登录页 ---------- */
+  const loginForm = document.getElementById("loginForm");
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("submit");
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const realm = document.getElementById("realm").value;
+      if (!/^[A-Za-z0-9]{5,12}$/.test(username)) {
+        showMessage("账号须为 5–12 位英文字母或数字。");
+        return;
+      }
+      if (!password) {
+        showMessage("请填写密码。");
+        return;
+      }
+      button.disabled = true;
+      showMessage("");
+      try {
+        const { status, data } = await postJson("/api/login", { realm, username, password });
+        if (status === 200) {
+          window.location.href = "/account";
+          return;
+        }
+        showMessage(data.message || "登录失败，请稍后再试。");
+      } catch (error) {
+        showMessage("网络错误，请稍后再试。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /* ---------- 账号页 ---------- */
+  const accountView = document.getElementById("accountView");
+  if (!accountView) return;
+
+  const loading = document.getElementById("loading");
+
+  function cell(text, className) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+  }
+
+  function fillTable(tableId, emptyId, rows, builder) {
+    const table = document.getElementById(tableId);
+    const empty = document.getElementById(emptyId);
+    const body = table.querySelector("tbody");
+    body.textContent = "";
+    rows.forEach((row) => body.appendChild(builder(row)));
+    table.hidden = rows.length === 0;
+    empty.hidden = rows.length !== 0;
+  }
+
+  function formatTime(epochOrText) {
+    if (epochOrText === null || epochOrText === undefined || epochOrText === "") return "—";
+    if (typeof epochOrText === "number") {
+      if (epochOrText <= 0) return "—";
+      return new Date(epochOrText * 1000).toLocaleString("zh-CN", { hour12: false });
+    }
+    return String(epochOrText);
+  }
+
+  function renderCharacters(rows) {
+    fillTable("characterTable", "characterEmpty", rows, (row) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(row.name));
+      tr.appendChild(cell(String(row.level), "num"));
+      tr.appendChild(cell(`${RACE_NAME[row.race] || row.race} / ${CLASS_NAME[row.class] || row.class}`));
+      tr.appendChild(cell(row.online ? "游戏中" : `地图 ${row.map ?? "—"}`));
+      const status = document.createElement("td");
+      const span = document.createElement("span");
+      span.className = row.online ? "portal-online" : "portal-offline";
+      span.textContent = row.online ? "在线" : "离线";
+      status.appendChild(span);
+      tr.appendChild(status);
+      tr.appendChild(cell(formatTime(row.logout_time)));
+      return tr;
+    });
+  }
+
+  function renderOrders(rows) {
+    fillTable("orderTable", "orderEmpty", rows, (row) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(row.order_no));
+      tr.appendChild(cell(formatTime(row.created_at)));
+      tr.appendChild(cell(`${row.amount_yuan} 元`, "num"));
+      tr.appendChild(cell(`${row.points} 点`, "num"));
+      const status = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = `portal-badge ${row.status}`;
+      badge.textContent = STATUS_LABEL[row.status] || row.status;
+      status.appendChild(badge);
+      tr.appendChild(status);
+      return tr;
+    });
+  }
+
+  function renderGrants(rows) {
+    fillTable("grantTable", "grantEmpty", rows, (row) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(formatTime(row.date)));
+      tr.appendChild(cell(row.character_name || `#${row.characterGuid}`));
+      tr.appendChild(cell(`${row.coins} 点`, "num"));
+      return tr;
+    });
+  }
+
+  function renderPurchases(rows) {
+    fillTable("purchaseTable", "purchaseEmpty", rows, (row) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(formatTime(row.date)));
+      tr.appendChild(cell(row.product || `物品 #${row.item}`));
+      tr.appendChild(cell(row.character_name || `#${row.characterGuid}`));
+      tr.appendChild(cell(`${(row.price / 10000).toFixed(2)} 点`, "num"));
+      return tr;
+    });
+  }
+
+  async function loadAccount() {
+    loading.hidden = false;
+    try {
+      const response = await fetch("/api/me", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) {
+        showMessage(data.message || "账号数据读取失败。");
+        return;
+      }
+      document.getElementById("accountName").textContent = data.username;
+      document.getElementById("accountRealm").textContent = REALM_LABEL[data.realm] || data.realm;
+      document.getElementById("accountPoints").textContent = Number(data.points).toLocaleString("zh-CN", { minimumFractionDigits: 2 });
+      renderCharacters(data.characters || []);
+      renderOrders(data.orders || []);
+      renderGrants(data.grants || []);
+      renderPurchases(data.purchases || []);
+      loading.hidden = true;
+      accountView.hidden = false;
+    } catch (error) {
+      showMessage("网络错误，请刷新重试。");
+    }
+  }
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    try {
+      await postJson("/api/logout", {});
+    } catch (error) {
+      /* 即使失败也回登录页 */
+    }
+    window.location.href = "/login";
+  });
+
+  loadAccount();
+})();

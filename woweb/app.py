@@ -9,7 +9,8 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 
-from .accounts import RegistrationError, register, validate
+from . import portal, site_db
+from .accounts import RegistrationError, REALMS, register, validate
 from .realm_status import realm_statuses
 from .server_stats import maps_online, server_stats
 
@@ -25,6 +26,10 @@ STATIC = {
     "/maps": ("maps.html", "text/html; charset=utf-8"),
     "/maps.css": ("maps.css", "text/css; charset=utf-8"),
     "/maps.js": ("maps.js", "text/javascript; charset=utf-8"),
+    "/login": ("login.html", "text/html; charset=utf-8"),
+    "/account": ("account.html", "text/html; charset=utf-8"),
+    "/portal.css": ("portal.css", "text/css; charset=utf-8"),
+    "/portal.js": ("portal.js", "text/javascript; charset=utf-8"),
 }
 MAPS = PUBLIC / "assets" / "maps"
 MAP_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json; charset=utf-8"}
@@ -64,6 +69,128 @@ def allow_attempt(ip):
             return False
         ATTEMPTS[ip] = (started, count + 1)
         return True
+
+
+LOGIN_ATTEMPTS = OrderedDict()
+LOGIN_LOCK = Lock()
+LOGIN_WINDOW = 600
+LOGIN_LIMIT = 8
+SESSION_COOKIE = "woweb_session"
+
+
+def allow_login(ip):
+    now = monotonic()
+    with LOGIN_LOCK:
+        while LOGIN_ATTEMPTS and next(iter(LOGIN_ATTEMPTS.values()))[0] <= now - LOGIN_WINDOW:
+            LOGIN_ATTEMPTS.popitem(last=False)
+        if len(LOGIN_ATTEMPTS) >= 5000:
+            return False
+        started, count = LOGIN_ATTEMPTS.get(ip, (now, 0))
+        if count >= LOGIN_LIMIT:
+            return False
+        LOGIN_ATTEMPTS[ip] = (started, count + 1)
+        return True
+
+
+def read_json(environ, limit=4096):
+    if environ.get("CONTENT_TYPE", "").split(";")[0] != "application/json":
+        return None
+    try:
+        length = int(environ.get("CONTENT_LENGTH") or "0")
+    except ValueError:
+        return None
+    if not 0 < length <= limit:
+        return None
+    try:
+        return json.loads(environ["wsgi.input"].read(length))
+    except (UnicodeError, ValueError):
+        return None
+
+
+def cookie(environ, name):
+    for part in (environ.get("HTTP_COOKIE") or "").split(";"):
+        key, _, value = part.strip().partition("=")
+        if key == name:
+            return value
+    return ""
+
+
+def is_secure(environ):
+    proto = environ.get("HTTP_X_FORWARDED_PROTO") or environ.get("wsgi.url_scheme") or "http"
+    return proto.split(",")[0].strip() == "https"
+
+
+def session_cookie(token, environ, clear=False):
+    parts = [
+        f"{SESSION_COOKIE}={token if not clear else ''}",
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        f"Max-Age={0 if clear else portal.SESSION_TTL}",
+    ]
+    if is_secure(environ):
+        parts.append("Secure")
+    return ("Set-Cookie", "; ".join(parts))
+
+
+def client_ip(environ):
+    forwarded = environ.get("HTTP_X_FORWARDED_FOR")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return environ.get("REMOTE_ADDR") or "unknown"
+
+
+def login(environ, start):
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网登录页面提交。"})
+    ip = client_ip(environ)
+    if not allow_login(ip):
+        return api(start, 429, {"message": "登录尝试过于频繁，请 10 分钟后再试。"}, [("Retry-After", str(LOGIN_WINDOW))])
+    payload = read_json(environ)
+    if not isinstance(payload, dict):
+        return api(start, 400, {"message": "提交内容格式有误。"})
+    realm = payload.get("realm") or "mop"
+    username = str(payload.get("username") or "").strip()
+    password = str(payload.get("password") or "")
+    if realm not in REALMS or not username or not password:
+        return api(start, 400, {"message": "请填写账号和密码。"})
+    if not (5 <= len(username) <= 12) or not username.isalnum():
+        return api(start, 400, {"message": "账号格式不正确。"})
+    try:
+        row = portal.verify_password(realm, username, password)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001 - surface as service error, never crash
+        LOG.error("Login check failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "登录服务暂不可用，请稍后再试。"})
+    if not row:
+        site_db.audit("login_failed", actor=username.upper(), ip=ip, detail=realm)
+        return api(start, 401, {"message": "账号或密码不正确。"})
+    token = portal.create_session(row["id"], row["username"], realm, ip)
+    site_db.audit("login", actor=row["username"], ip=ip, detail=realm)
+    return api(start, 200, {"ok": True, "username": row["username"], "realm": realm},
+               extra=[session_cookie(token, environ)])
+
+
+def me(environ, start):
+    session = portal.load_session(cookie(environ, SESSION_COOKIE))
+    if not session:
+        return api(start, 401, {"message": "请先登录。"})
+    try:
+        data = portal.snapshot(session)
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Account snapshot failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "账号数据暂时读取失败，请稍后再试。"})
+    return api(start, 200, data)
+
+
+def logout(environ, start):
+    token = cookie(environ, SESSION_COOKIE)
+    session = portal.load_session(token)
+    portal.destroy_session(token)
+    if session:
+        site_db.audit("logout", actor=session["username"], ip=client_ip(environ))
+    return api(start, 200, {"ok": True}, extra=[session_cookie("", environ, clear=True)])
 
 
 def respond(start, code, content, data, cache="no-store", extra=(), head=False):
@@ -114,6 +241,16 @@ def application(environ, start):
         if method != "POST":
             return api(start, 405, {"message": "请使用注册表单提交。"}, [("Allow", "POST")])
         return create_registration(environ, start)
+    if path == "/api/login":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用登录表单提交。"}, [("Allow", "POST")])
+        return login(environ, start)
+    if path == "/api/logout":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用退出按钮。"}, [("Allow", "POST")])
+        return logout(environ, start)
+    if path == "/api/me" and method == "GET":
+        return me(environ, start)
     if path == "/api/realms" and method == "GET":
         return api(start, 200, realm_statuses())
     if path == "/api/stats" and method == "GET":
@@ -135,3 +272,6 @@ def application(environ, start):
             cache = "public, max-age=3600" if name.startswith("assets/") else "no-cache"
             return respond(start, 200, mime, file.read_bytes(), cache=cache, head=method == "HEAD")
     return api(start, 404, {"message": "页面不存在。"})
+
+
+site_db.initialise()

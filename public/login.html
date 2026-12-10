@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GameIvy 魔兽世界社区服 玩家中心登录。">
+  <meta name="theme-color" content="#0b1013">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+  <title>登录 · GameIvy 魔兽世界</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="/" aria-label="GameIvy 魔兽世界首页">
+        <span class="sigil" aria-hidden="true"><span>G</span></span>
+        <span><strong>GAMEIVY</strong><small>魔兽世界社区服</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/maps">世界地图</a>
+        <a class="nav-action" href="/account">我的账号</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="portal-main">
+    <div class="shell">
+      <div class="portal-card portal-narrow">
+        <h1 class="portal-title">玩家中心</h1>
+        <p class="portal-sub">使用游戏账号登录，查看角色与战网点数。</p>
+
+        <form id="loginForm" novalidate>
+          <div class="portal-field">
+            <label class="portal-label" for="realm">游戏版本</label>
+            <select class="portal-select" id="realm" name="realm">
+              <option value="mop" selected>熊猫人之谜 5.4.8</option>
+              <option value="wotlk">巫妖王之怒 3.3.5a</option>
+            </select>
+          </div>
+          <div class="portal-field">
+            <label class="portal-label" for="username">游戏账号</label>
+            <input class="portal-input" id="username" name="username" autocomplete="username"
+                   maxlength="12" required placeholder="5–12 位字母或数字">
+          </div>
+          <div class="portal-field">
+            <label class="portal-label" for="password">密码</label>
+            <input class="portal-input" id="password" name="password" type="password"
+                   autocomplete="current-password" maxlength="16" required placeholder="游戏登录密码">
+          </div>
+          <button class="portal-button" id="submit" type="submit">登 录</button>
+          <p class="portal-message" id="message" hidden></p>
+        </form>
+
+        <p class="portal-help">
+          还没有账号？<a href="/#registration">立即注册</a>。
+          忘记密码请到 QQ 群联系管理员。
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <p>GameIvy 魔兽世界社区服 · 永久免费 · 无月卡</p>
+    </div>
+  </footer>
+</body>
+</html>
