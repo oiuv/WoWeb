@@ -585,13 +585,13 @@ def leaderboards():
         "SELECT c.name, c.level, c.race, c.class, c.gender, c.online, c.totaltime "
         "FROM characters.characters c JOIN auth.account a ON a.id = c.account "
         "WHERE a.username NOT LIKE 'RNDBOT%%' "
-        "ORDER BY c.level DESC, c.totaltime DESC LIMIT 50"
+        "ORDER BY c.level DESC, c.totaltime DESC LIMIT 100"
     )
     playtime = _stats_query(
         "SELECT c.name, c.level, c.race, c.class, c.gender, c.online, c.totaltime "
         "FROM characters.characters c JOIN auth.account a ON a.id = c.account "
         "WHERE a.username NOT LIKE 'RNDBOT%%' AND c.totaltime > 0 "
-        "ORDER BY c.totaltime DESC LIMIT 50"
+        "ORDER BY c.totaltime DESC LIMIT 100"
     )
     guilds = _stats_query(
         "SELECT g.name, COUNT(gm.guid) AS members, MAX(c.level) AS top_level, "
@@ -601,7 +601,7 @@ def leaderboards():
         "LEFT JOIN characters.characters c ON c.guid = gm.guid "
         "GROUP BY g.guildid, g.name "
         "HAVING members > 0 "
-        "ORDER BY members DESC, top_level DESC LIMIT 30"
+        "ORDER BY members DESC, top_level DESC LIMIT 100"
     )
     data = {"level": level, "playtime": playtime, "guilds": guilds,
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
