@@ -150,7 +150,6 @@
         const tr = document.createElement("tr");
         tr.appendChild(cell(row.order_no));
         tr.appendChild(cell(formatTime(row.created_at)));
-        tr.appendChild(cell(row.items || "—"));
         tr.appendChild(cell(`${row.amount_yuan} 元`, "num"));
         tr.appendChild(cell(`${row.points} 点`, "num"));
         tr.appendChild(cell(row.tail6 || "—"));

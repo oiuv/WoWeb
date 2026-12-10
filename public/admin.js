@@ -128,7 +128,6 @@
       const grid = document.createElement("div");
       grid.className = "order-grid";
       grid.appendChild(item("订单号", order.order_no, true));
-      grid.appendChild(item("商品", order.items || "—"));
       grid.appendChild(item("尾号", order.tail6 || "—"));
       grid.appendChild(item("交易时间", order.trade_time || "—"));
       grid.appendChild(item("提交时间", order.created_at || "—"));
