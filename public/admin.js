@@ -91,6 +91,7 @@
       tr.appendChild(cell(`${order.points} 点`, "num"));
       tr.appendChild(cell(order.tail6));
       tr.appendChild(cell(order.trade_time));
+      tr.appendChild(cell(order.note || "—"));
       tr.appendChild(cell(order.created_at));
       const status = document.createElement("td");
       status.appendChild(badge(order.status));
