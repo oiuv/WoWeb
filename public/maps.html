@@ -33,7 +33,8 @@
           <a href="/store">商城</a>
           <a href="/bugs">BUG 反馈</a>
           <a href="https://gameivy.com/wow.html">客户端</a>
-          <a class="nav-action" href="/login" data-session>登录</a>
+          <a class="nav-action" href="/admin" data-admin hidden>管理</a>
+        <a class="nav-action" href="/login" data-session>登录</a>
           <a class="nav-action" href="/#registration" data-register>账号注册</a>
         </nav>
       <script>
@@ -49,6 +50,10 @@
             link.href = "/account";
           }
           if (reg) reg.hidden = true;
+          if (document.cookie.indexOf("woweb_admin=1") !== -1) {
+            var admin = document.querySelector("[data-admin]");
+            if (admin) admin.hidden = false;
+          }
         })();
       </script>
 

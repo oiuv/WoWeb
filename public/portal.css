@@ -339,3 +339,23 @@ textarea.portal-input {
     flex: 1;
   }
 }
+
+/* ---------- 后台内页签 ---------- */
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-tabs a {
+  text-decoration: none;
+}
+
+.admin-tabs a.is-active {
+  background: #27251d;
+  border-color: #796743;
+  color: var(--gold);
+}

@@ -144,6 +144,14 @@ def user_cookie(username, environ, clear=False):
     return ("Set-Cookie", "; ".join(parts))
 
 
+def admin_cookie(is_admin, environ):
+    parts = [f"woweb_admin={'1' if is_admin else ''}", "Path=/", "SameSite=Lax",
+             f"Max-Age={portal.SESSION_TTL if is_admin else 0}"]
+    if is_secure(environ):
+        parts.append("Secure")
+    return ("Set-Cookie", "; ".join(parts))
+
+
 def session_cookie(token, environ, clear=False):
     parts = [
         f"{SESSION_COOKIE}={token if not clear else ''}",
@@ -195,8 +203,13 @@ def login(environ, start):
     portal.record_login(row["id"], row["username"], realm, ip,
                         environ.get("HTTP_USER_AGENT"), True)
     site_db.audit("login", actor=row["username"], ip=ip, detail=realm)
-    return api(start, 200, {"ok": True, "username": row["username"], "realm": realm},
-               extra=[session_cookie(token, environ), user_cookie(row["username"], environ)])
+    try:
+        is_admin = portal.gm_level(row["id"]) >= portal.ADMIN_GM_LEVEL
+    except Exception:  # noqa: BLE001 - never block login on the gm lookup
+        is_admin = False
+    return api(start, 200, {"ok": True, "username": row["username"], "realm": realm, "admin": is_admin},
+               extra=[session_cookie(token, environ), user_cookie(row["username"], environ),
+                      admin_cookie(is_admin, environ)])
 
 
 def me(environ, start):
@@ -324,7 +337,8 @@ def logout_others(environ, start):
         return api(start, 403, {"message": "请从官网页面提交。"})
     portal.logout_others(session)
     return api(start, 200, {"ok": True},
-               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True)])
+               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True),
+                      admin_cookie(False, environ)])
 
 
 def submit_bug(environ, start):
@@ -426,7 +440,8 @@ def logout(environ, start):
     if session:
         site_db.audit("logout", actor=session["username"], ip=client_ip(environ))
     return api(start, 200, {"ok": True},
-               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True)])
+               extra=[session_cookie("", environ, clear=True), user_cookie("", environ, clear=True),
+                      admin_cookie(False, environ)])
 
 
 def respond(start, code, content, data, cache="no-store", extra=(), head=False):
