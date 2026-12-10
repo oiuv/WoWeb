@@ -74,7 +74,7 @@
             </div>
             <div class="portal-field">
               <label class="portal-label" for="note">联系 QQ（可选）</label>
-              <input class="portal-input" id="note" name="note" inputmode="numeric" maxlength="20" placeholder="例如：123456789，方便管理员联系你">
+              <input class="portal-input" id="note" name="note" inputmode="numeric" pattern="\d{5,12}" maxlength="12" placeholder="例如：123456789（5–12 位数字，可不填）">
             </div>
             <button class="portal-button" id="submit" type="submit">提交订单</button>
             <p class="portal-message" id="message" hidden></p>

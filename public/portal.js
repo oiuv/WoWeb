@@ -187,6 +187,10 @@
         showMessage("请选择交易时间。");
         return;
       }
+      if (note && !/^\d{5,12}$/.test(note)) {
+        showMessage("联系 QQ 须为 5–12 位数字，不填可以留空。");
+        return;
+      }
       button.disabled = true;
       showMessage("");
       try {

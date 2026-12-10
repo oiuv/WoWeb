@@ -364,6 +364,10 @@ def create_order(session, amount_yuan, tail6, trade_time, note=""):
     except ValueError:
         raise LoginError("交易时间格式不正确。", 400)
 
+    note = str(note or "").strip()
+    if note and not (note.isdigit() and 5 <= len(note) <= 12):
+        raise LoginError("联系 QQ 须为 5–12 位数字，不填可以留空。", 400)
+
     points = amount  # 1 元 = 1 商城点数
     dp_delta = points * POINTS_SCALE
     with site_db.connection() as db:
@@ -373,7 +377,8 @@ def create_order(session, amount_yuan, tail6, trade_time, note=""):
         ).fetchone()[0]
         if today >= DAILY_ORDERS:
             raise LoginError("今天登记的订单已达上限，请明天再试或联系管理员。", 429)
-        order_no = "R" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{session['account_id']:03d}"
+        order_no = ("R" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{session['account_id']:03d}"
+                    + secrets.token_hex(2).upper())
         try:
             cursor = db.execute(
                 "INSERT INTO woweb_order (order_no, account_id, username, realm, amount_yuan, points, dp_delta, tail6, trade_time, note) "
@@ -381,7 +386,9 @@ def create_order(session, amount_yuan, tail6, trade_time, note=""):
                 (order_no, session["account_id"], session["username"], session["realm"],
                  amount, points, dp_delta, tail6, trade_time, str(note or "")[:200]),
             )
-        except sqlite3.IntegrityError:
+        except sqlite3.IntegrityError as error:
+            if "order_no" in str(error):
+                raise LoginError("订单号生成冲突，请重试一次。", 409)
             raise LoginError("这笔收款已经被登记过了，请核对尾号和交易时间。", 409)
         order_id = cursor.lastrowid
     site_db.audit("order_create", actor=session["username"], target=str(order_id),
