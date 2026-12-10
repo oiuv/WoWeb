@@ -179,7 +179,7 @@ def login(environ, start):
     if realm not in REALMS or not username or not password:
         return api(start, 400, {"message": "请填写账号和密码。"})
     # 登录只校验字符集：老账号可能是 1-4 位，长度限制只用于注册
-    if not (1 <= len(username) <= 32) or not re.fullmatch(r"[A-Za-z0-9_]+", username):
+    if not (1 <= len(username) <= 32) or not re.fullmatch(r"[A-Za-z0-9]+", username):
         return api(start, 400, {"message": "账号格式不正确。"})
     try:
         row = portal.verify_password(realm, username, password)
