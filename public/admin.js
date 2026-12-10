@@ -87,6 +87,7 @@
       tr.appendChild(cell(String(order.id), "num"));
       tr.appendChild(cell(order.order_no));
       tr.appendChild(cell(order.username));
+      tr.appendChild(cell(order.items || "—"));
       tr.appendChild(cell(`${order.amount_yuan} 元`, "num"));
       tr.appendChild(cell(`${order.points} 点`, "num"));
       tr.appendChild(cell(order.tail6));

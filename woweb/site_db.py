@@ -71,10 +71,21 @@ CREATE TABLE IF NOT EXISTS woweb_audit (
 """
 
 
+MIGRATIONS = [
+    # (column, definition) added to woweb_order after the first release
+    ("items", "TEXT"),
+]
+
+
 def initialise() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with connection() as db:
         db.executescript(SCHEMA)
+        existing = {row["name"] for row in db.execute("PRAGMA table_info(woweb_order)")}
+        for column, definition in MIGRATIONS:
+            if column not in existing:
+                db.execute(f"ALTER TABLE woweb_order ADD COLUMN {column} {definition}")
+                LOG.info("Added woweb_order.%s", column)
     LOG.info("Site database ready at %s", DATABASE)
 
 

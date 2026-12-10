@@ -238,7 +238,7 @@ def purchases(account_id, limit=20):
 def orders(account_id, limit=20):
     with site_db.connection() as db:
         rows = db.execute(
-            "SELECT id, order_no, amount_yuan, points, status, tail6, trade_time, created_at, dp_after "
+            "SELECT id, order_no, amount_yuan, points, status, tail6, trade_time, created_at, dp_after, items "
             "FROM woweb_order WHERE account_id = ? ORDER BY id DESC LIMIT ?",
             (account_id, limit),
         ).fetchall()
@@ -295,6 +295,8 @@ def credit_points(account_id, points, operator, ip):
 # ---------------------------------------------------------------- 二期：充值
 
 MAX_YUAN = 5000
+# 云端千年收款码上可选的商品面额（元），与前端保持一致
+PRODUCT_PRICES = (20, 50, 100, 220, 258)
 DAILY_ORDERS = 3
 ADMIN_GM_LEVEL = 3
 
@@ -345,14 +347,32 @@ def points_raw(account_id):
             return int(row[0]) if row else 0
 
 
-def create_order(session, amount_yuan, tail6, trade_time, note=""):
-    """Register a recharge order; the GM approves it later."""
-    try:
-        amount = int(amount_yuan)
-    except (TypeError, ValueError):
-        raise LoginError("充值金额须为整数。", 400)
-    if not 1 <= amount <= MAX_YUAN:
-        raise LoginError(f"充值金额须在 1–{MAX_YUAN} 元之间。", 400)
+def create_order(session, items, tail6, trade_time, note=""):
+    """Register a recharge order; the GM approves it later.
+
+    ``items`` maps a product price (20/50/100/220/258) to a quantity; the
+    amount is always recomputed here so a tampered request cannot change it.
+    """
+    if not isinstance(items, dict) or not items:
+        raise LoginError("请选择要充值的商品。", 400)
+    amount = 0
+    picked = {}
+    for raw_price, raw_count in items.items():
+        try:
+            price, count = int(raw_price), int(raw_count)
+        except (TypeError, ValueError):
+            raise LoginError("商品选择格式不正确。", 400)
+        if price not in PRODUCT_PRICES:
+            raise LoginError("存在无效的商品面额。", 400)
+        if not 0 <= count <= 99:
+            raise LoginError("商品数量须在 0–99 之间。", 400)
+        if count:
+            picked[str(price)] = count
+            amount += price * count
+    if not picked:
+        raise LoginError("请选择要充值的商品。", 400)
+    if amount > MAX_YUAN:
+        raise LoginError(f"单笔充值不能超过 {MAX_YUAN} 元，请分多笔登记。", 400)
     tail6 = str(tail6 or "").strip()
     if not (len(tail6) == 6 and tail6.isdigit()):
         raise LoginError("支付订单尾号须为 6 位数字。", 400)
@@ -379,12 +399,13 @@ def create_order(session, amount_yuan, tail6, trade_time, note=""):
             raise LoginError("今天登记的订单已达上限，请明天再试或联系管理员。", 429)
         order_no = ("R" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{session['account_id']:03d}"
                     + secrets.token_hex(2).upper())
+        detail = " + ".join(f"{price}×{count}" for price, count in picked.items())
         try:
             cursor = db.execute(
-                "INSERT INTO woweb_order (order_no, account_id, username, realm, amount_yuan, points, dp_delta, tail6, trade_time, note) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO woweb_order (order_no, account_id, username, realm, amount_yuan, points, dp_delta, "
+                "tail6, trade_time, note, items) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (order_no, session["account_id"], session["username"], session["realm"],
-                 amount, points, dp_delta, tail6, trade_time, str(note or "")[:200]),
+                 amount, points, dp_delta, tail6, trade_time, str(note or "")[:200], detail),
             )
         except sqlite3.IntegrityError as error:
             if "order_no" in str(error):

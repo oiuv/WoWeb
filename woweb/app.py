@@ -204,7 +204,7 @@ def recharge(environ, start):
         return api(start, 400, {"message": "提交内容格式有误。"})
     try:
         order = portal.create_order(
-            session, payload.get("amount"), payload.get("tail6"),
+            session, payload.get("items"), payload.get("tail6"),
             payload.get("trade_time"), payload.get("note", ""),
         )
     except portal.LoginError as error:
