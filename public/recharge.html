@@ -76,39 +76,43 @@
         <div class="portal-section">
           <h2>第二步：填写充值金额</h2>
           <p class="portal-help" style="margin-top:0">
-            直接填写你<strong>实际支付的金额</strong>（1 元 = 1 商城点数）。
-            收款页上的商品名称属于「云端千年」，与魔兽世界无关，你不用管它，
-            只要在那边按金额付款即可（20/50/100/220/258 可选，凑够你要充的数额）。
+            填你<strong>实际支付了多少元</strong>就行（1 元 = 1 商城点数）。
+            收款页上的商品属于「云端千年」，与魔兽世界无关，不用管商品名称。
           </p>
-          <div class="portal-field" style="max-width:280px">
-            <label class="portal-label" for="amount">充值金额（元）</label>
-            <input class="portal-input" id="amount" name="amount" type="number" min="1" max="5000" step="1"
-                   inputmode="numeric" required placeholder="例如 100">
-          </div>
-          <p class="portal-help">
-            合计：<strong id="totalAmount" style="color:var(--gold);font-size:1.1rem">0 元</strong>
-            （= <span id="totalPoints">0</span> 商城点数）
-          </p>
-        </div>
 
-        <div class="portal-section">
-          <h2>第三步：登记订单</h2>
           <form id="rechargeForm" novalidate>
-            <div class="portal-field">
-              <label class="portal-label" for="tail6">支付订单尾号后 6 位</label>
-              <input class="portal-input" id="tail6" name="tail6" inputmode="numeric" maxlength="6"
-                     pattern="\d{6}" required placeholder="例如 482913">
+            <div class="portal-field" style="max-width:280px">
+              <label class="portal-label" for="amount">充值金额（元）</label>
+              <input class="portal-input" id="amount" name="amount" type="number" min="1" max="5000" step="1"
+                     inputmode="numeric" required placeholder="例如 100">
             </div>
-            <div class="portal-field">
-              <label class="portal-label" for="trade_time">交易时间</label>
-              <input class="portal-input" id="trade_time" name="trade_time" type="datetime-local" required>
-            </div>
-            <div class="portal-field">
-              <label class="portal-label" for="note">联系 QQ（可选）</label>
-              <input class="portal-input" id="note" name="note" inputmode="numeric" pattern="\d{5,12}" maxlength="12" placeholder="例如：123456789（5–12 位数字，可不填）">
-            </div>
+
+            <p class="portal-help">
+              合计：<strong id="totalAmount" style="color:var(--gold);font-size:1.1rem">0 元</strong>
+              （= <span id="totalPoints">0</span> 商城点数）
+            </p>
+
+            <details style="margin:18px 0">
+              <summary class="portal-help" style="cursor:pointer">可选：填写支付尾号和时间，方便管理员更快核对</summary>
+              <div style="margin-top:14px">
+                <div class="portal-field" style="max-width:280px">
+                  <label class="portal-label" for="tail6">支付订单尾号后 6 位（可选）</label>
+                  <input class="portal-input" id="tail6" name="tail6" inputmode="numeric" maxlength="6"
+                         pattern="\d{6}" placeholder="例如 482913">
+                </div>
+                <div class="portal-field" style="max-width:280px">
+                  <label class="portal-label" for="trade_time">交易时间（可选）</label>
+                  <input class="portal-input" id="trade_time" name="trade_time" type="datetime-local">
+                </div>
+                <div class="portal-field" style="max-width:280px">
+                  <label class="portal-label" for="note">备注 / 联系 QQ（可选）</label>
+                  <input class="portal-input" id="note" name="note" maxlength="40" placeholder="例如 QQ 或角色名">
+                </div>
+              </div>
+            </details>
+
             <button class="portal-button" id="submit" type="submit">提交订单</button>
-            <p class="portal-help">付款备注请填写「<strong>魔兽世界</strong>」，金额按实际支付选择。</p>
+            <p class="portal-help">付款备注请填写「<strong>魔兽世界</strong>」，金额按实际支付填写。</p>
             <p class="portal-message" id="message" hidden></p>
           </form>
         </div>

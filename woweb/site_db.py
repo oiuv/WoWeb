@@ -53,9 +53,10 @@ CREATE TABLE IF NOT EXISTS woweb_order (
     dp_after     INTEGER,
     created_at   TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS ux_order_receipt
+-- 尾号可留空，只有填写了尾号才做「同一笔收款」去重
+CREATE UNIQUE INDEX IF NOT EXISTS ux_order_receipt_v2
     ON woweb_order(realm, tail6, trade_time)
-    WHERE status IN ('pending', 'approving', 'approved');
+    WHERE tail6 <> '' AND status IN ('pending', 'approving', 'approved');
 CREATE INDEX IF NOT EXISTS ix_order_account ON woweb_order(account_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ix_order_status ON woweb_order(status, created_at DESC);
 
@@ -82,6 +83,7 @@ def initialise() -> None:
     with connection() as db:
         db.executescript(SCHEMA)
         existing = {row["name"] for row in db.execute("PRAGMA table_info(woweb_order)")}
+        db.execute("DROP INDEX IF EXISTS ux_order_receipt")
         for column, definition in MIGRATIONS:
             if column not in existing:
                 db.execute(f"ALTER TABLE woweb_order ADD COLUMN {column} {definition}")

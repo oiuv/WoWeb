@@ -369,11 +369,13 @@ def create_order(session, amount_yuan, tail6, trade_time, note="", items=None):
             if price in PRODUCT_PRICES and 0 < count <= 99:
                 picked[str(price)] = count
     tail6 = str(tail6 or "").strip()
-    if not (len(tail6) == 6 and tail6.isdigit()):
+    if tail6 and not (len(tail6) == 6 and tail6.isdigit()):
         raise LoginError("支付订单尾号须为 6 位数字。", 400)
     trade_time = str(trade_time or "").strip().replace("T", " ")
     if len(trade_time) == 16:
         trade_time += ":00"
+    if not trade_time:
+        trade_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
         datetime.strptime(trade_time, "%Y-%m-%d %H:%M:%S")
     except ValueError:

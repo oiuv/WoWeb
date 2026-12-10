@@ -153,7 +153,7 @@
         tr.appendChild(cell(row.items || "—"));
         tr.appendChild(cell(`${row.amount_yuan} 元`, "num"));
         tr.appendChild(cell(`${row.points} 点`, "num"));
-        tr.appendChild(cell(row.tail6));
+        tr.appendChild(cell(row.tail6 || "—"));
         const status = document.createElement("td");
         const badge = document.createElement("span");
         badge.className = `portal-badge ${row.status}`;
@@ -187,23 +187,17 @@
       event.preventDefault();
       const button = document.getElementById("submit");
       const amount = Math.trunc(Number(amountInput ? amountInput.value : 0));
-      const tail6 = document.getElementById("tail6").value.trim();
-      const tradeTime = document.getElementById("trade_time").value;
-      const note = document.getElementById("note").value.trim();
+      const tailInput = document.getElementById("tail6");
+      const tail6 = tailInput ? tailInput.value.trim() : "";
+      const tradeTime = timeInput ? timeInput.value : "";
+      const noteInput = document.getElementById("note");
+      const note = noteInput ? noteInput.value.trim() : "";
       if (!Number.isFinite(amount) || amount < 1 || amount > 5000) {
         showMessage("充值金额须为 1–5000 的整数元。");
         return;
       }
-      if (!/^\d{6}$/.test(tail6)) {
-        showMessage("支付订单尾号须为 6 位数字。");
-        return;
-      }
-      if (!tradeTime) {
-        showMessage("请选择交易时间。");
-        return;
-      }
-      if (note && !/^\d{5,12}$/.test(note)) {
-        showMessage("联系 QQ 须为 5–12 位数字，不填可以留空。");
+      if (tail6 && !/^\d{6}$/.test(tail6)) {
+        showMessage("支付尾号要么留空，要么填 6 位数字。");
         return;
       }
       button.disabled = true;
@@ -216,10 +210,8 @@
           showMessage(`订单 ${data.order_no} 已提交，等待管理员核对后加点（${data.points} 商城点数）。`, true);
           if (amountInput) amountInput.value = "";
           refreshTotal();
-          document.getElementById("tail6").value = "";
-          const now = new Date();
-          now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-          if (timeInput) timeInput.value = now.toISOString().slice(0, 16);
+          if (tailInput) tailInput.value = "";
+          if (noteInput) noteInput.value = "";
           loadMine();
         } else {
           showMessage(data.message || "提交失败，请稍后再试。");
