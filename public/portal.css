@@ -237,3 +237,105 @@ textarea.portal-input {
   resize: vertical;
   min-height: 120px;
 }
+
+/* ---------- 充值后台订单卡片 ---------- */
+.order-card {
+  border: 1px solid var(--line);
+  background: var(--panel-deep);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.order-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #232c30;
+}
+
+.order-id {
+  font: 700 1rem/1 Georgia, serif;
+  color: var(--muted);
+}
+
+.order-account {
+  font-size: .95rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.order-amount {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.order-amount strong {
+  display: block;
+  font: 700 1.3rem/1.1 Georgia, serif;
+  color: var(--gold);
+}
+
+.order-amount small {
+  display: block;
+  margin-top: 4px;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+
+.order-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 22px;
+  padding: 16px 0 6px;
+}
+
+.order-item {
+  min-width: 0;
+}
+
+.order-item span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+
+.order-item strong {
+  display: block;
+  font-weight: 400;
+  font-size: .93rem;
+  overflow-wrap: anywhere;
+}
+
+.order-item.wide {
+  grid-column: 1 / -1;
+}
+
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #232c30;
+}
+
+@media (max-width: 560px) {
+  .order-amount {
+    margin-left: 0;
+    text-align: left;
+    width: 100%;
+  }
+  .order-actions {
+    justify-content: stretch;
+  }
+  .order-actions .portal-button {
+    flex: 1;
+  }
+}

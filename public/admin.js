@@ -80,18 +80,15 @@
     load();
   }
 
-  function field(label, value) {
+  function item(label, value, wide) {
     const wrap = document.createElement("div");
-    wrap.style.minWidth = "120px";
-    const small = document.createElement("span");
-    small.className = "portal-label";
-    small.style.margin = "0 0 2px";
-    small.textContent = label;
-    wrap.appendChild(small);
-    const strong = document.createElement("div");
-    strong.textContent = value;
-    strong.style.wordBreak = "break-all";
-    wrap.appendChild(strong);
+    wrap.className = wide ? "order-item wide" : "order-item";
+    const key = document.createElement("span");
+    key.textContent = label;
+    wrap.appendChild(key);
+    const val = document.createElement("strong");
+    val.textContent = value;
+    wrap.appendChild(val);
     return wrap;
   }
 
@@ -100,55 +97,49 @@
     list.textContent = "";
     orders.forEach((order) => {
       const card = document.createElement("div");
-      card.style.border = "1px solid var(--line)";
-      card.style.background = "var(--panel-deep)";
-      card.style.padding = "16px";
-      card.style.marginBottom = "14px";
+      card.className = "order-card";
 
       const head = document.createElement("div");
-      head.style.display = "flex";
-      head.style.gap = "12px";
-      head.style.flexWrap = "wrap";
-      head.style.alignItems = "baseline";
-      head.style.marginBottom = "10px";
+      head.className = "order-head";
 
-      const id = document.createElement("strong");
+      const id = document.createElement("span");
+      id.className = "order-id";
       id.textContent = `#${order.id}`;
       head.appendChild(id);
 
-      const amount = document.createElement("strong");
-      amount.style.color = "var(--gold)";
-      amount.textContent = `${order.amount_yuan} 元 / ${order.points} 点`;
-      head.appendChild(amount);
+      head.appendChild(badge_(order.status));
 
       const account = document.createElement("span");
+      account.className = "order-account";
       account.textContent = order.username;
       head.appendChild(account);
 
-      const badge = badge_(order.status);
-      head.appendChild(badge);
+      const amount = document.createElement("div");
+      amount.className = "order-amount";
+      const strong = document.createElement("strong");
+      strong.textContent = `${order.amount_yuan} 元`;
+      amount.appendChild(strong);
+      const small = document.createElement("small");
+      small.textContent = `${order.points} 商城点数`;
+      amount.appendChild(small);
+      head.appendChild(amount);
       card.appendChild(head);
 
       const grid = document.createElement("div");
-      grid.style.display = "grid";
-      grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(140px, 1fr))";
-      grid.style.gap = "10px 18px";
-      grid.style.marginBottom = "12px";
-      grid.appendChild(field("订单号", order.order_no));
-      grid.appendChild(field("商品", order.items || "—"));
-      grid.appendChild(field("尾号", order.tail6 || "—"));
-      grid.appendChild(field("交易时间", order.trade_time || "—"));
-      grid.appendChild(field("提交时间", order.created_at || "—"));
-      grid.appendChild(field("联系 QQ", order.note || "—"));
+      grid.className = "order-grid";
+      grid.appendChild(item("订单号", order.order_no, true));
+      grid.appendChild(item("商品", order.items || "—"));
+      grid.appendChild(item("尾号", order.tail6 || "—"));
+      grid.appendChild(item("交易时间", order.trade_time || "—"));
+      grid.appendChild(item("提交时间", order.created_at || "—"));
+      grid.appendChild(item("联系 QQ", order.note || "—"));
       if (order.dp_before !== null && order.dp_before !== undefined) {
-        grid.appendChild(field("入账前 / 后", `${order.dp_before} → ${order.dp_after ?? "—"}`));
+        grid.appendChild(item("入账前 / 后", `${order.dp_before} → ${order.dp_after ?? "—"}`));
       }
       card.appendChild(grid);
 
       const actions = document.createElement("div");
-      actions.style.display = "flex";
-      actions.style.gap = "10px";
-      actions.style.flexWrap = "wrap";
+      actions.className = "order-actions";
       if (order.status === "pending") {
         actions.appendChild(actionButton("通过", "approve", () => act(order, "approve", "通过")));
         actions.appendChild(actionButton("拒绝", "reject", () => act(order, "reject", "拒绝")));
