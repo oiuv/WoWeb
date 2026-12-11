@@ -395,3 +395,34 @@ body.maps-viewer-open {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* 任务总览：世界总数 + 各大陆 */
+.maps-quests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 10px;
+}
+
+.maps-quests[hidden] { display: none; }
+
+.maps-quest-chip {
+  padding: 2px 9px;
+  font-size: .78rem;
+  color: var(--muted);
+  background: #0d1317;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.maps-quest-chip strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.maps-quest-chip--total {
+  color: #f2eee3;
+  border-color: #6d5c3c;
+  background: #1a1710;
+}

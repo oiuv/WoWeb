@@ -6,7 +6,7 @@
   "use strict";
 
   /* 更新地图数据后改这里的版本号，用于绕过静态缓存 */
-  const ASSET_VERSION = "20261211c";
+  const ASSET_VERSION = "20261211d";
   const MAPS_ROOT = "/assets/maps/";
   const REGISTRY_URL = `${MAPS_ROOT}versions.json?v=${ASSET_VERSION}`;
   const ONLINE_URL = "/api/maps/online";
@@ -19,6 +19,7 @@
   const versionEl = document.getElementById("mapsVersions");
   const hintEl = document.getElementById("mapsHint");
   const totalEl = document.getElementById("mapsTotal");
+  const questsEl = document.getElementById("mapsQuests");
 
   const viewer = document.getElementById("mapsViewer");
   const viewerImg = document.getElementById("mapsViewerImg");
@@ -292,10 +293,26 @@
     fetch(`${MAPS_ROOT}quests.json?v=${ASSET_VERSION}`, { credentials: "same-origin", cache: "no-cache" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        questByMap = (data && data.by_map) || {};
+        if (!data) return;
+        questByMap = data.by_map || {};
+        renderQuestOverview(data);
         renderGrid();
       })
       .catch(() => { /* 任务数据失败不影响地图浏览 */ });
+  }
+
+  function renderQuestOverview(data) {
+    if (!questsEl) return;
+    const buckets = (data && data.buckets) || {};
+    const order = ["东部王国", "卡利姆多", "外域", "诺森德", "大灾变", "潘达利亚", "经典副本/其他"];
+    const chips = [`<span class="maps-quest-chip maps-quest-chip--total">世界任务 <strong>${Number(data.total || 0).toLocaleString()}</strong></span>`];
+    order.forEach((name) => {
+      const value = Number(buckets[name] || 0);
+      if (!value) return;
+      chips.push(`<span class="maps-quest-chip">${name} <strong>${value.toLocaleString()}</strong></span>`);
+    });
+    questsEl.innerHTML = chips.join("");
+    questsEl.hidden = false;
   }
 
   function loadOnline() {
