@@ -6,7 +6,7 @@
   "use strict";
 
   /* 更新地图数据后改这里的版本号，用于绕过静态缓存 */
-  const ASSET_VERSION = "20261211f";
+  const ASSET_VERSION = "20261211g";
   const MAPS_ROOT = "/assets/maps/";
   const REGISTRY_URL = `${MAPS_ROOT}versions.json?v=${ASSET_VERSION}`;
   const ONLINE_URL = "/api/maps/online";
