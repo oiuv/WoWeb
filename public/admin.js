@@ -70,7 +70,7 @@
       revert: `确定撤销？会从「${order.username}」扣回 ${order.points} 点。`,
       reconcile: "核对：如果点数已到账会标记为已通过，未到账则退回待审核。",
     };
-    if (!window.confirm(prompts[action] || "确认操作？")) return;
+    if (!(await window.ivyConfirm(prompts[action] || "确认操作？", { title: "确认操作", okText: label || "确定" }))) return;
     const { status, data } = await post(`/api/admin/orders/${action}`, { id: order.id });
     if (status === 200) {
       notify(`${label}成功：${JSON.stringify(data)}`, true);

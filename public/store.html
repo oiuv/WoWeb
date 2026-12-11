@@ -62,12 +62,20 @@
   <main id="main" class="portal-main">
     <div class="shell">
       <div class="portal-card">
-        <h1 class="portal-title">商城目录</h1>
-        <p class="portal-sub">
-          价格为<strong>商城点数</strong>，在游戏内商城购买。点数可在 <a href="/recharge" style="color:var(--gold)">充值页</a> 登记。
-        </p>
+        <div class="store-head">
+          <div class="store-head__main">
+            <h1 class="portal-title">商城目录</h1>
+            <p class="portal-sub" style="margin-bottom:0">
+              价格为<strong>商城点数</strong>，在游戏内商城购买。点数可在 <a href="/recharge" style="color:var(--gold)">充值页</a> 登记。
+            </p>
+          </div>
+          <div class="store-head__actions">
+            <a class="portal-button" href="/recharge" style="text-decoration:none">充值点数</a>
+            <a class="portal-button ghost" href="/account" style="text-decoration:none">我的点数与记录</a>
+          </div>
+        </div>
 
-        <div class="portal-scroll" style="margin-bottom:14px">
+        <div class="portal-scroll" style="margin:22px 0 14px">
           <div style="display:flex;gap:10px;flex-wrap:wrap" id="storeTabs"></div>
         </div>
 

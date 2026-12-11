@@ -296,7 +296,7 @@ def credit_points(account_id, points, operator, ip):
 # ---------------------------------------------------------------- 二期：充值
 
 MAX_YUAN = 5000
-# 云端千年收款码上可选的商品面额（元），与前端保持一致
+# 常春藤游戏收款码上可选的商品面额（元），与前端保持一致
 PRODUCT_PRICES = (20, 50, 100, 220, 258)
 DAILY_ORDERS = 3
 ADMIN_GM_LEVEL = 3

@@ -1,6 +1,111 @@
 /* 玩家中心前端逻辑：登录、退出、账号数据渲染。 */
 (() => {
   "use strict";
+  /* 通用确认弹窗：替代浏览器原生 confirm，统一站内样式并返回 Promise<boolean> */
+  function ivyConfirm(message, options) {
+    const opts = options || {};
+    return new Promise((resolve) => {
+      let overlay = document.getElementById("ivyConfirmModal");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "ivyConfirmModal";
+        overlay.className = "ivy-modal";
+        overlay.hidden = true;
+
+        const backdrop = document.createElement("div");
+        backdrop.className = "ivy-modal__backdrop";
+        backdrop.dataset.role = "cancel";
+
+        const card = document.createElement("div");
+        card.className = "ivy-modal__card";
+        card.setAttribute("role", "dialog");
+        card.setAttribute("aria-modal", "true");
+
+        const title = document.createElement("h3");
+        title.className = "ivy-modal__title";
+        title.id = "ivyConfirmTitle";
+
+        const text = document.createElement("p");
+        text.className = "ivy-modal__text";
+        text.id = "ivyConfirmText";
+
+        const actions = document.createElement("div");
+        actions.className = "ivy-modal__actions";
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "ivy-modal__btn ghost";
+        cancel.dataset.role = "cancel";
+        cancel.textContent = "取消";
+
+        const ok = document.createElement("button");
+        ok.type = "button";
+        ok.className = "ivy-modal__btn primary";
+        ok.dataset.role = "ok";
+        ok.textContent = "确定";
+
+        actions.append(cancel, ok);
+        card.append(title, text, actions);
+        overlay.append(backdrop, card);
+        document.body.appendChild(overlay);
+      }
+
+      const titleEl = overlay.querySelector(".ivy-modal__title");
+      const textEl = overlay.querySelector(".ivy-modal__text");
+      const okBtn = overlay.querySelector('[data-role="ok"]');
+      const cancelBtn = overlay.querySelector('[data-role="cancel"]');
+      const previouslyFocused = document.activeElement;
+
+      titleEl.textContent = opts.title || "请确认";
+      textEl.textContent = message || "";
+      okBtn.textContent = opts.okText || "确定";
+      cancelBtn.textContent = opts.cancelText || "取消";
+      okBtn.classList.toggle("danger", opts.danger === true);
+
+      let settled = false;
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        overlay.hidden = true;
+        document.body.classList.remove("ivy-modal-open");
+        document.removeEventListener("keydown", onKey, true);
+        overlay.removeEventListener("click", onClick);
+        if (previouslyFocused && previouslyFocused.focus) previouslyFocused.focus();
+        resolve(result);
+      }
+      function onKey(event) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          finish(false);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          finish(true);
+        } else if (event.key === "Tab") {
+          const focusables = [cancelBtn, okBtn];
+          const index = focusables.indexOf(document.activeElement);
+          event.preventDefault();
+          const next = event.shiftKey
+            ? (index <= 0 ? focusables.length - 1 : index - 1)
+            : (index === focusables.length - 1 ? 0 : index + 1);
+          focusables[next].focus();
+        }
+      }
+      function onClick(event) {
+        const role = event.target && event.target.dataset ? event.target.dataset.role : "";
+        if (role === "ok") finish(true);
+        else if (role === "cancel") finish(false);
+      }
+
+      overlay.hidden = false;
+      document.body.classList.add("ivy-modal-open");
+      overlay.addEventListener("click", onClick);
+      document.addEventListener("keydown", onKey, true);
+      okBtn.focus();
+    });
+  }
+
+  window.ivyConfirm = ivyConfirm;
+
 
   /* 登录态感知：导航里的「登录」按钮在有会话时变成「我的账号」 */
   const sessionLinks = document.querySelectorAll("[data-session]");
@@ -452,7 +557,7 @@
 
   const logoutAllButton = document.getElementById("logoutAll");
   if (logoutAllButton) logoutAllButton.addEventListener("click", async () => {
-    if (!window.confirm("退出所有设备？包括当前这个。")) return;
+    if (!(await ivyConfirm("退出所有设备？包括当前这个。", { title: "退出所有设备", okText: "全部退出" }))) return;
     try {
       await postJson("/api/logout-others", {});
     } catch (error) {

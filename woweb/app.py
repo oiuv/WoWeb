@@ -563,7 +563,7 @@ def application(environ, start):
         name, mime = STATIC[path]
         file = PUBLIC / name
         if file.is_file():
-            cache = "public, max-age=3600" if name.startswith("assets/") else "no-cache"
+            cache = "public, max-age=3600" if name.startswith("assets/") else "no-store"
             return respond(start, 200, mime, file.read_bytes(), cache=cache, head=method == "HEAD")
     return api(start, 404, {"message": "页面不存在。"})
 
