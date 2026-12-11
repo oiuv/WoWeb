@@ -6,7 +6,7 @@
   "use strict";
 
   /* 更新地图数据后改这里的版本号，用于绕过静态缓存 */
-  const ASSET_VERSION = "20261209b";
+  const ASSET_VERSION = "20261211c";
   const MAPS_ROOT = "/assets/maps/";
   const REGISTRY_URL = `${MAPS_ROOT}versions.json?v=${ASSET_VERSION}`;
   const ONLINE_URL = "/api/maps/online";
@@ -36,6 +36,7 @@
   let viewerIndex = -1;
   let activeDir = "";
   let onlineByMap = {};
+  let questByMap = {};
   let onlineContinents = {};
   let onlineTotals = { characters: 0, players: 0 };
   let onlineTimer = 0;
@@ -64,6 +65,12 @@
   }
 
   /* 在线角色数：仅 live 版本有数据 */
+  function questCountFor(item) {
+    const key = item.mapId !== null && item.mapId !== undefined ? String(item.mapId) : "";
+    const value = Number(questByMap[key] || 0);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+
   function liveFor(item) {
     if (!currentVersion().live) return { characters: 0, players: 0 };
     if (item.onlineTotal) {
@@ -175,11 +182,12 @@
     name.className = "map-card-name";
     name.textContent = item.title;
     body.appendChild(name);
-    if (item.mapId !== null && item.mapId !== undefined) {
-      const id = document.createElement("span");
-      id.className = "map-card-id";
-      id.textContent = item.floor ? `#${item.mapId}·${item.floor}F` : `#${item.mapId}`;
-      body.appendChild(id);
+    const quests = questCountFor(item);
+    if (quests > 0) {
+      const quest = document.createElement("span");
+      quest.className = "map-card-quest";
+      quest.textContent = `任务 ${quests}`;
+      body.appendChild(quest);
     }
     button.appendChild(body);
 
@@ -223,7 +231,8 @@
     viewerImg.alt = `${item.title} 地图`;
     const parts = [item.title];
     if (item.subtitle) parts.push(item.subtitle);
-    if (item.mapId !== null && item.mapId !== undefined) parts.push(`地图 ID ${item.mapId}`);
+    const quests = questCountFor(item);
+    if (quests > 0) parts.push(`任务 ${quests} 个`);
     if (item.floor) parts.push(`第 ${item.floor} 层`);
     const live = liveFor(item);
     if (live.characters > 0) parts.push(`角色 ${live.characters} · 玩家 ${live.players}`);
@@ -279,6 +288,16 @@
     onlineTotals = { characters: 0, players: 0 };
   }
 
+  function loadQuests() {
+    fetch(`${MAPS_ROOT}quests.json?v=${ASSET_VERSION}`, { credentials: "same-origin", cache: "no-cache" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        questByMap = (data && data.by_map) || {};
+        renderGrid();
+      })
+      .catch(() => { /* 任务数据失败不影响地图浏览 */ });
+  }
+
   function loadOnline() {
     if (!currentVersion().live) return;
     fetch(ONLINE_URL, { credentials: "same-origin", cache: "no-store" })
@@ -325,6 +344,7 @@
       buildCategories(data);
       render();
       stopOnline();
+      loadQuests();
       if (version.live) loadOnline();
     };
 

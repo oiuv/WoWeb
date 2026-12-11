@@ -386,3 +386,12 @@ body.maps-viewer-open {
   font-size: .76rem;
   opacity: .78;
 }
+
+/* 卡片右下角：该地图的任务数量 */
+.map-card-quest {
+  font-size: .64rem;
+  color: var(--gold);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
