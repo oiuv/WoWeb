@@ -443,7 +443,7 @@ def admin_order_stats():
                 COALESCE(SUM(CASE WHEN strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now', 'localtime') THEN amount_yuan ELSE 0 END), 0) AS month_yuan,
                 COALESCE(SUM(CASE WHEN strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now', 'localtime') THEN 1 ELSE 0 END), 0) AS month_orders
             FROM woweb_order
-            WHERE status = 'approved'
+            WHERE status = 'approved' AND amount_yuan > 0
             """
         ).fetchone()
         pending = db.execute(
