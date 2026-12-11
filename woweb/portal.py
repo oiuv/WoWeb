@@ -649,7 +649,8 @@ def store_catalog():
         "       e.title AS entry_title, p.title AS product_title, p.price, p.discount, p.type "
         "FROM world.battle_pay_entry e "
         "JOIN world.battle_pay_product p ON p.id = e.productId "
-        "ORDER BY e.groupId, CASE WHEN p.id BETWEEN 1 AND 4 THEN 0 ELSE 1 END, p.price, p.id"
+        "ORDER BY e.groupId, CASE WHEN p.id BETWEEN 1 AND 4 THEN 0 ELSE 1 END, "
+        "       ROUND(p.price * (100 - p.discount) / 100), p.id"
     )
     by_group = {}
     for row in entries:
