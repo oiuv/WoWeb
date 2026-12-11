@@ -156,6 +156,50 @@
     empty.hidden = orders.length !== 0;
   }
 
+  const statsEl = document.getElementById("adminStats");
+
+  function renderStats(stats) {
+    if (!statsEl || !stats) return;
+    const cards = [
+      ["今日充值", `${stats.today_yuan} 元`, `${stats.today_orders} 笔`],
+      ["本月充值", `${stats.month_yuan} 元`, `${stats.month_orders} 笔`],
+      ["累计充值", `${stats.total_yuan} 元`, `${stats.total_orders} 笔`],
+      ["累计点数", `${stats.total_points} 点`, "已发放"],
+      ["待处理订单", `${stats.pending} 笔`, stats.pending ? "需要审核" : "无"],
+    ];
+    statsEl.textContent = "";
+    cards.forEach(([label, value, hint]) => {
+      const card = document.createElement("div");
+      card.className = "admin-stat";
+      const name = document.createElement("span");
+      name.className = "admin-stat__label";
+      name.textContent = label;
+      const num = document.createElement("strong");
+      num.className = "admin-stat__value";
+      num.textContent = value;
+      const note = document.createElement("span");
+      note.className = "admin-stat__hint";
+      note.textContent = hint;
+      card.append(name, num, note);
+      statsEl.appendChild(card);
+    });
+    statsEl.hidden = false;
+  }
+
+  async function loadStats() {
+    try {
+      const response = await fetch("/api/admin/orders/stats", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      renderStats(data.stats);
+    } catch (error) {
+      /* 统计失败不影响订单列表 */
+    }
+  }
+
   async function load() {
     const status = filter.value;
     const query = status ? `?status=${encodeURIComponent(status)}` : "";
@@ -174,6 +218,7 @@
         return;
       }
       render(data.orders || []);
+      loadStats();
     } catch (error) {
       notify("网络错误，请刷新重试。");
     }

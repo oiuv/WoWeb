@@ -276,6 +276,14 @@ def admin_orders_api(environ, start):
     return api(start, 200, {"orders": portal.admin_orders(status)})
 
 
+def admin_orders_stats_api(environ, start):
+    try:
+        require_admin(environ)
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    return api(start, 200, {"stats": portal.admin_order_stats()})
+
+
 def admin_action(environ, start, action):
     try:
         session = require_admin(environ)
@@ -526,6 +534,8 @@ def application(environ, start):
         if method != "POST":
             return api(start, 405, {"message": "请使用充值表单提交。"}, [("Allow", "POST")])
         return recharge(environ, start)
+    if path == "/api/admin/orders/stats" and method == "GET":
+        return admin_orders_stats_api(environ, start)
     if path == "/api/admin/orders" and method == "GET":
         return admin_orders_api(environ, start)
     if path.startswith("/api/admin/orders/") and method == "POST":

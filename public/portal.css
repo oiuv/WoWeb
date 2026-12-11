@@ -498,3 +498,40 @@ body.ivy-modal-open { overflow: hidden; }
   .store-head__actions { width: 100%; }
   .store-head__actions .portal-button { flex: 1 1 0; }
 }
+
+/* ---------- 后台统计面板 ---------- */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-block: 4px 18px;
+}
+
+.admin-stats[hidden] { display: none; }
+
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--panel-deep);
+  border: 1px solid var(--line);
+}
+
+.admin-stat__label {
+  font-size: .74rem;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.admin-stat__value {
+  font-size: 1.18rem;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.admin-stat__hint {
+  font-size: .72rem;
+  color: #8c9a9c;
+}

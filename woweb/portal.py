@@ -429,6 +429,31 @@ def admin_orders(status=None, limit=200):
     return [dict(row) for row in rows]
 
 
+def admin_order_stats():
+    """Recharge totals for the admin dashboard (approved orders only)."""
+    with site_db.connection() as db:
+        row = db.execute(
+            """
+            SELECT
+                COUNT(*) AS total_orders,
+                COALESCE(SUM(amount_yuan), 0) AS total_yuan,
+                COALESCE(SUM(points), 0) AS total_points,
+                COALESCE(SUM(CASE WHEN date(created_at) = date('now', 'localtime') THEN amount_yuan ELSE 0 END), 0) AS today_yuan,
+                COALESCE(SUM(CASE WHEN date(created_at) = date('now', 'localtime') THEN 1 ELSE 0 END), 0) AS today_orders,
+                COALESCE(SUM(CASE WHEN strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now', 'localtime') THEN amount_yuan ELSE 0 END), 0) AS month_yuan,
+                COALESCE(SUM(CASE WHEN strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now', 'localtime') THEN 1 ELSE 0 END), 0) AS month_orders
+            FROM woweb_order
+            WHERE status = 'approved'
+            """
+        ).fetchone()
+        pending = db.execute(
+            "SELECT COUNT(*) FROM woweb_order WHERE status IN ('pending', 'approving')"
+        ).fetchone()[0]
+    result = {key: int(value or 0) for key, value in dict(row).items()}
+    result["pending"] = int(pending or 0)
+    return result
+
+
 def approve_order(order_id, operator, ip):
     """Credit the account once; safe against double clicks and crashes."""
     import pymysql
