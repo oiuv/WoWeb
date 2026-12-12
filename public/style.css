@@ -305,3 +305,17 @@ footer nav { font-size: .9rem; gap: 22px; }
   .bar nav .nav-section { display: block; }
   .bar nav .nav-action { color: var(--gold); }
 }
+/* PC 端：顶部导航随页面滚动固定 */
+@media (min-width: 761px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 10px 26px #00000059;
+  }
+
+  /* 锚点跳转时给固定导航留出空间 */
+  html {
+    scroll-padding-top: 96px;
+  }
+}
