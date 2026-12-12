@@ -45,7 +45,7 @@
           var link = document.querySelector("[data-session]");
           var reg = document.querySelector("[data-register]");
           if (link) {
-            link.textContent = name ? "我的" : "我的账号";
+            link.textContent = name ? "我的（" + name + "）" : "我的账号";
             link.href = "/account";
           }
           if (reg) reg.hidden = true;

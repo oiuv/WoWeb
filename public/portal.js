@@ -115,7 +115,7 @@
       .then((data) => {
         if (!data) return;
         sessionLinks.forEach((link) => {
-          link.textContent = data.username ? "我的" : "我的账号";
+          link.textContent = data.username ? `我的（${data.username}）` : "我的账号";
           link.href = "/account";
         });
         /* 已登录时不再显示注册入口 */
