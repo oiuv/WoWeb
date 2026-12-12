@@ -122,8 +122,8 @@
         document.querySelectorAll("[data-register]").forEach((link) => {
           link.hidden = true;
         });
-        /* 管理员：显示导航里的「管理」入口（不依赖各页面内联脚本） */
-        if (data.admin) {
+        /* 管理员：显示导航里的「管理」入口（以 /api/me 的 gm_level 为准） */
+        if (Number(data.gm_level) >= 3) {
           document.querySelectorAll("[data-admin]").forEach((link) => {
             link.hidden = false;
           });
