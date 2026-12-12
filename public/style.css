@@ -319,3 +319,14 @@ footer nav { font-size: .9rem; gap: 22px; }
     scroll-padding-top: 96px;
   }
 }
+
+/* 动作按钮（管理 / 我的）间距收紧，与前面的导航项保持正常间距 */
+.bar nav .nav-action + .nav-action {
+  margin-left: calc(14px - clamp(18px, 3vw, 42px));
+}
+
+@media (max-width: 760px) {
+  .bar nav .nav-action + .nav-action {
+    margin-left: 0;
+  }
+}
