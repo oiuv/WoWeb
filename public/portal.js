@@ -122,6 +122,12 @@
         document.querySelectorAll("[data-register]").forEach((link) => {
           link.hidden = true;
         });
+        /* 管理员：显示导航里的「管理」入口（不依赖各页面内联脚本） */
+        if (data.admin) {
+          document.querySelectorAll("[data-admin]").forEach((link) => {
+            link.hidden = false;
+          });
+        }
       })
       .catch(() => {});
   }
