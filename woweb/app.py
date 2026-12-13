@@ -358,9 +358,9 @@ def submit_bug(environ, start):
         return api(start, 401, {"message": "请先登录。"})
     if not allowed_origin(environ):
         return api(start, 403, {"message": "请从官网页面提交。"})
-    payload = read_json(environ, limit=8192)
+    payload = read_json(environ, limit=3 * 1024 * 1024)
     if not isinstance(payload, dict):
-        return api(start, 400, {"message": "提交内容格式有误。"})
+        return api(start, 400, {"message": "提交内容格式有误（截图过大？请压缩后重试）。"})
     try:
         bug = portal.create_bug(
             session, payload.get("category"), payload.get("title"), payload.get("detail"),

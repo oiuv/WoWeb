@@ -42,7 +42,7 @@ def main():
         options = {}
         if proxy := os.getenv("WOWEB_TRUSTED_PROXY"):
             options.update(trusted_proxy=proxy, trusted_proxy_headers={"x-forwarded-for", "x-forwarded-proto"})
-        serve(application, host=args.host, port=args.port, threads=8, max_request_body_size=4096, **options)
+        serve(application, host=args.host, port=args.port, threads=8, max_request_body_size=6 * 1024 * 1024, **options)
 
 
 if __name__ == "__main__":
