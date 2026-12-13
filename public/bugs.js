@@ -81,6 +81,26 @@
     });
   }
 
+  async function postJson(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (response.status === 413) {
+        data = { message: "截图太大，请压缩后再试（建议 2 MB 以内）。" };
+      } else {
+        data = { message: `请求失败（HTTP ${response.status}），请稍后再试。` };
+      }
+    }
+    return { response, data };
+  }
+
   function esc(text) {
     return String(text ?? "").replace(/[&<>"']/g, (ch) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -232,14 +252,12 @@
       button.disabled = true;
       commentMsg.textContent = "提交中…";
       try {
-        const response = await fetch("/api/bugs/comment", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bug_id: bug.id, body: text, character: me.default_character || "", image: commentImage }),
+        const { response, data } = await postJson("/api/bugs/comment", {
+          bug_id: bug.id,
+          body: text,
+          character: me.default_character || "",
+          image: commentImage,
         });
-        let data = {};
-        try { data = await response.json(); } catch (error) { data = {}; }
         if (response.status === 201) {
           box.value = "";
           commentImage = "";
@@ -365,14 +383,9 @@
     button.disabled = true;
     notify("");
     try {
-      const response = await fetch("/api/bugs", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, title, detail, character, contact, image: imageData }),
+      const { response, data } = await postJson("/api/bugs", {
+        category, title, detail, character, contact, image: imageData,
       });
-      let data = {};
-      try { data = await response.json(); } catch (error) { data = {}; }
       if (response.status === 201) {
         notify(`反馈已提交（编号 #${data.id}），已公开在下方列表。`, true);
         form.reset();
