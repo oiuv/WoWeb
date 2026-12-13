@@ -51,7 +51,7 @@
       const tr = document.createElement("tr");
       const title = (item.product_title || "").replace(/^Shop:\s*/i, "").trim() || item.entry_title || `#${item.product_id}`;
       tr.appendChild(cell(title));
-      const price = item.discount ? item.price * (100 - item.discount) / 100 : item.price;
+      const price = item.discount ? Math.floor(item.price * (100 - item.discount) / 100) : item.price;
       const priceText = Number.isInteger(price) ? `${price} 点` : `${price.toFixed(2)} 点`;
       tr.appendChild(cell(item.discount ? `${priceText}（原价 ${item.price} 点）` : priceText, "num"));
       tr.appendChild(cell(TYPE_LABEL[item.type] || String(item.type)));
