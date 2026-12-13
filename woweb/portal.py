@@ -787,9 +787,8 @@ BUG_STATUS = {
 
 BUG_IMAGE_DIR = site_db.DATA_DIR / "bug-images"
 
-# 公开议题与留言：需要账号下有 10 级以上角色，避免小号灌水
+# 公开议题与留言：只要求账号下有 10 级以上角色，其他不限
 BUG_COMMENT_MIN_LEVEL = 10
-BUG_COMMENT_DAILY_LIMIT = 10
 BUG_COMMENT_MAX = 500
 BUG_IMAGE_BYTES = 2 * 1024 * 1024
 
@@ -949,15 +948,6 @@ def add_bug_comment(session, bug_id, body, character="", gm_level=0):
         bug = db.execute("SELECT id FROM woweb_bug WHERE id = ?", (bug_id,)).fetchone()
         if not bug:
             raise LoginError("反馈不存在。", 404)
-        today = db.execute(
-            "SELECT COUNT(*) FROM woweb_bug_comment "
-            "WHERE account_id = ? AND created_at >= date('now','localtime')",
-            (session["account_id"],),
-        ).fetchone()[0]
-        if today >= BUG_COMMENT_DAILY_LIMIT:
-            raise LoginError(
-                f"今天的留言已达上限（{BUG_COMMENT_DAILY_LIMIT} 条），请明天再试。", 429
-            )
         cursor = db.execute(
             "INSERT INTO woweb_bug_comment (bug_id, account_id, username, character, body) "
             "VALUES (?, ?, ?, ?, ?)",
