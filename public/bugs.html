@@ -69,54 +69,6 @@
         </p>
         <p class="portal-help" id="loginHint" hidden>登录后才能提交反馈与留言。<a href="/login">去登录</a></p>
 
-        <form id="bugForm" novalidate>
-          <div class="portal-field" style="max-width:320px">
-            <label class="portal-label" for="category">问题分类</label>
-            <select class="portal-select" id="category" required>
-              <option value="quest">任务</option>
-              <option value="dungeon">副本 / 团本</option>
-              <option value="class">职业 / 技能</option>
-              <option value="item">物品 / 装备</option>
-              <option value="npc">NPC / 怪物</option>
-              <option value="other" selected>其他</option>
-            </select>
-          </div>
-
-          <div class="portal-field">
-            <label class="portal-label" for="title">标题</label>
-            <input class="portal-input" id="title" maxlength="60" required
-                   placeholder="一句话说明问题，例如：任务「返回诺达希尔」无法交任务">
-          </div>
-
-          <div class="portal-field">
-            <label class="portal-label" for="image">截图（可选）</label>
-            <input class="portal-input" id="image" type="file" accept="image/jpeg,image/png,image/webp">
-            <p class="portal-help" style="margin:6px 0 0">支持 JPG / PNG / WebP，自动压缩到 2 MB 以内；有截图更容易定位问题。</p>
-            <img id="imagePreview" alt="截图预览" hidden
-                 style="margin-top:10px;max-width:320px;border:1px solid var(--line);background:#fff">
-          </div>
-
-          <div class="portal-field">
-            <label class="portal-label" for="detail">详细描述</label>
-            <textarea class="portal-input" id="detail" rows="7" maxlength="2000" required
-                      placeholder="请写清楚：① 怎么触发的（步骤）② 期望发生什么 ③ 实际发生了什么 ④ 任务 ID / NPC 名字 / 物品名"></textarea>
-          </div>
-
-          <div style="display:flex;gap:18px;flex-wrap:wrap">
-            <div class="portal-field" style="flex:1;min-width:200px">
-              <label class="portal-label" for="character">相关角色（可选）</label>
-              <input class="portal-input" id="character" maxlength="24" placeholder="例如：雪风">
-            </div>
-            <div class="portal-field" style="flex:1;min-width:200px">
-              <label class="portal-label" for="contact">联系 QQ（可选）</label>
-              <input class="portal-input" id="contact" maxlength="40" placeholder="方便修复后通知你">
-            </div>
-          </div>
-
-          <button class="portal-button" id="submit" type="submit">提交反馈</button>
-          <p class="portal-message" id="message" hidden></p>
-        </form>
-
         <div class="portal-section">
             <h2>公开议题</h2>
             <p class="portal-help">
@@ -135,6 +87,53 @@
             <div class="issue-list" id="issueList"></div>
             <p class="portal-empty" id="issueEmpty" hidden>暂时没有符合条件的反馈。</p>
           </div>
+
+          <div class="portal-section">
+            <h2>提交反馈</h2>
+          <form id="bugForm" novalidate>
+            <div class="portal-field" style="max-width:320px">
+              <label class="portal-label" for="category">问题分类</label>
+              <select class="portal-select" id="category" required>
+                <option value="quest">任务</option>
+                <option value="dungeon">副本 / 团本</option>
+                <option value="class">职业 / 技能</option>
+                <option value="item">物品 / 装备</option>
+                <option value="npc">NPC / 怪物</option>
+                <option value="other" selected>其他</option>
+              </select>
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="title">标题</label>
+              <input class="portal-input" id="title" maxlength="60" required
+                     placeholder="一句话说明问题，例如：任务「返回诺达希尔」无法交任务">
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="image">截图（可选）</label>
+              <input class="portal-input" id="image" type="file" accept="image/jpeg,image/png,image/webp">
+              <p class="portal-help" style="margin:6px 0 0">支持 JPG / PNG / WebP，自动压缩到 2 MB 以内；有截图更容易定位问题。</p>
+              <img id="imagePreview" alt="截图预览" hidden
+                   style="margin-top:10px;max-width:320px;border:1px solid var(--line);background:#fff">
+            </div>
+            <div class="portal-field">
+              <label class="portal-label" for="detail">详细描述</label>
+              <textarea class="portal-input" id="detail" rows="7" maxlength="2000" required
+                        placeholder="请写清楚：① 怎么触发的（步骤）② 期望发生什么 ③ 实际发生了什么 ④ 任务 ID / NPC 名字 / 物品名"></textarea>
+            </div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap">
+              <div class="portal-field" style="flex:1;min-width:200px">
+                <label class="portal-label" for="character">相关角色（可选）</label>
+                <input class="portal-input" id="character" maxlength="24" placeholder="例如：雪风">
+              </div>
+              <div class="portal-field" style="flex:1;min-width:200px">
+                <label class="portal-label" for="contact">联系 QQ（可选）</label>
+                <input class="portal-input" id="contact" maxlength="40" placeholder="方便修复后通知你">
+              </div>
+            </div>
+            <button class="portal-button" id="submit" type="submit">提交反馈</button>
+            <p class="portal-message" id="message" hidden></p>
+          </form>
+          </div>
+
       </div>
     </div>
   </main>
