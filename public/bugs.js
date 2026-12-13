@@ -24,6 +24,8 @@
   let me = null;
   let bugs = [];
   let statusFilter = "";
+  let page = 1;
+  const PAGE_SIZE = 20;
 
   const MAX_SIDE = 1600;
   const MAX_BYTES = 1.8 * 1024 * 1024;
@@ -151,9 +153,49 @@
       const hay = `#${bug.id} ${bug.title} ${bug.character || ""} ${bug.detail || ""}`.toLowerCase();
       return hay.includes(keyword);
     });
+    const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (page > pages) page = pages;
+    const start = (page - 1) * PAGE_SIZE;
+    const visible = rows.slice(start, start + PAGE_SIZE);
     list.textContent = "";
-    rows.forEach((bug) => list.appendChild(issueCard(bug)));
+    visible.forEach((bug) => list.appendChild(issueCard(bug)));
     if (listEmpty) listEmpty.hidden = rows.length !== 0;
+    renderPager(rows.length, pages);
+  }
+
+  function renderPager(total, pages) {
+    const pager = document.getElementById("issuePager");
+    if (!pager) return;
+    pager.textContent = "";
+    if (!total) return;
+    const info = document.createElement("span");
+    info.className = "issue-pager-info";
+    info.textContent = `共 ${total} 条 · 第 ${page}/${pages} 页`;
+    pager.appendChild(info);
+    if (pages <= 1) return;
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "bug-chip";
+    prev.textContent = "上一页";
+    prev.disabled = page <= 1;
+    prev.addEventListener("click", () => { page -= 1; renderIssues(); });
+    pager.appendChild(prev);
+    for (let i = 1; i <= pages; i += 1) {
+      if (pages > 7 && Math.abs(i - page) > 2 && i !== 1 && i !== pages) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bug-chip" + (i === page ? " active" : "");
+      btn.textContent = String(i);
+      btn.addEventListener("click", () => { page = i; renderIssues(); });
+      pager.appendChild(btn);
+    }
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "bug-chip";
+    next.textContent = "下一页";
+    next.disabled = page >= pages;
+    next.addEventListener("click", () => { page += 1; renderIssues(); });
+    pager.appendChild(next);
   }
 
   function issueCard(bug) {
@@ -304,13 +346,14 @@
       const chip = event.target.closest(".bug-chip");
       if (!chip) return;
       statusFilter = chip.dataset.status || "";
+      page = 1;
       filters.querySelectorAll(".bug-chip").forEach((item) => {
         item.classList.toggle("active", item === chip);
       });
       loadIssues();
     });
   }
-  if (search) search.addEventListener("input", renderIssues);
+  if (search) search.addEventListener("input", () => { page = 1; renderIssues(); });
 
   fileInput?.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];

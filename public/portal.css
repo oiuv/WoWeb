@@ -743,3 +743,22 @@ body.ivy-modal-open { overflow: hidden; }
 .issue-comment-msg {
   margin-left: auto;
 }
+
+.issue-pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.issue-pager-info {
+  color: var(--muted);
+  font-size: .82rem;
+  margin-right: 6px;
+}
+
+.issue-pager .bug-chip:disabled {
+  opacity: .45;
+  cursor: default;
+}
