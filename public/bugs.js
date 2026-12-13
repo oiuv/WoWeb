@@ -172,7 +172,7 @@
           method: "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bug_id: bug.id, body: text }),
+          body: JSON.stringify({ bug_id: bug.id, body: text, character: me.default_character || "" }),
         });
         let data = {};
         try { data = await response.json(); } catch (error) { data = {}; }
