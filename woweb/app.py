@@ -435,14 +435,14 @@ def bug_comment_api(environ, start):
         return api(start, 401, {"message": "请先登录后再留言。"})
     if not allowed_origin(environ):
         return api(start, 403, {"message": "请从官网页面提交。"})
-    payload = read_json(environ, limit=4096)
+    payload = read_json(environ, limit=3 * 1024 * 1024)
     if not isinstance(payload, dict):
-        return api(start, 400, {"message": "留言格式有误。"})
+        return api(start, 400, {"message": "留言格式有误（截图过大？请压缩后重试）。"})
     try:
         gm = portal.gm_level(session["account_id"])
         comment = portal.add_bug_comment(
             session, payload.get("bug_id"), payload.get("body"),
-            payload.get("character", ""), gm,
+            payload.get("character", ""), gm, payload.get("image"),
         )
     except portal.LoginError as error:
         return api(start, error.status, {"message": str(error)})
@@ -450,6 +450,27 @@ def bug_comment_api(environ, start):
         LOG.error("Bug comment failed (%s)", type(error).__name__)
         return api(start, 503, {"message": "留言失败，请稍后再试。"})
     return api(start, 201, comment)
+
+
+def comment_image(environ, start):
+    """Serve a screenshot attached to a public comment."""
+    comment_id = ""
+    for part in environ.get("QUERY_STRING", "").split("&"):
+        key, _, value = part.partition("=")
+        if key == "id":
+            comment_id = value
+    if not comment_id.isdigit():
+        return api(start, 400, {"message": "参数有误。"})
+    with site_db.connection() as db:
+        row = db.execute("SELECT image FROM woweb_bug_comment WHERE id = ?", (int(comment_id),)).fetchone()
+    if not row or not row["image"]:
+        return api(start, 404, {"message": "截图不存在。"})
+    path = portal.BUG_IMAGE_DIR / row["image"]
+    if not path.is_file():
+        return api(start, 404, {"message": "截图文件缺失。"})
+    suffix = path.suffix.lower()
+    mime = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}.get(suffix, "application/octet-stream")
+    return respond(start, 200, mime, path.read_bytes(), cache="public, max-age=3600")
 
 
 def admin_bugs_api(environ, start):
@@ -579,6 +600,8 @@ def application(environ, start):
         return bug_comment_api(environ, start)
     if path == "/api/bugs/image" and method == "GET":
         return bug_image(environ, start)
+    if path == "/api/bugs/comment-image" and method == "GET":
+        return comment_image(environ, start)
     if path == "/api/admin/bugs" and method == "GET":
         return admin_bugs_api(environ, start)
     if path == "/api/admin/bugs/update" and method == "POST":

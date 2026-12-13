@@ -708,3 +708,23 @@ body.ivy-modal-open { overflow: hidden; }
   color: var(--muted);
   font-size: .82rem;
 }
+
+.issue-comment-file {
+  color: var(--muted);
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.issue-comment-file input[type="file"] {
+  margin-left: 6px;
+  font-size: .8rem;
+  max-width: 180px;
+}
+
+.issue-comment-preview {
+  margin-top: 8px;
+  max-width: 260px;
+  max-height: 180px;
+  border: 1px solid var(--line);
+  background: #fff;
+}

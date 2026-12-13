@@ -793,8 +793,8 @@ BUG_COMMENT_MAX = 500
 BUG_IMAGE_BYTES = 2 * 1024 * 1024
 
 
-def save_bug_image(bug_id, data_url):
-    """Accept a data:image/...;base64 payload, return the stored path."""
+def _save_image(stem, data_url):
+    """Accept a data:image/...;base64 payload, return the stored file name."""
     if not data_url:
         return None
     text = str(data_url)
@@ -820,9 +820,19 @@ def save_bug_image(bug_id, data_url):
     else:
         raise LoginError("只支持 JPG / PNG / WebP 截图。", 400)
     BUG_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
-    path = BUG_IMAGE_DIR / f"{bug_id}.{suffix}"
+    path = BUG_IMAGE_DIR / f"{stem}.{suffix}"
     path.write_bytes(blob)
     return path.name
+
+
+def save_bug_image(bug_id, data_url):
+    """Screenshot for a bug report (file name <bug_id>.<ext>)."""
+    return _save_image(str(bug_id), data_url)
+
+
+def save_comment_image(comment_id, data_url):
+    """Screenshot attached to a public comment (file name c<comment_id>.<ext>)."""
+    return _save_image(f"c{comment_id}", data_url)
 
 
 def create_bug(session, category, title, detail, character="", contact="", image=None, gm_level=0):
@@ -918,7 +928,7 @@ def public_bugs(status=None, limit=60):
         if ids:
             marks = ",".join("?" * len(ids))
             rows = db.execute(
-                "SELECT id, bug_id, username, character, body, created_at "
+                "SELECT id, bug_id, username, character, body, image, created_at "
                 f"FROM woweb_bug_comment WHERE bug_id IN ({marks}) ORDER BY bug_id, id",
                 tuple(ids),
             ).fetchall()
@@ -926,13 +936,16 @@ def public_bugs(status=None, limit=60):
                 comments.setdefault(row["bug_id"], []).append(dict(row))
     for bug in bugs:
         bug["comments"] = comments.get(bug["id"], [])
+        for comment in bug["comments"]:
+            image = comment.pop("image", None)
+            comment["image_url"] = f"/api/bugs/comment-image?id={comment['id']}" if image else None
         bug["comment_count"] = len(bug["comments"])
         bug["image_url"] = f"/api/bugs/image?id={bug['id']}" if bug.get("image") else None
         bug.pop("image", None)
     return bugs
 
 
-def add_bug_comment(session, bug_id, body, character="", gm_level=0):
+def add_bug_comment(session, bug_id, body, character="", gm_level=0, image=None):
     """Add a public reply to an issue; requires a level 10+ character."""
     try:
         bug_id = int(bug_id)
@@ -954,6 +967,9 @@ def add_bug_comment(session, bug_id, body, character="", gm_level=0):
             (bug_id, session["account_id"], session["username"], character, body),
         )
         comment_id = cursor.lastrowid
+        stored = save_comment_image(comment_id, image)
+        if stored:
+            db.execute("UPDATE woweb_bug_comment SET image = ? WHERE id = ?", (stored, comment_id))
     site_db.audit("bug_comment", actor=session["username"], target=str(bug_id),
                   detail=str(comment_id))
     return {"id": comment_id, "bug_id": bug_id}

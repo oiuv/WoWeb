@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS woweb_bug_comment (
     username   TEXT,
     character  TEXT,
     body       TEXT NOT NULL,
+    image      TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS ix_bug_comment ON woweb_bug_comment(bug_id, id);
@@ -122,6 +123,11 @@ BUG_MIGRATIONS = [
     ("image", "TEXT"),
 ]
 
+COMMENT_MIGRATIONS = [
+    # (column, definition) added to woweb_bug_comment after the first release
+    ("image", "TEXT"),
+]
+
 
 def initialise() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -138,6 +144,11 @@ def initialise() -> None:
             if column not in bug_columns:
                 db.execute(f"ALTER TABLE woweb_bug ADD COLUMN {column} {definition}")
                 LOG.info("Added woweb_bug.%s", column)
+        comment_columns = {row["name"] for row in db.execute("PRAGMA table_info(woweb_bug_comment)")}
+        for column, definition in COMMENT_MIGRATIONS:
+            if column not in comment_columns:
+                db.execute(f"ALTER TABLE woweb_bug_comment ADD COLUMN {column} {definition}")
+                LOG.info("Added woweb_bug_comment.%s", column)
     LOG.info("Site database ready at %s", DATABASE)
 
 

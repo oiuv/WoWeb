@@ -149,9 +149,13 @@
       `<form class="issue-comment-form">
          <textarea class="portal-input" rows="2" maxlength="500" placeholder="补充信息 / 追问（2–500 字）"></textarea>
          <div class="issue-comment-row">
+           <label class="issue-comment-file">附带截图（可选）
+             <input type="file" accept="image/jpeg,image/png,image/webp">
+           </label>
            <button class="portal-button" type="submit">留言</button>
            <span class="issue-comment-msg"></span>
          </div>
+         <img class="issue-comment-preview" alt="截图预览" hidden>
        </form>`;
 
     const comments = body.querySelector(".issue-comments");
@@ -163,11 +167,33 @@
            <span class="issue-comment-who">${esc(c.character || c.username || "玩家")}</span>
            <span class="issue-comment-at">${esc(c.created_at)}</span>
            <p>${esc(c.body).replace(/\n/g, "<br>")}</p>
+           ${c.image_url ? `<p><a class="issue-image-link" href="${esc(c.image_url)}" target="_blank" rel="noopener">查看截图</a></p>` : ""}
          </div>`).join("");
     }
 
     const commentForm = body.querySelector(".issue-comment-form");
     const commentMsg = body.querySelector(".issue-comment-msg");
+    const commentFile = commentForm.querySelector("input[type=file]");
+    const commentPreview = commentForm.querySelector(".issue-comment-preview");
+    let commentImage = "";
+    commentFile.addEventListener("change", async () => {
+      const file = commentFile.files && commentFile.files[0];
+      if (!file) {
+        commentImage = "";
+        if (commentPreview) commentPreview.hidden = true;
+        return;
+      }
+      try {
+        commentImage = await shrink(file);
+        if (commentPreview) {
+          commentPreview.src = commentImage;
+          commentPreview.hidden = false;
+        }
+      } catch (error) {
+        commentImage = "";
+        commentMsg.textContent = "图片处理失败，请换一张。";
+      }
+    });
     if (!me) {
       commentForm.querySelector("textarea").disabled = true;
       commentForm.querySelector("button").disabled = true;
@@ -194,12 +220,15 @@
           method: "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bug_id: bug.id, body: text, character: me.default_character || "" }),
+          body: JSON.stringify({ bug_id: bug.id, body: text, character: me.default_character || "", image: commentImage }),
         });
         let data = {};
         try { data = await response.json(); } catch (error) { data = {}; }
         if (response.status === 201) {
           box.value = "";
+          commentImage = "";
+          commentFile.value = "";
+          if (commentPreview) commentPreview.hidden = true;
           commentMsg.textContent = "已留言";
           await loadIssues();
         } else {
