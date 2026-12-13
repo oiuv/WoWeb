@@ -121,8 +121,10 @@
             </div>
             <div style="display:flex;gap:18px;flex-wrap:wrap">
               <div class="portal-field" style="flex:1;min-width:200px">
-                <label class="portal-label" for="character">相关角色（可选）</label>
-                <input class="portal-input" id="character" maxlength="24" placeholder="例如：雪风">
+                <label class="portal-label" for="character">相关角色（必选）</label>
+                <select class="portal-select" id="character" required>
+                  <option value="">请先登录</option>
+                </select>
               </div>
               <div class="portal-field" style="flex:1;min-width:200px">
                 <label class="portal-label" for="contact">联系 QQ（可选）</label>

@@ -838,6 +838,10 @@ def create_bug(session, category, title, detail, character="", contact="", image
     if not 10 <= len(detail) <= 2000:
         raise LoginError("详细描述须为 10–2000 个字。", 400)
     character = str(character or "").strip()[:24]
+    if not character:
+        raise LoginError("请选择相关角色。", 400)
+    if character not in {row["name"] for row in characters(session["account_id"])}:
+        raise LoginError("请选择你账号下的角色。", 400)
     contact = str(contact or "").strip()[:40]
 
     with site_db.connection() as db:

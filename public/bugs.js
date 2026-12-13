@@ -79,10 +79,32 @@
       me = null;
     }
     if (loginHint) loginHint.hidden = !!me;
-    const character = document.getElementById("character");
-    if (character && me && me.default_character && !character.value) {
-      character.value = me.default_character;
+    fillCharacters();
+  }
+
+  function fillCharacters() {
+    const select = document.getElementById("character");
+    if (!select) return;
+    select.textContent = "";
+    const chars = (me && me.characters) || [];
+    if (!chars.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = me ? "账号下没有角色" : "请先登录";
+      select.appendChild(option);
+      select.disabled = true;
+      return;
     }
+    select.disabled = false;
+    chars.forEach((row, index) => {
+      const option = document.createElement("option");
+      option.value = row.name;
+      option.textContent = `${row.name}（${row.level} 级）`;
+      if (row.name === me.default_character || (!me.default_character && index === 0)) {
+        option.selected = true;
+      }
+      select.appendChild(option);
+    });
   }
 
   function renderIssues() {
@@ -279,6 +301,10 @@
     const detail = document.getElementById("detail").value.trim();
     const character = document.getElementById("character").value.trim();
     const contact = document.getElementById("contact").value.trim();
+    if (!character) {
+      notify("请选择相关角色。");
+      return;
+    }
     if (title.length < 4) {
       notify("标题至少 4 个字。");
       return;
@@ -301,6 +327,7 @@
       if (response.status === 201) {
         notify(`反馈已提交（编号 #${data.id}），已公开在下方列表。`, true);
         form.reset();
+        fillCharacters();
         imageData = "";
         if (preview) preview.hidden = true;
         await loadIssues();
