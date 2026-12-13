@@ -9,7 +9,7 @@
   };
   const CATEGORY_LABEL = {
     quest: "任务", dungeon: "副本 / 团本", class: "职业 / 技能", item: "物品 / 装备",
-    npc: "NPC / 怪物", store: "商城 / 点数", client: "客户端 / 界面", other: "其他",
+    npc: "NPC / 怪物", store: "商城 / 充值", client: "客户端 / 界面", other: "其他",
   };
 
   const message = document.getElementById("message");
