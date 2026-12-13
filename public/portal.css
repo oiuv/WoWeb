@@ -560,3 +560,151 @@ body.ivy-modal-open { overflow: hidden; }
   font-size: .72rem;
   color: #8c9a9c;
 }
+
+/* ---------- BUG 公开议题 ---------- */
+.bug-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.bug-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 14px;
+  font: inherit;
+  font-size: .86rem;
+  cursor: pointer;
+}
+
+.bug-chip:hover {
+  color: var(--gold);
+  border-color: #796743;
+}
+
+.bug-chip.active {
+  color: #15100a;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.bug-search {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.issue-list {
+  display: grid;
+  gap: 10px;
+}
+
+.issue-card {
+  border: 1px solid var(--line);
+  background: #131a1d;
+}
+
+.issue-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.issue-head:hover,
+.issue-card.open .issue-head {
+  background: #162024;
+}
+
+.issue-id {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.issue-title {
+  flex: 1 1 240px;
+  font-weight: 600;
+}
+
+.issue-meta {
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.issue-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.issue-detail {
+  margin: 14px 0;
+  line-height: 1.8;
+}
+
+.issue-note {
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+  color: #dde3e2;
+}
+
+.issue-hint {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-left: 8px;
+}
+
+.issue-image-link {
+  color: var(--gold);
+}
+
+.issue-comments {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.issue-comment {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  font-size: .9rem;
+}
+
+.issue-comment-who {
+  color: var(--gold);
+}
+
+.issue-comment-at {
+  color: var(--muted);
+  font-size: .76rem;
+  margin-left: 8px;
+}
+
+.issue-comment p {
+  margin: 4px 0 0;
+}
+
+.issue-comment-form textarea {
+  width: 100%;
+}
+
+.issue-comment-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.issue-comment-msg {
+  color: var(--muted);
+  font-size: .82rem;
+}

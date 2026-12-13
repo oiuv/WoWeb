@@ -219,6 +219,9 @@ def me(environ, start):
     try:
         data = portal.snapshot(session)
         data["gm_level"] = portal.gm_level(session["account_id"])
+        chars = data.get("characters") or []
+        data["default_character"] = chars[0]["name"] if chars else ""
+        data["can_comment"] = portal.can_comment(session, data["gm_level"])
         data["logins"] = portal.login_history(session["account_id"])
         data["game_last_login"] = portal.game_last_login(session["account_id"])
     except Exception as error:  # noqa: BLE001
@@ -405,6 +408,50 @@ def my_bugs_api(environ, start):
     return api(start, 200, {"bugs": portal.my_bugs(session["account_id"])})
 
 
+def public_bugs_api(environ, start):
+    """公开议题列表：无需登录，所有人可见（不含截图与联系方式）。"""
+    status = ""
+    for part in environ.get("QUERY_STRING", "").split("&"):
+        key, _, value = part.partition("=")
+        if key == "status":
+            status = value
+    try:
+        bugs = portal.public_bugs(status or None)
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Public bug list failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "列表读取失败，请稍后再试。"})
+    session = current_session(environ)
+    gm = portal.gm_level(session["account_id"]) if session else 0
+    for bug in bugs:
+        bug["mine"] = bool(session) and bug.get("account_id") == session["account_id"]
+        bug["can_see_image"] = bug["mine"] or gm >= portal.ADMIN_GM_LEVEL
+        bug.pop("account_id", None)
+    return api(start, 200, {"bugs": bugs})
+
+
+def bug_comment_api(environ, start):
+    session = current_session(environ)
+    if not session:
+        return api(start, 401, {"message": "请先登录后再留言。"})
+    if not allowed_origin(environ):
+        return api(start, 403, {"message": "请从官网页面提交。"})
+    payload = read_json(environ, limit=4096)
+    if not isinstance(payload, dict):
+        return api(start, 400, {"message": "留言格式有误。"})
+    try:
+        gm = portal.gm_level(session["account_id"])
+        comment = portal.add_bug_comment(
+            session, payload.get("bug_id"), payload.get("body"),
+            payload.get("character", ""), gm,
+        )
+    except portal.LoginError as error:
+        return api(start, error.status, {"message": str(error)})
+    except Exception as error:  # noqa: BLE001
+        LOG.error("Bug comment failed (%s)", type(error).__name__)
+        return api(start, 503, {"message": "留言失败，请稍后再试。"})
+    return api(start, 201, comment)
+
+
 def admin_bugs_api(environ, start):
     try:
         require_admin(environ)
@@ -524,6 +571,12 @@ def application(environ, start):
         if method == "GET":
             return my_bugs_api(environ, start)
         return api(start, 405, {"message": "不支持的方法。"}, [("Allow", "GET, POST")])
+    if path == "/api/bugs/public" and method == "GET":
+        return public_bugs_api(environ, start)
+    if path == "/api/bugs/comment":
+        if method != "POST":
+            return api(start, 405, {"message": "请使用留言表单提交。"}, [("Allow", "POST")])
+        return bug_comment_api(environ, start)
     if path == "/api/bugs/image" and method == "GET":
         return bug_image(environ, start)
     if path == "/api/admin/bugs" and method == "GET":

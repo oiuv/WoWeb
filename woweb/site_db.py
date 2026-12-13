@@ -89,6 +89,17 @@ CREATE TABLE IF NOT EXISTS woweb_bug (
 CREATE INDEX IF NOT EXISTS ix_bug_account ON woweb_bug(account_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ix_bug_status ON woweb_bug(status, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS woweb_bug_comment (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    bug_id     INTEGER NOT NULL,
+    account_id INTEGER,
+    username   TEXT,
+    character  TEXT,
+    body       TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_bug_comment ON woweb_bug_comment(bug_id, id);
+
 CREATE TABLE IF NOT EXISTS woweb_audit (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     at         TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),

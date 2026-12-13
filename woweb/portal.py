@@ -786,6 +786,11 @@ BUG_STATUS = {
 
 
 BUG_IMAGE_DIR = site_db.DATA_DIR / "bug-images"
+
+# 公开议题与留言：需要账号下有 10 级以上角色，避免小号灌水
+BUG_COMMENT_MIN_LEVEL = 10
+BUG_COMMENT_DAILY_LIMIT = 10
+BUG_COMMENT_MAX = 500
 BUG_IMAGE_BYTES = 2 * 1024 * 1024
 
 
@@ -862,6 +867,106 @@ def my_bugs(account_id, limit=20):
             (account_id, limit),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def max_character_level(account_id):
+    """Highest character level on the account (0 when the stats DB is unreadable)."""
+    options = stats_configuration()
+    if options is None:
+        return 0
+    import pymysql
+
+    try:
+        with pymysql.connect(**options) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT MAX(level) FROM characters.characters WHERE account = %s",
+                    (account_id,),
+                )
+                row = cursor.fetchone()
+                return int(row[0]) if row and row[0] is not None else 0
+    except Exception:  # noqa: BLE001 - never break the public list on statistics
+        return 0
+
+
+def default_character(account_id):
+    """First character of the account (highest level, then name)."""
+    rows = characters(account_id)
+    return rows[0]["name"] if rows else ""
+
+
+def can_comment(session, gm_level=0):
+    """留言资格：管理员或账号下有 10 级以上角色。"""
+    if gm_level >= ADMIN_GM_LEVEL:
+        return True
+    return max_character_level(session["account_id"]) >= BUG_COMMENT_MIN_LEVEL
+
+
+def public_bugs(status=None, limit=60):
+    """Public issue list: every report with its comments, newest first."""
+    sql = ("SELECT id, account_id, username, category, title, detail, character, status, "
+           "       admin_note, created_at, updated_at, image FROM woweb_bug")
+    params = []
+    if status and status in BUG_STATUS:
+        sql += " WHERE status = ?"
+        params.append(status)
+    sql += " ORDER BY id DESC LIMIT ?"
+    params.append(limit)
+    comments = {}
+    with site_db.connection() as db:
+        bugs = [dict(row) for row in db.execute(sql, tuple(params))]
+        ids = [bug["id"] for bug in bugs]
+        if ids:
+            marks = ",".join("?" * len(ids))
+            rows = db.execute(
+                "SELECT id, bug_id, username, character, body, created_at "
+                f"FROM woweb_bug_comment WHERE bug_id IN ({marks}) ORDER BY bug_id, id",
+                tuple(ids),
+            ).fetchall()
+            for row in rows:
+                comments.setdefault(row["bug_id"], []).append(dict(row))
+    for bug in bugs:
+        bug["comments"] = comments.get(bug["id"], [])
+        bug["comment_count"] = len(bug["comments"])
+        bug["image_url"] = f"/api/bugs/image?id={bug['id']}" if bug.get("image") else None
+        bug.pop("image", None)
+    return bugs
+
+
+def add_bug_comment(session, bug_id, body, character="", gm_level=0):
+    """Add a public reply to an issue; requires a level 10+ character."""
+    try:
+        bug_id = int(bug_id)
+    except (TypeError, ValueError):
+        raise LoginError("反馈编号不合法。", 400)
+    if not can_comment(session, gm_level):
+        raise LoginError(f"留言需要在游戏里有 {BUG_COMMENT_MIN_LEVEL} 级以上的角色。", 403)
+    body = str(body or "").strip()
+    if not 2 <= len(body) <= BUG_COMMENT_MAX:
+        raise LoginError(f"留言须为 2–{BUG_COMMENT_MAX} 个字。", 400)
+    character = str(character or "").strip()[:24]
+    with site_db.connection() as db:
+        bug = db.execute("SELECT id FROM woweb_bug WHERE id = ?", (bug_id,)).fetchone()
+        if not bug:
+            raise LoginError("反馈不存在。", 404)
+        today = db.execute(
+            "SELECT COUNT(*) FROM woweb_bug_comment "
+            "WHERE account_id = ? AND created_at >= date('now','localtime')",
+            (session["account_id"],),
+        ).fetchone()[0]
+        if today >= BUG_COMMENT_DAILY_LIMIT:
+            raise LoginError(
+                f"今天的留言已达上限（{BUG_COMMENT_DAILY_LIMIT} 条），请明天再试。", 429
+            )
+        cursor = db.execute(
+            "INSERT INTO woweb_bug_comment (bug_id, account_id, username, character, body) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (bug_id, session["account_id"], session["username"], character, body),
+        )
+        comment_id = cursor.lastrowid
+    site_db.audit("bug_comment", actor=session["username"], target=str(bug_id),
+                  detail=str(comment_id))
+    return {"id": comment_id, "bug_id": bug_id}
 
 
 def admin_bugs(status=None, limit=200):

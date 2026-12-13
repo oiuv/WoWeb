@@ -1,10 +1,8 @@
-/* BUG 反馈页：提交与「我的反馈」列表 */
+/* BUG 反馈页：提交、公开议题列表与留言 */
 (() => {
   "use strict";
 
   const form = document.getElementById("bugForm");
-  if (!form) return;
-
   const STATUS_LABEL = {
     pending: "待处理", in_progress: "处理中", fixed: "已修复",
     wontfix: "无法复现", closed: "已关闭",
@@ -17,10 +15,25 @@
   const message = document.getElementById("message");
   const fileInput = document.getElementById("image");
   const preview = document.getElementById("imagePreview");
+  const loginHint = document.getElementById("loginHint");
+  const list = document.getElementById("issueList");
+  const listEmpty = document.getElementById("issueEmpty");
+  const search = document.getElementById("bugSearch");
+  const filters = document.getElementById("bugFilters");
   let imageData = "";
+  let me = null;
+  let bugs = [];
+  let statusFilter = "";
 
   const MAX_SIDE = 1600;
   const MAX_BYTES = 1.8 * 1024 * 1024;
+
+  function notify(text, ok = false) {
+    if (!message) return;
+    message.textContent = text;
+    message.hidden = !text;
+    message.classList.toggle("ok", !!ok);
+  }
 
   function shrink(file) {
     return new Promise((resolve, reject) => {
@@ -28,20 +41,23 @@
       reader.onerror = () => reject(new Error("读取失败"));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error("图片格式不支持"));
+        img.onerror = () => reject(new Error("图片无法解析"));
         img.onload = () => {
-          const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+          let { width, height } = img;
+          const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
           const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          let quality = 0.82;
-          let dataUrl = canvas.toDataURL("image/jpeg", quality);
-          while (dataUrl.length > MAX_BYTES && quality > 0.4) {
-            quality -= 0.12;
-            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          let quality = 0.9;
+          let out = canvas.toDataURL("image/jpeg", quality);
+          while (out.length * 0.75 > MAX_BYTES && quality > 0.4) {
+            quality -= 0.1;
+            out = canvas.toDataURL("image/jpeg", quality);
           }
-          resolve(dataUrl);
+          resolve(out);
         };
         img.src = reader.result;
       };
@@ -49,84 +65,194 @@
     });
   }
 
-  if (fileInput) {
-    fileInput.addEventListener("change", async () => {
-      imageData = "";
-      if (preview) preview.hidden = true;
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-        notify("只支持 JPG / PNG / WebP 截图。");
-        fileInput.value = "";
+  function esc(text) {
+    return String(text ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[ch]));
+  }
+
+  async function loadMe() {
+    try {
+      const response = await fetch("/api/me", { credentials: "same-origin", cache: "no-store" });
+      if (response.ok) me = await response.json();
+    } catch (error) {
+      me = null;
+    }
+    if (loginHint) loginHint.hidden = !!me;
+    const character = document.getElementById("character");
+    if (character && me && me.default_character && !character.value) {
+      character.value = me.default_character;
+    }
+  }
+
+  function renderIssues() {
+    if (!list) return;
+    const keyword = (search ? search.value : "").trim().toLowerCase();
+    const rows = bugs.filter((bug) => {
+      if (!keyword) return true;
+      const hay = `#${bug.id} ${bug.title} ${bug.character || ""} ${bug.detail || ""}`.toLowerCase();
+      return hay.includes(keyword);
+    });
+    list.textContent = "";
+    rows.forEach((bug) => list.appendChild(issueCard(bug)));
+    if (listEmpty) listEmpty.hidden = rows.length !== 0;
+  }
+
+  function issueCard(bug) {
+    const card = document.createElement("article");
+    card.className = "issue-card";
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "issue-head";
+    head.innerHTML =
+      `<span class="issue-id">#${bug.id}</span>` +
+      `<span class="portal-badge ${esc(bug.status)}">${esc(STATUS_LABEL[bug.status] || bug.status)}</span>` +
+      `<span class="issue-title">${esc(bug.title)}</span>` +
+      `<span class="issue-meta">${esc(CATEGORY_LABEL[bug.category] || bug.category)} · ` +
+      `${esc(bug.character || bug.username || "匿名")} · ${esc(bug.created_at)}` +
+      `${bug.comment_count ? ` · 💬 ${bug.comment_count}` : ""}</span>`;
+
+    const body = document.createElement("div");
+    body.className = "issue-body";
+    body.hidden = true;
+    body.innerHTML =
+      `<p class="issue-detail">${esc(bug.detail).replace(/\n/g, "<br>")}</p>` +
+      (bug.image_url && bug.can_see_image
+        ? `<p><a class="issue-image-link" href="${esc(bug.image_url)}" target="_blank" rel="noopener">查看截图</a>` +
+          `<span class="issue-hint">（截图仅提交者与管理员可见）</span></p>`
+        : "") +
+      (bug.admin_note ? `<p class="issue-note"><strong>管理员回复：</strong>${esc(bug.admin_note)}</p>` : "") +
+      `<div class="issue-comments"></div>` +
+      `<form class="issue-comment-form">
+         <textarea class="portal-input" rows="2" maxlength="500" placeholder="补充信息 / 追问（2–500 字）"></textarea>
+         <div class="issue-comment-row">
+           <button class="portal-button" type="submit">留言</button>
+           <span class="issue-comment-msg"></span>
+         </div>
+       </form>`;
+
+    const comments = body.querySelector(".issue-comments");
+    if (!bug.comments.length) {
+      comments.innerHTML = `<p class="issue-hint">还没有留言。</p>`;
+    } else {
+      comments.innerHTML = bug.comments.map((c) =>
+        `<div class="issue-comment">
+           <span class="issue-comment-who">${esc(c.character || c.username || "玩家")}</span>
+           <span class="issue-comment-at">${esc(c.created_at)}</span>
+           <p>${esc(c.body).replace(/\n/g, "<br>")}</p>
+         </div>`).join("");
+    }
+
+    const commentForm = body.querySelector(".issue-comment-form");
+    const commentMsg = body.querySelector(".issue-comment-msg");
+    if (!me) {
+      commentForm.querySelector("textarea").disabled = true;
+      commentForm.querySelector("button").disabled = true;
+      commentMsg.textContent = "登录后可留言";
+    } else if (!me.can_comment) {
+      commentForm.querySelector("textarea").disabled = true;
+      commentForm.querySelector("button").disabled = true;
+      commentMsg.textContent = "需要 10 级以上角色才能留言";
+    }
+
+    commentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const box = commentForm.querySelector("textarea");
+      const button = commentForm.querySelector("button");
+      const text = box.value.trim();
+      if (text.length < 2) {
+        commentMsg.textContent = "请至少写 2 个字。";
         return;
       }
+      button.disabled = true;
+      commentMsg.textContent = "提交中…";
       try {
-        imageData = await shrink(file);
-        if (preview) {
-          preview.src = imageData;
-          preview.hidden = false;
+        const response = await fetch("/api/bugs/comment", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bug_id: bug.id, body: text }),
+        });
+        let data = {};
+        try { data = await response.json(); } catch (error) { data = {}; }
+        if (response.status === 201) {
+          box.value = "";
+          commentMsg.textContent = "已留言";
+          await loadIssues();
+        } else {
+          commentMsg.textContent = data.message || "留言失败";
         }
       } catch (error) {
-        notify("截图处理失败，请换一张试试。");
-        fileInput.value = "";
+        commentMsg.textContent = "网络错误，请稍后再试。";
+      } finally {
+        button.disabled = false;
       }
     });
-  }
 
-  function notify(text, ok = false) {
-    if (!message) return;
-    message.textContent = text;
-    message.hidden = !text;
-    message.classList.toggle("ok", ok);
-  }
-
-  function cell(text, className) {
-    const td = document.createElement("td");
-    td.textContent = text;
-    if (className) td.className = className;
-    return td;
-  }
-
-  function render(rows) {
-    const table = document.getElementById("bugTable");
-    const empty = document.getElementById("bugEmpty");
-    const body = table.querySelector("tbody");
-    body.textContent = "";
-    rows.forEach((row) => {
-      const tr = document.createElement("tr");
-      tr.appendChild(cell(String(row.id), "num"));
-      tr.appendChild(cell(row.created_at));
-      tr.appendChild(cell(CATEGORY_LABEL[row.category] || row.category));
-      tr.appendChild(cell(row.title));
-      const status = document.createElement("td");
-      const badge = document.createElement("span");
-      badge.className = `portal-badge ${row.status}`;
-      badge.textContent = STATUS_LABEL[row.status] || row.status;
-      status.appendChild(badge);
-      tr.appendChild(status);
-      tr.appendChild(cell(row.admin_note || "—"));
-      body.appendChild(tr);
+    head.addEventListener("click", () => {
+      body.hidden = !body.hidden;
+      card.classList.toggle("open", !body.hidden);
     });
-    table.hidden = rows.length === 0;
-    empty.hidden = rows.length !== 0;
+
+    card.appendChild(head);
+    card.appendChild(body);
+    return card;
   }
 
-  async function loadMine() {
+  async function loadIssues() {
     try {
-      const response = await fetch("/api/bugs", { credentials: "same-origin", cache: "no-store" });
-      if (response.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
+      const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
+      const response = await fetch(`/api/bugs/public${query}`, { cache: "no-store" });
       const data = await response.json();
-      if (response.ok) render(data.bugs || []);
+      if (response.ok) {
+        bugs = data.bugs || [];
+        renderIssues();
+      }
     } catch (error) {
       /* 忽略 */
     }
   }
 
-  form.addEventListener("submit", async (event) => {
+  if (filters) {
+    filters.addEventListener("click", (event) => {
+      const chip = event.target.closest(".bug-chip");
+      if (!chip) return;
+      statusFilter = chip.dataset.status || "";
+      filters.querySelectorAll(".bug-chip").forEach((item) => {
+        item.classList.toggle("active", item === chip);
+      });
+      loadIssues();
+    });
+  }
+  if (search) search.addEventListener("input", renderIssues);
+
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      imageData = "";
+      if (preview) preview.hidden = true;
+      return;
+    }
+    try {
+      imageData = await shrink(file);
+      if (preview) {
+        preview.src = imageData;
+        preview.hidden = false;
+      }
+    } catch (error) {
+      imageData = "";
+      if (preview) preview.hidden = true;
+      notify("图片处理失败，可换一张试试。");
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!me) {
+      notify("请先登录后再提交反馈。");
+      return;
+    }
     const button = document.getElementById("submit");
     const category = document.getElementById("category").value;
     const title = document.getElementById("title").value.trim();
@@ -151,17 +277,13 @@
         body: JSON.stringify({ category, title, detail, character, contact, image: imageData }),
       });
       let data = {};
-      try {
-        data = await response.json();
-      } catch (error) {
-        data = {};
-      }
+      try { data = await response.json(); } catch (error) { data = {}; }
       if (response.status === 201) {
-        notify(`反馈已提交（编号 #${data.id}），管理员会跟进处理。`, true);
+        notify(`反馈已提交（编号 #${data.id}），已公开在下方列表。`, true);
         form.reset();
         imageData = "";
         if (preview) preview.hidden = true;
-        loadMine();
+        await loadIssues();
       } else {
         notify(data.message || "提交失败，请稍后再试。");
       }
@@ -172,5 +294,8 @@
     }
   });
 
-  loadMine();
+  (async () => {
+    await loadMe();
+    await loadIssues();
+  })();
 })();
