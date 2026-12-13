@@ -35,13 +35,25 @@
     message.classList.toggle("ok", !!ok);
   }
 
-  function shrink(file) {
+  function readRaw(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("读取失败"));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function shrink(file) {
+    // 小图直接原样上传，避免个别浏览器 canvas 解码失败
+    if (file.size <= 2 * 1024 * 1024 && /^image\/(png|jpeg|webp)$/.test(file.type)) {
+      return await readRaw(file);
+    }
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("读取失败"));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error("图片无法解析"));
         img.onload = () => {
           let { width, height } = img;
           const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
@@ -58,6 +70,10 @@
             out = canvas.toDataURL("image/jpeg", quality);
           }
           resolve(out);
+        };
+        img.onerror = () => {
+          // 解码失败时退回原图（服务端仍会校验格式与大小）
+          readRaw(file).then(resolve).catch(reject);
         };
         img.src = reader.result;
       };
