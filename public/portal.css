@@ -219,6 +219,31 @@
   color: #e0a9a9;
 }
 
+/* BUG 反馈的 5 种状态，各自不同颜色 */
+.portal-badge.fixed {
+  border-color: #3f6b4a;
+  color: #9fd8ae;
+  background: #16241a;
+}
+
+.portal-badge.in_progress {
+  border-color: #3b5b7a;
+  color: #a8cbe8;
+  background: #14202b;
+}
+
+.portal-badge.wontfix {
+  border-color: #5d4a7a;
+  color: #c9aee8;
+  background: #1c1628;
+}
+
+.portal-badge.closed {
+  border-color: #465052;
+  color: #a9b4b6;
+  background: #141b1e;
+}
+
 .portal-scroll {
   overflow-x: auto;
 }
