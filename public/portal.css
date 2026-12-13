@@ -728,3 +728,18 @@ body.ivy-modal-open { overflow: hidden; }
   border: 1px solid var(--line);
   background: #fff;
 }
+
+/* BUG 表单：提交按钮居中 */
+.bug-submit {
+  display: block;
+  margin: 22px auto 0;
+}
+
+/* 留言行：左侧截图附件，右侧提交按钮 */
+.issue-comment-row {
+  justify-content: flex-start;
+}
+
+.issue-comment-msg {
+  margin-left: auto;
+}

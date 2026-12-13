@@ -152,8 +152,8 @@
            <label class="issue-comment-file">附带截图（可选）
              <input type="file" accept="image/jpeg,image/png,image/webp">
            </label>
-           <button class="portal-button" type="submit">留言</button>
            <span class="issue-comment-msg"></span>
+           <button class="portal-button" type="submit">留言</button>
          </div>
          <img class="issue-comment-preview" alt="截图预览" hidden>
        </form>`;
@@ -326,6 +326,10 @@
     }
     const button = document.getElementById("submit");
     const category = document.getElementById("category").value;
+    if (!category) {
+      notify("请先选择问题分类。");
+      return;
+    }
     const title = document.getElementById("title").value.trim();
     const detail = document.getElementById("detail").value.trim();
     const character = document.getElementById("character").value.trim();

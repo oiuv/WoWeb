@@ -94,12 +94,15 @@
             <div class="portal-field" style="max-width:320px">
               <label class="portal-label" for="category">问题分类</label>
               <select class="portal-select" id="category" required>
+                <option value="" selected>请选择分类</option>
                 <option value="quest">任务</option>
                 <option value="dungeon">副本 / 团本</option>
                 <option value="class">职业 / 技能</option>
                 <option value="item">物品 / 装备</option>
                 <option value="npc">NPC / 怪物</option>
-                <option value="other" selected>其他</option>
+                <option value="store">商城 / 点数</option>
+                <option value="client">客户端 / 界面</option>
+                <option value="other">其他</option>
               </select>
             </div>
             <div class="portal-field">
@@ -132,7 +135,7 @@
                 <input class="portal-input" id="contact" maxlength="40" placeholder="方便修复后通知你">
               </div>
             </div>
-            <button class="portal-button" id="submit" type="submit">提交反馈</button>
+            <button class="portal-button bug-submit" id="submit" type="submit">提交反馈</button>
             <p class="portal-message" id="message" hidden></p>
           </form>
           </div>

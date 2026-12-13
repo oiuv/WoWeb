@@ -774,6 +774,8 @@ BUG_CATEGORIES = {
     "class": "职业 / 技能",
     "item": "物品 / 装备",
     "npc": "NPC / 怪物",
+    "store": "商城 / 点数",
+    "client": "客户端 / 界面",
     "other": "其他",
 }
 BUG_STATUS = {
