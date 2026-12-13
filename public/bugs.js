@@ -247,10 +247,30 @@
     }
   });
 
+  function applySubmitPermission() {
+    const button = document.getElementById("submit");
+    if (!button) return;
+    if (!me) {
+      button.disabled = true;
+      notify("登录后才能提交反馈与留言。");
+      return;
+    }
+    if (!me.can_comment) {
+      button.disabled = true;
+      notify("提交反馈需要在游戏里有 10 级以上的角色。");
+      return;
+    }
+    button.disabled = false;
+  }
+
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!me) {
       notify("请先登录后再提交反馈。");
+      return;
+    }
+    if (!me.can_comment) {
+      notify("提交反馈需要在游戏里有 10 级以上的角色。");
       return;
     }
     const button = document.getElementById("submit");
@@ -296,6 +316,7 @@
 
   (async () => {
     await loadMe();
+    applySubmitPermission();
     await loadIssues();
   })();
 })();

@@ -365,7 +365,7 @@ def submit_bug(environ, start):
         bug = portal.create_bug(
             session, payload.get("category"), payload.get("title"), payload.get("detail"),
             payload.get("character", ""), payload.get("contact", ""),
-            payload.get("image"),
+            payload.get("image"), portal.gm_level(session["account_id"]),
         )
     except portal.LoginError as error:
         return api(start, error.status, {"message": str(error)})

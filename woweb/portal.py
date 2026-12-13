@@ -825,7 +825,9 @@ def save_bug_image(bug_id, data_url):
     return path.name
 
 
-def create_bug(session, category, title, detail, character="", contact="", image=None):
+def create_bug(session, category, title, detail, character="", contact="", image=None, gm_level=0):
+    if gm_level < ADMIN_GM_LEVEL and max_character_level(session["account_id"]) < BUG_COMMENT_MIN_LEVEL:
+        raise LoginError(f"提交反馈需要在游戏里有 {BUG_COMMENT_MIN_LEVEL} 级以上的角色。", 403)
     category = str(category or "").strip()
     if category not in BUG_CATEGORIES:
         raise LoginError("请选择问题分类。", 400)
@@ -839,12 +841,6 @@ def create_bug(session, category, title, detail, character="", contact="", image
     contact = str(contact or "").strip()[:40]
 
     with site_db.connection() as db:
-        today = db.execute(
-            "SELECT COUNT(*) FROM woweb_bug WHERE account_id = ? AND created_at >= date('now','localtime')",
-            (session["account_id"],),
-        ).fetchone()[0]
-        if today >= 5:
-            raise LoginError("今天提交的反馈已达上限（5 条），请明天再试。", 429)
         cursor = db.execute(
             "INSERT INTO woweb_bug (account_id, username, category, title, detail, character, contact) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)",
