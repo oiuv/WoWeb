@@ -1,0 +1,330 @@
+{
+  "version": "1.60.1.71309",
+  "generated": "2026-12-15",
+  "categories": [
+    {
+      "slug": "world",
+      "label": "世界与宇宙",
+      "items": [
+        {
+          "title": "艾泽拉斯",
+          "mapId": 947,
+          "file": "947.png"
+        }
+      ]
+    },
+    {
+      "slug": "eastern-kingdoms",
+      "label": "东部王国",
+      "items": [
+        {
+          "title": "东部王国",
+          "mapId": 1415,
+          "file": "1415.png"
+        },
+        {
+          "title": "奥特兰克山脉",
+          "mapId": 1416,
+          "file": "1416.png"
+        },
+        {
+          "title": "阿拉希高地",
+          "mapId": 1417,
+          "file": "1417.png"
+        },
+        {
+          "title": "荒芜之地",
+          "mapId": 1418,
+          "file": "1418.png"
+        },
+        {
+          "title": "诅咒之地",
+          "mapId": 1419,
+          "file": "1419.png"
+        },
+        {
+          "title": "提瑞斯法林地",
+          "mapId": 1420,
+          "file": "1420.png"
+        },
+        {
+          "title": "银松森林",
+          "mapId": 1421,
+          "file": "1421.png"
+        },
+        {
+          "title": "西瘟疫之地",
+          "mapId": 1422,
+          "file": "1422.png"
+        },
+        {
+          "title": "东瘟疫之地",
+          "mapId": 1423,
+          "file": "1423.png"
+        },
+        {
+          "title": "希尔斯布莱德丘陵",
+          "mapId": 1424,
+          "file": "1424.png"
+        },
+        {
+          "title": "辛特兰",
+          "mapId": 1425,
+          "file": "1425.png"
+        },
+        {
+          "title": "丹莫罗",
+          "mapId": 1426,
+          "file": "1426.png"
+        },
+        {
+          "title": "灼热峡谷",
+          "mapId": 1427,
+          "file": "1427.png"
+        },
+        {
+          "title": "燃烧平原",
+          "mapId": 1428,
+          "file": "1428.png"
+        },
+        {
+          "title": "艾尔文森林",
+          "mapId": 1429,
+          "file": "1429.png"
+        },
+        {
+          "title": "逆风小径",
+          "mapId": 1430,
+          "file": "1430.png"
+        },
+        {
+          "title": "暮色森林",
+          "mapId": 1431,
+          "file": "1431.png"
+        },
+        {
+          "title": "洛克莫丹",
+          "mapId": 1432,
+          "file": "1432.png"
+        },
+        {
+          "title": "赤脊山",
+          "mapId": 1433,
+          "file": "1433.png"
+        },
+        {
+          "title": "荆棘谷",
+          "mapId": 1434,
+          "file": "1434.png"
+        },
+        {
+          "title": "悲伤沼泽",
+          "mapId": 1435,
+          "file": "1435.png"
+        },
+        {
+          "title": "西部荒野",
+          "mapId": 1436,
+          "file": "1436.png"
+        },
+        {
+          "title": "湿地",
+          "mapId": 1437,
+          "file": "1437.png"
+        },
+        {
+          "title": "暴风城",
+          "mapId": 1453,
+          "file": "1453.png"
+        },
+        {
+          "title": "铁炉堡",
+          "mapId": 1455,
+          "file": "1455.png"
+        },
+        {
+          "title": "幽暗城",
+          "mapId": 1458,
+          "file": "1458.png"
+        },
+        {
+          "title": "奥特兰克山谷",
+          "mapId": 1459,
+          "file": "1459.png"
+        },
+        {
+          "title": "阿拉希盆地",
+          "mapId": 1461,
+          "file": "1461.png"
+        },
+        {
+          "title": "东部王国",
+          "mapId": 1463,
+          "file": "1463.png"
+        },
+        {
+          "title": "河林",
+          "mapId": 2548,
+          "file": "2548.png"
+        }
+      ]
+    },
+    {
+      "slug": "kalimdor",
+      "label": "卡利姆多",
+      "items": [
+        {
+          "title": "杜隆塔尔",
+          "mapId": 1411,
+          "file": "1411.png"
+        },
+        {
+          "title": "莫高雷",
+          "mapId": 1412,
+          "file": "1412.png"
+        },
+        {
+          "title": "贫瘠之地",
+          "mapId": 1413,
+          "file": "1413.png"
+        },
+        {
+          "title": "卡利姆多",
+          "mapId": 1414,
+          "file": "1414.png"
+        },
+        {
+          "title": "泰达希尔",
+          "mapId": 1438,
+          "file": "1438.png"
+        },
+        {
+          "title": "黑海岸",
+          "mapId": 1439,
+          "file": "1439.png"
+        },
+        {
+          "title": "灰谷",
+          "mapId": 1440,
+          "file": "1440.png"
+        },
+        {
+          "title": "千针石林",
+          "mapId": 1441,
+          "file": "1441.png"
+        },
+        {
+          "title": "石爪山脉",
+          "mapId": 1442,
+          "file": "1442.png"
+        },
+        {
+          "title": "凄凉之地",
+          "mapId": 1443,
+          "file": "1443.png"
+        },
+        {
+          "title": "菲拉斯",
+          "mapId": 1444,
+          "file": "1444.png"
+        },
+        {
+          "title": "尘泥沼泽",
+          "mapId": 1445,
+          "file": "1445.png"
+        },
+        {
+          "title": "塔纳利斯",
+          "mapId": 1446,
+          "file": "1446.png"
+        },
+        {
+          "title": "艾萨拉",
+          "mapId": 1447,
+          "file": "1447.png"
+        },
+        {
+          "title": "费伍德森林",
+          "mapId": 1448,
+          "file": "1448.png"
+        },
+        {
+          "title": "安戈洛环形山",
+          "mapId": 1449,
+          "file": "1449.png"
+        },
+        {
+          "title": "月光林地",
+          "mapId": 1450,
+          "file": "1450.png"
+        },
+        {
+          "title": "希利苏斯",
+          "mapId": 1451,
+          "file": "1451.png"
+        },
+        {
+          "title": "冬泉谷",
+          "mapId": 1452,
+          "file": "1452.png"
+        },
+        {
+          "title": "奥格瑞玛",
+          "mapId": 1454,
+          "file": "1454.png"
+        },
+        {
+          "title": "雷霆崖",
+          "mapId": 1456,
+          "file": "1456.png"
+        },
+        {
+          "title": "达纳苏斯",
+          "mapId": 1457,
+          "file": "1457.png"
+        },
+        {
+          "title": "战歌峡谷",
+          "mapId": 1460,
+          "file": "1460.png"
+        },
+        {
+          "title": "卡利姆多",
+          "mapId": 1464,
+          "file": "1464.png"
+        },
+        {
+          "title": "海加尔山",
+          "mapId": 2482,
+          "file": "2482.png"
+        },
+        {
+          "title": "暗矛群岛",
+          "mapId": 2524,
+          "file": "2524.png"
+        },
+        {
+          "title": "辛德拉",
+          "mapId": 2652,
+          "file": "2652.png"
+        }
+      ]
+    },
+    {
+      "slug": "other",
+      "label": "其他区域",
+      "items": [
+        {
+          "title": "泽风岛",
+          "mapId": 2521,
+          "file": "2521.png"
+        },
+        {
+          "title": "泽风岛",
+          "mapId": 2665,
+          "file": "2665.png"
+        }
+      ]
+    }
+  ]
+}
