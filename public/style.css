@@ -223,20 +223,21 @@ footer nav { font-size: .9rem; gap: 22px; }
 .stat-label { font-size: .82rem; color: var(--muted); letter-spacing: .08em; }
 .faction-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 28px); padding: 18px 20px; margin-bottom: 18px; background: var(--panel-deep); border: 1px solid #2a353b; border-radius: 10px; }
 .faction-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.faction-side--horde { align-items: flex-end; text-align: right; }
+.faction-side--alliance { align-items: flex-end; text-align: right; }
+.faction-side--horde { align-items: flex-start; text-align: left; }
 .faction-name { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; letter-spacing: .14em; }
 .faction-side--alliance .faction-name { color: #7db6ea; }
 .faction-side--horde .faction-name { color: #e37a6d; }
-.faction-count { font-family: var(--serif); font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.05; }
-.faction-side--alliance .faction-count { color: #a9d0f2; }
-.faction-side--horde .faction-count { color: #f0aaa0; }
+.faction-line { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.05; }
+.faction-count, .faction-share { font-family: inherit; font-size: inherit; line-height: inherit; }
+.faction-side--alliance .faction-line { color: #a9d0f2; }
+.faction-side--horde .faction-line { color: #f0aaa0; }
 .faction-meta { color: var(--muted); font-size: .8rem; }
-.faction-share { color: var(--muted); font-size: .78rem; }
 .faction-meter { display: block; width: 100%; height: 6px; margin-top: 4px; background: #1e282d; border-radius: 99px; overflow: hidden; }
 .faction-meter-fill { display: block; width: 0; height: 100%; border-radius: 99px; transition: width .5s ease; }
 .faction-side--alliance .faction-meter-fill { background: linear-gradient(90deg, #3f7fbc, #8ac0f0); }
-.faction-side--horde .faction-meter-fill { background: linear-gradient(270deg, #a83c31, #e08074); }
-.faction-side--horde .faction-meter { direction: rtl; }
+.faction-side--horde .faction-meter-fill { background: linear-gradient(90deg, #a83c31, #e08074); }
+.faction-side--alliance .faction-meter { direction: rtl; }
 .faction-vs { font-family: var(--serif); font-weight: 700; font-size: clamp(1.7rem, 3.6vw, 2.7rem); line-height: 1; color: var(--gold); letter-spacing: .04em; text-shadow: 0 0 18px rgba(228, 198, 140, .22); }
 .faction-neutral { color: var(--muted); font-size: .82rem; margin: -8px 0 18px; text-align: center; }
 @media (max-width: 560px) {
