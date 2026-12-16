@@ -231,6 +231,7 @@ footer nav { font-size: .9rem; gap: 22px; }
 .faction-side--alliance .faction-count { color: #a9d0f2; }
 .faction-side--horde .faction-count { color: #f0aaa0; }
 .faction-meta { color: var(--muted); font-size: .8rem; }
+.faction-share { color: var(--muted); font-size: .78rem; }
 .faction-meter { display: block; width: 100%; height: 6px; margin-top: 4px; background: #1e282d; border-radius: 99px; overflow: hidden; }
 .faction-meter-fill { display: block; width: 0; height: 100%; border-radius: 99px; transition: width .5s ease; }
 .faction-side--alliance .faction-meter-fill { background: linear-gradient(90deg, #3f7fbc, #8ac0f0); }
