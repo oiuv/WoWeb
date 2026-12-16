@@ -181,6 +181,8 @@ const playtimeList = document.querySelector("[data-playtime]");
 const classList = document.querySelector("[data-classes]");
 const levelList = document.querySelector("[data-levels]");
 const raceList = document.querySelector("[data-races]");
+const factionBoard = document.querySelector(".faction-versus");
+const factionNeutral = document.querySelector(".faction-neutral");
 const classNames = {
   1: "战士", 2: "圣骑士", 3: "猎人", 4: "潜行者", 5: "牧师", 6: "死亡骑士",
   7: "萨满", 8: "法师", 9: "术士", 10: "武僧", 11: "德鲁伊",
@@ -283,6 +285,37 @@ async function refreshServerStats() {
     const bots = data.online_bots.toLocaleString("zh-CN");
     const created = (data.player_characters || 0).toLocaleString("zh-CN");
     statsNote.textContent = `在线角色中有 ${bots} 个小号/机器人；玩家累计创建角色 ${created} 个。近 7 天活跃玩家 ${Number(data.active_accounts_7d || 0).toLocaleString("zh-CN")} 人，新增账号 ${Number(data.new_accounts_7d || 0).toLocaleString("zh-CN")} 个。`;
+  }
+  if (data.factions) {
+    const alliance = data.factions.alliance || {};
+    const horde = data.factions.horde || {};
+    const neutral = data.factions.neutral || {};
+    const chosen = (alliance.characters || 0) + (horde.characters || 0);
+    const share = (count) => (chosen ? Math.round(((count || 0) / chosen) * 1000) / 10 : 0);
+    const labels = {
+      "alliance-characters": (alliance.characters || 0).toLocaleString("zh-CN"),
+      "alliance-online": (alliance.online || 0).toLocaleString("zh-CN"),
+      "alliance-share": `${share(alliance.characters)}%`,
+      "horde-characters": (horde.characters || 0).toLocaleString("zh-CN"),
+      "horde-online": (horde.online || 0).toLocaleString("zh-CN"),
+      "horde-share": `${share(horde.characters)}%`,
+      "neutral-characters": (neutral.characters || 0).toLocaleString("zh-CN"),
+      "neutral-online": (neutral.online || 0).toLocaleString("zh-CN"),
+    };
+    for (const element of document.querySelectorAll("[data-faction]")) {
+      const key = element.dataset.faction;
+      if (key.endsWith("-bar")) {
+        element.style.width = `${share(key.startsWith("alliance") ? alliance.characters : horde.characters)}%`;
+      } else if (key in labels) {
+        element.textContent = labels[key];
+      }
+    }
+    if (factionBoard) {
+      factionBoard.hidden = false;
+    }
+    if (factionNeutral) {
+      factionNeutral.hidden = false;
+    }
   }
   fillRanking(rankingList, data.top_players || [], (row) => {
     const parts = [`Lv.${row.level}`, races[row.race_id] ?? "", classNames[row.class_id] ?? ""];

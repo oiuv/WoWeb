@@ -128,6 +128,22 @@
           <span class="stat-label">公会</span>
         </div>
       </div>
+      <div class="faction-versus" data-factions hidden aria-label="阵营对比：联盟与部落的玩家角色数">
+        <div class="faction-side faction-side--alliance">
+          <span class="faction-name">联盟</span>
+          <span class="faction-count" data-faction="alliance-characters">-</span>
+          <span class="faction-meta">角色 · <span data-faction="alliance-online">-</span> 在线 · <span data-faction="alliance-share">-</span></span>
+          <span class="faction-meter" aria-hidden="true"><span class="faction-meter-fill" data-faction="alliance-bar"></span></span>
+        </div>
+        <div class="faction-vs" aria-hidden="true">VS</div>
+        <div class="faction-side faction-side--horde">
+          <span class="faction-name">部落</span>
+          <span class="faction-count" data-faction="horde-characters">-</span>
+          <span class="faction-meta">角色 · <span data-faction="horde-online">-</span> 在线 · <span data-faction="horde-share">-</span></span>
+          <span class="faction-meter" aria-hidden="true"><span class="faction-meter-fill" data-faction="horde-bar"></span></span>
+        </div>
+      </div>
+      <p class="faction-neutral" data-factions-neutral hidden>未选择阵营的熊猫人：<span data-faction="neutral-characters">-</span> 个角色（<span data-faction="neutral-online">-</span> 在线）</p>
       <p class="stats-note" data-note></p>
       <div class="stats-panels">
         <details class="bot-guide-details">

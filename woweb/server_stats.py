@@ -76,6 +76,20 @@ GROUP BY race_id
 ORDER BY characters DESC
 """
 
+FACTION_DISTRIBUTION_SQL = """
+SELECT CASE
+    WHEN c.race IN (1, 3, 4, 7, 11, 22, 25) THEN 'alliance'
+    WHEN c.race IN (2, 5, 6, 8, 9, 10, 26) THEN 'horde'
+    ELSE 'neutral' END AS faction,
+    COUNT(*) AS characters,
+    SUM(c.online = 1) AS online
+FROM characters.characters c
+JOIN auth.account a ON a.id = c.account
+WHERE a.username NOT LIKE 'RNDBOT%'
+  AND c.race IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 24, 25, 26)
+GROUP BY faction
+"""
+
 LEVEL_BUCKETS_SQL = """
 SELECT CASE
     WHEN c.level >= 90 THEN '90 级（满级）'
@@ -164,6 +178,8 @@ def collect(options):
             class_rows = sql.fetchall()
             sql.execute(RACE_DISTRIBUTION_SQL)
             race_rows = sql.fetchall()
+            sql.execute(FACTION_DISTRIBUTION_SQL)
+            faction_rows = sql.fetchall()
             sql.execute(LEVEL_BUCKETS_SQL)
             level_rows = sql.fetchall()
             sql.execute(ACTIVE_7D_SQL)
@@ -172,6 +188,13 @@ def collect(options):
             new_accounts_7d = sql.fetchone()[0]
 
     counts = {label: int(characters) for label, characters in level_rows}
+    factions = {name: {"characters": 0, "online": 0} for name in ("alliance", "horde", "neutral")}
+    for faction, faction_characters, faction_online in faction_rows:
+        if faction in factions:
+            factions[faction] = {
+                "characters": int(faction_characters or 0),
+                "online": int(faction_online or 0),
+            }
     return {
         "accounts": int(accounts),
         "characters": int(characters),
@@ -204,6 +227,7 @@ def collect(options):
             {"race_id": int(race_id), "count": int(characters)}
             for race_id, characters in race_rows
         ],
+        "factions": factions,
         "level_buckets": [
             {"label": label, "count": counts.get(label, 0)}
             for label in (
