@@ -240,7 +240,7 @@ footer nav { font-size: .9rem; gap: 22px; }
 .faction-side--horde .faction-meter-fill { background: linear-gradient(90deg, #a83c31, #e08074); }
 .faction-side--horde .faction-meter { direction: rtl; }
 .faction-vs { font-family: var(--serif); font-weight: 700; font-size: clamp(1.7rem, 3.6vw, 2.7rem); line-height: 1; color: var(--gold); letter-spacing: .04em; text-shadow: 0 0 18px rgba(228, 198, 140, .22); }
-.faction-neutral { color: var(--muted); font-size: .82rem; margin: -8px 0 18px; text-align: center; }
+.faction-neutral { margin-left: .35em; }
 @media (max-width: 560px) {
   .faction-versus { padding: 14px 12px; gap: 8px; }
   .faction-name { font-size: .92rem; }
