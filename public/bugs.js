@@ -23,7 +23,7 @@
   let imageData = "";
   let me = null;
   let bugs = [];
-  let statusFilter = "";
+  let route = readRoute();
   let page = 1;
   const PAGE_SIZE = 20;
 
@@ -145,6 +145,44 @@
     });
   }
 
+  function readRoute() {
+    const match = window.location.pathname.match(/^\/bugs\/([^/]+)\/?$/);
+    const target = match ? decodeURIComponent(match[1]) : "";
+    if (Object.prototype.hasOwnProperty.call(STATUS_LABEL, target)) {
+      return { mode: "status", status: target };
+    }
+    if (/^[1-9][0-9]*$/.test(target)) return { mode: "id", id: Number(target) };
+    return { mode: "all" };
+  }
+
+  function applyRoute() {
+    route = readRoute();
+    page = 1;
+    const title = document.getElementById("issuesTitle");
+    if (route.mode === "status") {
+      const label = STATUS_LABEL[route.status];
+      if (title) title.textContent = `公开议题 · ${label}`;
+      document.title = `${label} · BUG 反馈 · GameIvy 魔兽世界`;
+    } else if (route.mode === "id") {
+      if (title) title.textContent = `公开议题 · #${route.id}`;
+      document.title = `议题 #${route.id} · BUG 反馈 · GameIvy 魔兽世界`;
+    } else {
+      if (title) title.textContent = "公开议题";
+      document.title = "BUG 反馈 · GameIvy 魔兽世界";
+    }
+    filters?.querySelectorAll(".bug-chip").forEach((chip) => {
+      const active = route.mode === "status" && (chip.dataset.status || "") === route.status;
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function navigateTo(path) {
+    if (window.location.pathname !== path) window.history.pushState(null, "", path);
+    applyRoute();
+    loadIssues();
+  }
+
   function renderIssues() {
     if (!list) return;
     const keyword = (search ? search.value : "").trim().toLowerCase();
@@ -159,7 +197,12 @@
     const visible = rows.slice(start, start + PAGE_SIZE);
     list.textContent = "";
     visible.forEach((bug) => list.appendChild(issueCard(bug)));
-    if (listEmpty) listEmpty.hidden = rows.length !== 0;
+    if (listEmpty) {
+      listEmpty.textContent = route.mode === "id" && !bugs.length
+        ? `未找到编号 #${route.id} 的议题，可能编号有误或尚未公开。`
+        : "暂时没有符合条件的反馈。";
+      listEmpty.hidden = rows.length !== 0;
+    }
     renderPager(rows.length, pages);
   }
 
@@ -329,12 +372,22 @@
 
   async function loadIssues() {
     try {
-      const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
+      let query = "";
+      if (route.mode === "id") query = `?id=${route.id}`;
+      else if (route.mode === "status") query = `?status=${encodeURIComponent(route.status)}`;
       const response = await fetch(`/api/bugs/public${query}`, { cache: "no-store" });
       const data = await response.json();
       if (response.ok) {
         bugs = data.bugs || [];
+        // 新后端已按编号查询；这里再兜底过滤，避免滚动部署期间旧接口返回整张列表。
+        if (route.mode === "id") bugs = bugs.filter((bug) => bug.id === route.id);
         renderIssues();
+      } else if (listEmpty) {
+        bugs = [];
+        list.textContent = "";
+        renderPager(0, 1);
+        listEmpty.textContent = data.message || "议题加载失败，请稍后再试。";
+        listEmpty.hidden = false;
       }
     } catch (error) {
       /* 忽略 */
@@ -345,14 +398,14 @@
     filters.addEventListener("click", (event) => {
       const chip = event.target.closest(".bug-chip");
       if (!chip) return;
-      statusFilter = chip.dataset.status || "";
-      page = 1;
-      filters.querySelectorAll(".bug-chip").forEach((item) => {
-        item.classList.toggle("active", item === chip);
-      });
-      loadIssues();
+      const status = chip.dataset.status || "";
+      navigateTo(status ? `/bugs/${status}` : "/bugs");
     });
   }
+  window.addEventListener("popstate", () => {
+    applyRoute();
+    loadIssues();
+  });
   if (search) search.addEventListener("input", () => { page = 1; renderIssues(); });
 
   fileInput?.addEventListener("change", async () => {
@@ -435,6 +488,10 @@
         fillCharacters();
         imageData = "";
         if (preview) preview.hidden = true;
+        if (window.location.pathname !== `/bugs/${data.id}`) {
+          window.history.pushState(null, "", `/bugs/${data.id}`);
+          applyRoute();
+        }
         await loadIssues();
       } else {
         notify(data.message || "提交失败，请稍后再试。");
@@ -447,6 +504,7 @@
   });
 
   (async () => {
+    applyRoute();
     await loadMe();
     applySubmitPermission();
     await loadIssues();

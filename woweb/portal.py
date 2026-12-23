@@ -913,16 +913,21 @@ def can_comment(session, gm_level=0):
     return max_character_level(session["account_id"]) >= BUG_COMMENT_MIN_LEVEL
 
 
-def public_bugs(status=None, limit=60):
+def public_bugs(status=None, limit=None, bug_id=None):
     """Public issue list: every report with its comments, newest first."""
     sql = ("SELECT id, account_id, username, category, title, detail, character, status, "
            "       admin_note, created_at, updated_at, image FROM woweb_bug")
     params = []
-    if status and status in BUG_STATUS:
+    if bug_id is not None:
+        sql += " WHERE id = ?"
+        params.append(bug_id)
+    elif status and status in BUG_STATUS:
         sql += " WHERE status = ?"
         params.append(status)
-    sql += " ORDER BY id DESC LIMIT ?"
-    params.append(limit)
+    sql += " ORDER BY id DESC"
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(limit)
     comments = {}
     with site_db.connection() as db:
         bugs = [dict(row) for row in db.execute(sql, tuple(params))]

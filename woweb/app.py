@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import re
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote
 from pathlib import Path
 from threading import Lock
 from time import monotonic
@@ -410,13 +410,18 @@ def my_bugs_api(environ, start):
 
 def public_bugs_api(environ, start):
     """公开议题列表：无需登录，所有人可见（不含截图与联系方式）。"""
-    status = ""
-    for part in environ.get("QUERY_STRING", "").split("&"):
-        key, _, value = part.partition("=")
-        if key == "status":
-            status = value
+    query = parse_qs(environ.get("QUERY_STRING", ""))
+    status = (query.get("status") or [""])[0]
+    bug_id = None
+    if "id" in query:
+        try:
+            bug_id = int(query["id"][0])
+        except (TypeError, ValueError):
+            bug_id = 0
+        if bug_id <= 0:
+            return api(start, 400, {"message": "反馈编号不合法。"})
     try:
-        bugs = portal.public_bugs(status or None)
+        bugs = portal.public_bugs(status or None, bug_id=bug_id)
     except Exception as error:  # noqa: BLE001
         LOG.error("Public bug list failed (%s)", type(error).__name__)
         return api(start, 503, {"message": "列表读取失败，请稍后再试。"})
@@ -564,6 +569,14 @@ def create_registration(environ, start):
 
 def application(environ, start):
     method, path = environ["REQUEST_METHOD"], environ.get("PATH_INFO", "/")
+    # 可分享的公开议题地址：/bugs/<状态> 与 /bugs/<编号> 都打开同一个页面，
+    # 由浏览器端按路径选择状态筛选或单个议题。
+    bug_page = re.fullmatch(r"/bugs(?:/([^/]+))?/?", path)
+    if bug_page and method in ("GET", "HEAD"):
+        target = bug_page.group(1)
+        if target is None or target in portal.BUG_STATUS or re.fullmatch(r"[1-9][0-9]*", target):
+            return respond(start, 200, "text/html; charset=utf-8", (PUBLIC / "bugs.html").read_bytes(),
+                           cache="no-store", head=method == "HEAD")
     if path == "/api/register":
         if method != "POST":
             return api(start, 405, {"message": "请使用注册表单提交。"}, [("Allow", "POST")])
