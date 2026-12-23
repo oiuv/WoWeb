@@ -244,7 +244,8 @@
 
   function issueCard(bug) {
     const card = document.createElement("article");
-    card.className = "issue-card";
+    const expanded = route.mode === "id" && route.id === bug.id;
+    card.className = "issue-card" + (expanded ? " open" : "");
 
     const head = document.createElement("button");
     head.type = "button";
@@ -259,7 +260,7 @@
 
     const body = document.createElement("div");
     body.className = "issue-body";
-    body.hidden = true;
+    body.hidden = !expanded;
     body.innerHTML =
       `<p class="issue-detail">${esc(bug.detail).replace(/\n/g, "<br>")}</p>` +
       (bug.image_url && bug.can_see_image
