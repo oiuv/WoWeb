@@ -569,14 +569,15 @@ def create_registration(environ, start):
 
 def application(environ, start):
     method, path = environ["REQUEST_METHOD"], environ.get("PATH_INFO", "/")
-    # 可分享的公开议题地址：/bugs/<状态> 与 /bugs/<编号> 都打开同一个页面，
-    # 由浏览器端按路径选择状态筛选或单个议题。
-    bug_page = re.fullmatch(r"/bugs(?:/([^/]+))?/?", path)
-    if bug_page and method in ("GET", "HEAD"):
-        target = bug_page.group(1)
-        if target is None or target in portal.BUG_STATUS or re.fullmatch(r"[1-9][0-9]*", target):
-            return respond(start, 200, "text/html; charset=utf-8", (PUBLIC / "bugs.html").read_bytes(),
-                           cache="no-store", head=method == "HEAD")
+    # 可分享的公开议题地址：/bugs/<编号> 是单条议题，/bugs/status/<状态> 是分类列表。
+    # 两种语义使用不同的路径层级；都是 GET 请求，返回同一个浏览器端应用。
+    bug_status = re.fullmatch(r"/bugs/status/([^/]+)/?", path)
+    if (method in ("GET", "HEAD")
+            and (path in ("/bugs", "/bugs/")
+                 or re.fullmatch(r"/bugs/[1-9][0-9]*/?", path)
+                 or (bug_status and bug_status.group(1) in portal.BUG_STATUS))):
+        return respond(start, 200, "text/html; charset=utf-8", (PUBLIC / "bugs.html").read_bytes(),
+                       cache="no-store", head=method == "HEAD")
     if path == "/api/register":
         if method != "POST":
             return api(start, 405, {"message": "请使用注册表单提交。"}, [("Allow", "POST")])

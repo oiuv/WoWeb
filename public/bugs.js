@@ -146,12 +146,13 @@
   }
 
   function readRoute() {
-    const match = window.location.pathname.match(/^\/bugs\/([^/]+)\/?$/);
-    const target = match ? decodeURIComponent(match[1]) : "";
-    if (Object.prototype.hasOwnProperty.call(STATUS_LABEL, target)) {
-      return { mode: "status", status: target };
+    const statusMatch = window.location.pathname.match(/^\/bugs\/status\/([^/]+)\/?$/);
+    const status = statusMatch ? decodeURIComponent(statusMatch[1]) : "";
+    if (Object.prototype.hasOwnProperty.call(STATUS_LABEL, status)) {
+      return { mode: "status", status };
     }
-    if (/^[1-9][0-9]*$/.test(target)) return { mode: "id", id: Number(target) };
+    const idMatch = window.location.pathname.match(/^\/bugs\/([1-9][0-9]*)\/?$/);
+    if (idMatch) return { mode: "id", id: Number(idMatch[1]) };
     return { mode: "all" };
   }
 
@@ -399,7 +400,7 @@
       const chip = event.target.closest(".bug-chip");
       if (!chip) return;
       const status = chip.dataset.status || "";
-      navigateTo(status ? `/bugs/${status}` : "/bugs");
+      navigateTo(status ? `/bugs/status/${status}` : "/bugs");
     });
   }
   window.addEventListener("popstate", () => {
